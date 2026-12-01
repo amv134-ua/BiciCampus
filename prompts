@@ -1,0 +1,17 @@
+Descarga las seis épicas oficiales E0, E1, E2, E3, E4 y E5 de la wiki del hackathon utilizando WebFetch.
+
+La dirección base correcta es:
+https://salvador-manzanera-ntt.github.io/NTTDATAxUPV-Agentic-Hackathon/
+
+Guarda los documentos originales íntegros, sin resumirlos ni modificar ninguna regla, cifra o código de error, en:
+
+docs/epicas/E0.md
+docs/epicas/E1.md
+docs/epicas/E2.md
+docs/epicas/E3.md
+docs/epicas/E4.md
+docs/epicas/E5.md
+
+No descargues CR1 ni CR2 todavía.
+
+Comprueba que los seis archivos existen y contienen el texto completo. No crees agentes ni programes nada todavía.
