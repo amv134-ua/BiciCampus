@@ -1,0 +1,60 @@
+import Database from 'better-sqlite3';
+import request from 'supertest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createApp } from '../src/app.js';
+import { sembrar } from '../src/db/seed.js';
+import { todosLosVehiculos } from '../src/repositorio.js';
+
+let db: Database.Database;
+
+beforeEach(() => {
+  db = new Database(':memory:');
+  sembrar(db);
+});
+
+async function buscar(query: string): Promise<{ id: string; estacionId: string | null }[]> {
+  const res = await request(createApp(db)).get(`/api/vehiculos${query}`);
+  expect(res.status).toBe(200);
+  return res.body;
+}
+const ids = (r: { id: string }[]) => r.map((v) => v.id);
+const rango = (n: number) => Array.from({ length: n }, (_, i) => `P-${String(i + 1).padStart(3, '0')}`);
+
+describe('GET /api/vehiculos', () => {
+  it('repositorio devuelve los 80 vehículos de la semilla', async () => {
+    expect(todosLosVehiculos(db)).toHaveLength(80);
+    expect(await buscar('')).toHaveLength(80);
+  });
+
+  it('[US-3] CA1 patinetes con batería mínima 20: P-001 a P-017', async () => {
+    const r = ids(await buscar('?tipo=PATINETE&bateriaMin=20'));
+    expect(r).toEqual(rango(17));
+    for (const id of ['P-018', 'P-019', 'P-020']) expect(r).not.toContain(id);
+  });
+
+  it('[US-3] CA2 bicis con filtro de batería: lista vacía', async () => {
+    expect(await buscar('?tipo=BICI&bateriaMin=50')).toEqual([]);
+  });
+
+  it('[US-3] CA3 solo disponibles: 79 vehículos y sin B-060', async () => {
+    const r = ids(await buscar('?soloDisponibles=true'));
+    expect(r).toHaveLength(79);
+    expect(r).not.toContain('B-060');
+  });
+
+  it('[US-3] CA4 estación y solo disponibles combinados con Y', async () => {
+    expect(ids(await buscar('?estacionId=ST-08&soloDisponibles=true'))).toEqual([
+      'B-056', 'B-057', 'B-058', 'B-059', 'P-019', 'P-020',
+    ]);
+  });
+
+  it('[US-3] CA5 batería mínima sin tipo solo devuelve patinetes P-001 a P-013', async () => {
+    expect(ids(await buscar('?bateriaMin=50'))).toEqual(rango(13));
+  });
+
+  it('[US-3] CA6 vehículos ordenados por id en ST-07', async () => {
+    const r = await buscar('?estacionId=ST-07');
+    expect(ids(r)).toEqual(['B-051', 'B-052', 'B-053', 'B-054', 'B-055', 'P-018']);
+    expect(r.every((v) => v.estacionId === 'ST-07')).toBe(true);
+  });
+});

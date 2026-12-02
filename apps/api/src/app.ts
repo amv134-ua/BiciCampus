@@ -1,7 +1,14 @@
 import express from 'express';
 import type Database from 'better-sqlite3';
 import { calcularDisponibilidad, fichaEstacion } from './domain/estaciones.js';
-import { estacionActivaPorId, estacionesActivas, vehiculosConEstacion, vehiculosDeEstacion } from './repositorio.js';
+import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
+import {
+  estacionActivaPorId,
+  estacionesActivas,
+  todosLosVehiculos,
+  vehiculosConEstacion,
+  vehiculosDeEstacion,
+} from './repositorio.js';
 
 export function createApp(db: Database.Database) {
   const app = express();
@@ -23,6 +30,18 @@ export function createApp(db: Database.Database) {
       return;
     }
     res.status(200).json(fichaEstacion(estacion, vehiculosDeEstacion(db, estacion.id)));
+  });
+
+  app.get('/api/vehiculos', (req, res) => {
+    const q = req.query;
+    const filtros: Filtros = {};
+    if (q.tipo === 'BICI' || q.tipo === 'PATINETE') filtros.tipo = q.tipo;
+    if (typeof q.estacionId === 'string' && q.estacionId !== '') filtros.estacionId = q.estacionId;
+    if (q.soloDisponibles === 'true') filtros.soloDisponibles = true;
+    if (typeof q.bateriaMin === 'string' && q.bateriaMin.trim() !== '' && Number.isFinite(Number(q.bateriaMin))) {
+      filtros.bateriaMin = Number(q.bateriaMin);
+    }
+    res.status(200).json(buscarVehiculos(todosLosVehiculos(db), filtros));
   });
 
   return app;
