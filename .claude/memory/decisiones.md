@@ -92,3 +92,8 @@ Aprobaciones adicionales de la misma Puerta 1:
 
 1. Change `us-4-bateria-baja` (`openspec/changes/us-4-bateria-baja/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-4-bateria-baja`.
 2. El change se reduce a spec (requisito ADDED en `vehiculos`) y tests de aceptación CA1 a CA3: `representarVehiculo` (US-2) y el catálogo (US-3) ya implementan R6; no se duplica la lógica (decisión 5 de E1).
+
+## Puerta 3 · US-4 · us-4-bateria-baja (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-4-v1.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
+2. M1 (merge sin prefijo `[US-4]`) no bloquea. CR1 deja US-4 sin cambio: la PR usa `Closes #4`.
