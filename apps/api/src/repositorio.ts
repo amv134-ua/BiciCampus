@@ -1,10 +1,10 @@
 import { randomInt } from 'node:crypto';
 import type Database from 'better-sqlite3';
-import { siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
+import { nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
 import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/estaciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
-import { reservaVigente, siguienteIdReserva, type Reserva } from './domain/reservas.js';
+import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
   const filas = db.prepare('SELECT id, nombre, tipo FROM zona').all() as Zona[];
@@ -136,6 +136,38 @@ export function crearPrestamo(
     return { id, codigo, ...d };
   });
   return tx(datos);
+}
+
+export type ResultadoDesbloqueo =
+  | { ok: true; prestamo: Prestamo }
+  | { ok: false; code: Extract<ReturnType<typeof validarDesbloqueo>, { ok: false }>['code'] };
+
+/**
+ * Desbloqueo atómico: relee el vehículo, comprueba R4 y las reglas R2→R4→R5 y crea el
+ * préstamo dentro de la misma transacción. Si se rechaza, no se escribe nada.
+ */
+export function desbloquearVehiculo(
+  db: Database.Database,
+  vehiculoId: string,
+  usuarioId: string,
+  ahora: Date,
+  generarCodigo: () => string = generarCodigoPrestamo,
+): ResultadoDesbloqueo | undefined {
+  const tx = db.transaction((): ResultadoDesbloqueo | undefined => {
+    const vehiculo = vehiculoPorId(db, vehiculoId);
+    if (!vehiculo) return undefined;
+    const v = validarDesbloqueo({ vehiculo, usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuarioId, ahora) }, ahora);
+    if (!v.ok) return { ok: false, code: v.code };
+    // Un vehículo DISPONIBLE (R2) siempre está en una estación.
+    const { codigo: _codigo, ...datos } = nuevoPrestamo(
+      { id: vehiculo.id, estacionId: vehiculo.estacionId as string },
+      usuarioId,
+      ahora,
+      '',
+    );
+    return { ok: true, prestamo: crearPrestamo(db, datos, generarCodigo) };
+  });
+  return tx();
 }
 
 export function crearReserva(db: Database.Database, datos: Omit<Reserva, 'id'>): Reserva {

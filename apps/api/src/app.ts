@@ -5,10 +5,9 @@ import { calcularDisponibilidad, fichaEstacion, type EstadoVehiculo } from './do
 import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
 import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
-import { nuevaReserva, validarDesbloqueo, validarReserva } from './domain/reservas.js';
-import { nuevoPrestamo } from './domain/prestamos.js';
+import { nuevaReserva, validarReserva } from './domain/reservas.js';
 import {
-  crearPrestamo,
+  desbloquearVehiculo,
   crearReserva,
   crearZona,
   usuarioTieneReservaOPrestamo,
@@ -156,19 +155,17 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     const previo = usuarioYVehiculo(req, res);
     if (!previo) return;
     const { usuario, vehiculo } = previo;
-    const ahoraMs = ahora();
-    const v = validarDesbloqueo(
-      { vehiculo, usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuario.id, ahoraMs) },
-      ahoraMs,
-    );
-    if (!v.ok) {
-      res.status(409).json({ code: v.code, message: mensajesRechazo[v.code] });
+    // La validación y el alta ocurren en la misma transacción (design: «Atomicidad»).
+    const r = desbloquearVehiculo(db, vehiculo.id, usuario.id, ahora());
+    if (!r) {
+      res.status(404).json({ code: 'VEHICULO_NO_ENCONTRADO', message: 'El vehículo no existe.' });
       return;
     }
-    // Un vehículo DISPONIBLE (R2) siempre está en una estación.
-    const origen = { id: vehiculo.id, estacionId: vehiculo.estacionId as string };
-    const { codigo: _codigo, ...datos } = nuevoPrestamo(origen, usuario.id, ahoraMs, '');
-    res.status(201).json(crearPrestamo(db, datos));
+    if (!r.ok) {
+      res.status(409).json({ code: r.code, message: mensajesRechazo[r.code] });
+      return;
+    }
+    res.status(201).json(r.prestamo);
   });
 
   const manejadorErrores: express.ErrorRequestHandler = (err, _req, res, next) => {
