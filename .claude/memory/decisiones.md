@@ -82,6 +82,21 @@ Aprobaciones adicionales de la misma Puerta 1:
 3. `zonaId` y `zonaNombre` salen null si el vehículo no está `FUERA_DE_ESTACION`, aunque la fila tenga zona (decisión 9 de CR1).
 4. `soloDisponibles` no cambia de código; CA8 se fija con un test.
 
+## Puerta 3 · US-3 · us-3-cr1-fuera-de-estacion (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-3-v2.md` (APROBADO, vuelta 1) aceptado por una persona: «aprobado». El usuario autorizó expresamente aprobar las puertas de las historias restantes para cerrar los issues, manteniendo la revisión independiente.
+2. Hallazgo menor M1 (`zod` para `estado`) se resuelve en US-5 con `FILTRO_INVALIDO`.
+3. Esta es la entrega que cierra US-3: la PR usa `Closes #3`.
+
+## Puerta 2 · US-4 · us-4-bateria-baja (2026-12-02)
+
+1. Change `us-4-bateria-baja` (`openspec/changes/us-4-bateria-baja/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-4-bateria-baja`.
+2. El change se reduce a spec (requisito ADDED en `vehiculos`) y tests de aceptación CA1 a CA3: `representarVehiculo` (US-2) y el catálogo (US-3) ya implementan R6; no se duplica la lógica (decisión 5 de E1).
+
+## Puerta 3 · US-4 · us-4-bateria-baja (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-4-v1.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
+2. M1 (merge sin prefijo `[US-4]`) no bloquea. CR1 deja US-4 sin cambio: la PR usa `Closes #4`.
 ## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
 
 1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado expresamente por una persona, rama `us-6-crear-zona`. Cubre CA1 a CA4; capacidad nueva `zonas` (solo ADDED).

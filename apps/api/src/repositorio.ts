@@ -48,8 +48,10 @@ export function estacionActivaPorId(db: Database.Database, id: string): Estacion
 export function todosLosVehiculos(db: Database.Database): VehiculoConBateria[] {
   return db
     .prepare(
-      `SELECT v.id, v.tipo, v.estacion_id AS estacionId, v.estado, v.bateria
+      `SELECT v.id, v.tipo, v.estacion_id AS estacionId, v.estado, v.bateria,
+              v.zona_id AS zonaId, z.nombre AS zonaNombre
        FROM vehiculo v LEFT JOIN estacion e ON e.id = v.estacion_id
+       LEFT JOIN zona z ON z.id = v.zona_id
        WHERE v.estacion_id IS NULL OR e.activa = 1`,
     )
     .all() as VehiculoConBateria[];

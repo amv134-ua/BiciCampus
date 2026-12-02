@@ -1,6 +1,6 @@
 import express from 'express';
 import type Database from 'better-sqlite3';
-import { calcularDisponibilidad, fichaEstacion } from './domain/estaciones.js';
+import { calcularDisponibilidad, fichaEstacion, type EstadoVehiculo } from './domain/estaciones.js';
 import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
 import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
@@ -14,6 +14,8 @@ import {
   vehiculosConEstacion,
   vehiculosDeEstacion,
 } from './repositorio.js';
+
+const ESTADOS: readonly EstadoVehiculo[] = ['DISPONIBLE', 'RESERVADO', 'EN_USO', 'AVERIADO', 'FUERA_DE_ESTACION'];
 
 export function createApp(db: Database.Database) {
   const app = express();
@@ -43,6 +45,9 @@ export function createApp(db: Database.Database) {
     if (q.soloDisponibles === 'true') filtros.soloDisponibles = true;
     if (typeof q.bateriaMin === 'string' && q.bateriaMin.trim() !== '' && Number.isFinite(Number(q.bateriaMin))) {
       filtros.bateriaMin = Number(q.bateriaMin);
+    }
+    if (typeof q.estado === 'string' && ESTADOS.includes(q.estado as EstadoVehiculo)) {
+      filtros.estado = q.estado as EstadoVehiculo;
     }
     res.status(200).json(buscarVehiculos(todosLosVehiculos(db), filtros));
   });
