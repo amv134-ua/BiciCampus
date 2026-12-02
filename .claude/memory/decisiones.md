@@ -201,3 +201,9 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 2. R1: reservar y desbloquear de 07:00 a 22:00 en `Europe/Madrid`, intervalo `[07:00, 22:00)` (decisión 2 de la Puerta 1 · E2); `FUERA_DE_SERVICIO` 409. R3: `USUARIO_BLOQUEADO` 409. Orden R1 → R2 → R3 → R4 → R5 en ambas operaciones.
 3. Cálculo del bloqueo (E3 R5, fijado aquí): instante de exceso = `fin` o, en curso, `inicio` + 4 h; dos excesos a no más de 30 días (30 exactos cuentan) bloquean desde el segundo hasta 7 días después (a exactamente 7 días ya no bloquea). Las historias de E3 podrán refinarlo con un change posterior.
 4. Hora local con `Intl.DateTimeFormat`; `ahora` ya se usa en las reglas (cierra M3 de US-22). `reservar` sigue validando fuera de la transacción (M2 de US-22 queda abierto).
+
+## Puerta 3 · US-24 · us-24-horario-y-bloqueo (2026-12-03)
+
+1. Veredicto `docs/trabajo/revision-US-24-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona («aprobado, sigue con el entregador»).
+2. Hallazgo menor M1 (el `import` de `dentroDeHorario` está en mitad de `reservas.ts`) aceptado como no bloqueante; queda anotado en las evidencias. M2 de US-22 (reservar valida fuera de la transacción) sigue abierto como mejora.
+3. La PR debe fusionarse después de las PR de US-6, de las historias de E2, de US-22 y de US-23, de las que depende la rama.
