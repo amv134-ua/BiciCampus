@@ -97,3 +97,9 @@ Aprobaciones adicionales de la misma Puerta 1:
 
 1. Veredicto `docs/trabajo/revision-US-4-v1.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
 2. M1 (merge sin prefijo `[US-4]`) no bloquea. CR1 deja US-4 sin cambio: la PR usa `Closes #4`.
+
+## Puerta 2 · US-5 · us-5-casos-limite-busqueda (2026-12-02)
+
+1. Change `us-5-casos-limite-busqueda` (`openspec/changes/us-5-casos-limite-busqueda/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-5-casos-limite-busqueda`. Cubre CA1 a CA6; CA7 de CR1 (`estado` inválido) será un change posterior.
+2. La query se valida con `zod`; `tipo` inválido y `bateriaMin` no numérico, vacío o fuera de 0–100 devuelven 422 `FILTRO_INVALIDO` con mensaje genérico (sin eco del valor).
+3. CA1 a CA3 ya se cumplen: solo tests.
