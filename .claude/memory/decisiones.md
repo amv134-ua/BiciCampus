@@ -103,3 +103,22 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Change `us-5-casos-limite-busqueda` (`openspec/changes/us-5-casos-limite-busqueda/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-5-casos-limite-busqueda`. Cubre CA1 a CA6; CA7 de CR1 (`estado` inválido) será un change posterior.
 2. La query se valida con `zod`; `tipo` inválido y `bateriaMin` no numérico, vacío o fuera de 0–100 devuelven 422 `FILTRO_INVALIDO` con mensaje genérico (sin eco del valor).
 3. CA1 a CA3 ya se cumplen: solo tests.
+
+## Puerta 1 · E2 (2026-12-02)
+
+Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaciones de E2 y las historias US-22 a US-30». Historias de `docs/trabajo/historias-E2.md` (US-22 a US-30). Las decisiones tienen la numeración 1–14 de la sección «Decisiones aprobadas» del documento.
+
+1. Mantenimiento (R6, R12): `POST /mantenimiento/ejecutar`, rol `GESTOR`, sin restricción horaria, 200 con `{ reservasCaducadas, prestamosExcedidos }`; distinto del rebalanceo de CR2.
+2. Horario `[07:00, 22:00)` (07:00 dentro, 22:00 fuera); misma convención para CR2 W1.
+3. `RESERVA_CADUCADA` si la última reserva del usuario sobre ese vehículo está `CADUCADA` y el vehículo no cambió de estado; el vehículo vuelve a `DISPONIBLE` al correr el mantenimiento.
+4. HTTP: 409 para `VEHICULO_NO_DISPONIBLE`, `PRESTAMO_ACTIVO`, `RESERVA_CADUCADA`, `USUARIO_BLOQUEADO`, `FUERA_DE_SERVICIO`, `BATERIA_INSUFICIENTE`, `ESTACION_LLENA`, `ESTACION_NO_OPERATIVA`; 422 para `NO_ES_TITULAR`.
+5. Estación inexistente al devolver: `ESTACION_NO_OPERATIVA` (409); `ESTACION_NO_ENCONTRADA` (404) solo en consultas GET.
+6. Códigos de diseño que amplían el contrato: `PRESTAMO_NO_EN_CURSO` (409), `PRESTAMO_NO_ENCONTRADO` (404), `VEHICULO_NO_ENCONTRADO` (404).
+7. Cualquier rechazo de reservar, desbloquear o devolver deja intactos reserva, préstamo y vehículo.
+8. Reservar también exige batería >= 20 % (`BATERIA_INSUFICIENTE`).
+9. Pares R3/R4 y R5/R6 del orden de validación: tests de dominio con datos preparados, sin escenario Gherkin.
+10. Excedido: `minutos > 240` (redondeo hacia arriba).
+11. Reserva vigente mientras `ahora < expiraEn`.
+12. Datos no fijados por los ejemplos de la épica: parámetros de test.
+13. Importes en la devolución en estación: los cubre `historias-E3.md` con `importeCent`, `recargoCent`, `totalCent`.
+14. Una reserva no cambia los docks (el vehículo `RESERVADO` sigue en su estación).
