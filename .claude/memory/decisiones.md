@@ -146,6 +146,13 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Veredicto `docs/trabajo/revision-US-6-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona.
 2. Hallazgo menor M1 (el manejador de errores solo traduce `entity.parse.failed`; otros errores del analizador de cuerpo, p. ej. cuerpo demasiado grande, salen con la respuesta por defecto de Express) aceptado como no bloqueante por estar fuera del alcance de la spec; queda documentado en las evidencias como mejora futura.
 3. Autorizado: archivar el change, actualizar CHANGELOG y trazabilidad y comprobar la spec vigente. Sin push, sin PR y sin fusión hasta nueva autorización.
+
+
+## Puerta 3 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-6-v2.md` (APROBADO, vuelta 2) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes). La vuelta 1 (`docs/trabajo/revision-US-6-v1.md`) fue RECHAZADO por M1 (rol antes del parseo del cuerpo), corregido y verificado.
+2. Hallazgo menor m2 (acotar el manejador de errores a `entity.parse.failed`) queda como mejora futura.
+3. US-6 es historia nueva de CR1 sin cambios pendientes: la PR usa `Closes #6`.
 ## Puerta 1 · E2 (2026-12-02)
 
 Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaciones de E2 y las historias US-22 a US-30». Historias de `docs/trabajo/historias-E2.md` (US-22 a US-30). Las decisiones tienen la numeración 1–14 de la sección «Decisiones aprobadas» del documento.
@@ -164,6 +171,15 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 12. Datos no fijados por los ejemplos de la épica: parámetros de test.
 13. Importes en la devolución en estación: los cubre `historias-E3.md` con `importeCent`, `recargoCent`, `totalCent`.
 14. Una reserva no cambia los docks (el vehículo `RESERVADO` sigue en su estación).
+
+
+## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado expresamente por una persona, rama `us-6-crear-zona`. Cubre CA1 a CA4; capacidad nueva `zonas` (solo ADDED).
+2. Identificación del usuario demo: cabecera `X-Usuario-Id` (u1 a u5) y tabla `usuario(id, nombre, rol)` sembrada; sin cabecera o con usuario desconocido → `ROL_NO_AUTORIZADO` (422). `GET /api/zonas` es público. Sin autenticación real. Reutilizable por E2 a E4.
+3. Id de zona: `Z-` + número siguiente al mayor existente, mínimo dos cifras (`Z-04`… `Z-99`, `Z-100`), sin reutilizar ids; `GET` ordena por el sufijo numérico, no alfabético.
+4. Nombre: se guarda recortado; vacío o solo espacios es inválido; se permiten nombres duplicados (sin `UNIQUE`).
+5. Cuerpo inválido, JSON mal formado o cuerpo ausente: 422 `PETICION_INVALIDA` con `{ code, message }` (código propuesto por el change, no viene de las épicas). El rol se comprueba antes que el cuerpo.
 
 ## Puerta 2 · US-22 · us-22-reservar-vehiculo (2026-12-02)
 
@@ -228,3 +244,7 @@ Rama: us-26-caducar-reservas. Aprobado por el usuario ("aprobado").
 Rama: us-26-caducar-reservas. Veredicto APROBADO (docs/trabajo/revision-US-26-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
 1. Hallazgos menores M1 (tests sin CAk en el nombre) y M2 (caducarReservas con prepare en bucle) a lecciones; no bloquean.
 2. US-30 ampliará prestamosExcedidos del mantenimiento.
+
+1. Veredicto `docs/trabajo/revision-US-6-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona.
+2. Hallazgo menor M1 (el manejador de errores solo traduce `entity.parse.failed`; otros errores del analizador de cuerpo, p. ej. cuerpo demasiado grande, salen con la respuesta por defecto de Express) aceptado como no bloqueante por estar fuera del alcance de la spec; queda documentado en las evidencias como mejora futura.
+3. Autorizado: archivar el change, actualizar CHANGELOG y trazabilidad y comprobar la spec vigente. Sin push, sin PR y sin fusión hasta nueva autorización.
