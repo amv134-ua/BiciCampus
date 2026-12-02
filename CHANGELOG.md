@@ -13,3 +13,4 @@
 ## E2 · Préstamo y devolución (motor de reglas)
 
 - [US-6] Crear una zona de devolución (#6) · change us-6-crear-zona
+- [US-22] Reservar un vehículo (#20) · change us-22-reservar-vehiculo

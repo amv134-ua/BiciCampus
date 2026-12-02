@@ -1,0 +1,71 @@
+# reservas Specification
+
+## Purpose
+
+Permite reservar un vehículo disponible durante 10 minutos antes de desbloquearlo, con las reglas de estado del vehículo, límite por usuario y batería mínima.
+
+## Requirements
+
+### Requirement: Reservar un vehículo disponible
+`POST /api/vehiculos/:id/reservar` SHALL, para un usuario identificado y un vehículo `DISPONIBLE` que cumpla las reglas, responder 201 con la reserva `{ id, vehiculoId, usuarioId, creadaEn, expiraEn, estado }`. La reserva SHALL quedar `ACTIVA` con `expiraEn` igual a `creadaEn` más 10 minutos, y el vehículo SHALL pasar a `RESERVADO` manteniendo su estación.
+
+#### Scenario: CA1 · Reserva de un patinete (R2, R6)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 (Europe/Madrid) y el estado semilla de E1
+- **WHEN** u1 reserva P-002 con `POST /api/vehiculos/P-002/reservar`
+- **THEN** la respuesta es 201 y P-002 queda `RESERVADO` hasta las 09:20
+- **AND** existe una reserva `ACTIVA` de u1 sobre P-002 con `creadaEn` 09:10 y `expiraEn` 09:20
+
+### Requirement: Una reserva o préstamo en curso por usuario
+Un usuario SHALL tener como máximo una reserva vigente o un préstamo en curso. Si ya tiene una, reservar MUST responder `PRESTAMO_ACTIVO` con HTTP 409 y MUST NOT cambiar el vehículo solicitado. Una reserva está vigente mientras `ahora < expiraEn`.
+
+#### Scenario: CA2 · Reservar con un préstamo en curso (R4)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10, el estado semilla de E1 y que u1 tiene B-001 en curso
+- **WHEN** u1 reserva B-002
+- **THEN** recibe el error `PRESTAMO_ACTIVO`
+- **AND** B-002 sigue `DISPONIBLE`
+
+#### Scenario: CA6 · Reservar teniendo ya una reserva activa (R4)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10, el estado semilla de E1 y que u1 tiene una reserva `ACTIVA` sobre P-002
+- **WHEN** u1 reserva B-002
+- **THEN** recibe el error `PRESTAMO_ACTIVO`
+- **AND** B-002 sigue `DISPONIBLE` y P-002 sigue `RESERVADO`
+
+### Requirement: Solo se reserva un vehículo disponible
+El vehículo SHALL estar `DISPONIBLE`. En cualquier otro estado (`RESERVADO`, `EN_USO`, `AVERIADO`, `FUERA_DE_ESTACION`) reservar MUST responder `VEHICULO_NO_DISPONIBLE` con HTTP 409 y el vehículo MUST NOT cambiar.
+
+#### Scenario: CA3 · Reservar un vehículo ya reservado por otro usuario (R2)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10, el estado semilla de E1 y que u1 tiene reservado P-003
+- **WHEN** u2 reserva P-003
+- **THEN** recibe el error `VEHICULO_NO_DISPONIBLE`
+- **AND** P-003 sigue `RESERVADO` por u1
+
+#### Scenario: CA4 · Reservar un vehículo averiado (R2)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 y el estado semilla de E1
+- **WHEN** u2 reserva B-060
+- **THEN** recibe el error `VEHICULO_NO_DISPONIBLE`
+- **AND** B-060 sigue `AVERIADO`
+
+### Requirement: Batería mínima al reservar un patinete
+Un patinete SHALL tener batería mayor o igual que 20 % para reservarse. Con menos, reservar MUST responder `BATERIA_INSUFICIENTE` con HTTP 409 y el patinete MUST NOT cambiar. Una bici no tiene batería y no se somete a esta regla.
+
+#### Scenario: CA5 · Reservar un patinete con batería insuficiente (R5)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 y el estado semilla de E1
+- **WHEN** u1 reserva P-018
+- **THEN** recibe el error `BATERIA_INSUFICIENTE`
+- **AND** P-018 sigue `DISPONIBLE`
+
+### Requirement: Vehículo inexistente
+Reservar un vehículo que no existe SHALL responder `VEHICULO_NO_ENCONTRADO` con HTTP 404 y `{ code, message }`.
+
+#### Scenario: Vehículo inexistente
+- **GIVEN** el estado semilla de E1
+- **WHEN** u1 reserva el vehículo X-999
+- **THEN** la respuesta es 404 con `code` `VEHICULO_NO_ENCONTRADO` y no se crea ninguna reserva
+
+### Requirement: Usuario identificado
+El usuario SHALL indicarse con la cabecera `X-Usuario-Id`. Una petición sin cabecera o con un usuario desconocido MUST responder `ROL_NO_AUTORIZADO` con HTTP 422 y no crear ninguna reserva.
+
+#### Scenario: Usuario no identificado
+- **GIVEN** el estado semilla de E1
+- **WHEN** se reserva B-003 sin cabecera `X-Usuario-Id` o con `X-Usuario-Id: u9`
+- **THEN** la respuesta es 422 con `code` `ROL_NO_AUTORIZADO`, B-003 sigue `DISPONIBLE` y no se crea ninguna reserva
