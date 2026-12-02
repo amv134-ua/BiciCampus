@@ -6,3 +6,4 @@
 - [US-2] Consultar la ficha de una estación (#2) · change us-2-ficha-estacion
 - [US-3] Buscar vehículos con filtros combinables (#3) · change us-3-buscar-vehiculos
 - [US-3] Buscar vehículos con filtros combinables (#3) · change us-3-cr1-fuera-de-estacion
+- [US-4] Identificar patinetes con batería baja (#4) · change us-4-bateria-baja
