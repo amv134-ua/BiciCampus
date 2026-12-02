@@ -13,9 +13,10 @@ import {
 
 const ESTADOS: readonly EstadoVehiculo[] = ['DISPONIBLE', 'RESERVADO', 'EN_USO', 'AVERIADO', 'FUERA_DE_ESTACION'];
 
-// Esquema de la query de GET /api/vehiculos. CR1 añadirá aquí `estado`.
+// Esquema de la query de GET /api/vehiculos.
 const queryVehiculos = z.object({
   tipo: z.enum(['BICI', 'PATINETE']).optional(),
+  estado: z.enum(ESTADOS as [EstadoVehiculo, ...EstadoVehiculo[]]).optional(),
   bateriaMin: z
     .string()
     .trim()
@@ -59,9 +60,7 @@ export function createApp(db: Database.Database) {
     if (typeof q.estacionId === 'string' && q.estacionId !== '') filtros.estacionId = q.estacionId;
     if (q.soloDisponibles === 'true') filtros.soloDisponibles = true;
     if (parsed.data.bateriaMin !== undefined) filtros.bateriaMin = parsed.data.bateriaMin;
-    if (typeof q.estado === 'string' && ESTADOS.includes(q.estado as EstadoVehiculo)) {
-      filtros.estado = q.estado as EstadoVehiculo;
-    }
+    if (parsed.data.estado) filtros.estado = parsed.data.estado;
     res.status(200).json(buscarVehiculos(todosLosVehiculos(db), filtros));
   });
 

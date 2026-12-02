@@ -75,7 +75,7 @@ En `GET /api/vehiculos`, un patinete con `bateria` menor que 20 SHALL mostrarse 
 - **THEN** P-001 aparece con `reservable = true` y sin la marca "batería baja"
 
 ### Requirement: Filtros inválidos rechazados
-`GET /api/vehiculos` SHALL responder 422 con `{ code: "FILTRO_INVALIDO", message }` si `tipo` no es `BICI` ni `PATINETE`, o si `bateriaMin` no es numérico o está fuera de 0 a 100. El mensaje MUST NOT incluir datos internos.
+`GET /api/vehiculos` SHALL responder 422 con `{ code: "FILTRO_INVALIDO", message }` si `tipo` no es `BICI` ni `PATINETE`, si `bateriaMin` no es numérico o está fuera de 0 a 100, o si `estado` no es `DISPONIBLE`, `RESERVADO`, `EN_USO`, `AVERIADO` ni `FUERA_DE_ESTACION`. El mensaje MUST NOT incluir datos internos.
 
 #### Scenario: CA4 · Batería mínima por encima de 100
 - **GIVEN** el estado semilla de E1
@@ -88,6 +88,10 @@ En `GET /api/vehiculos`, un patinete con `bateria` menor que 20 SHALL mostrarse 
 
 #### Scenario: CA6 · Tipo inválido
 - **WHEN** se consulta `GET /api/vehiculos?tipo=MOTO`
+- **THEN** la respuesta es 422 con `code` `FILTRO_INVALIDO`
+
+#### Scenario: CA7 (CR1) · Estado inválido
+- **WHEN** se consulta `GET /api/vehiculos?estado=ROTO`
 - **THEN** la respuesta es 422 con `code` `FILTRO_INVALIDO`
 
 ### Requirement: Casos límite por estación y vehículos en uso
