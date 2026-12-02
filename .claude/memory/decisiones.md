@@ -97,6 +97,36 @@ Aprobaciones adicionales de la misma Puerta 1:
 
 1. Veredicto `docs/trabajo/revision-US-4-v1.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
 2. M1 (merge sin prefijo `[US-4]`) no bloquea. CR1 deja US-4 sin cambio: la PR usa `Closes #4`.
+
+## Puerta 2 · US-5 · us-5-casos-limite-busqueda (2026-12-02)
+
+1. Change `us-5-casos-limite-busqueda` (`openspec/changes/us-5-casos-limite-busqueda/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-5-casos-limite-busqueda`. Cubre CA1 a CA6; CA7 de CR1 (`estado` inválido) será un change posterior.
+2. La query se valida con `zod`; `tipo` inválido y `bateriaMin` no numérico, vacío o fuera de 0–100 devuelven 422 `FILTRO_INVALIDO` con mensaje genérico (sin eco del valor).
+3. CA1 a CA3 ya se cumplen: solo tests.
+
+## Puerta 3 · US-5 · us-5-casos-limite-busqueda (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-5-v1.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
+2. Hallazgo menor m1 (`estacionId`, `soloDisponibles` y `estado` sin `zod`) se aborda en el change de CR1 sobre US-5.
+3. La PR usa `Refs #5`: CR1 modifica US-5 (CA7, `estado` inválido) y su change no está archivado. El change de CR1 usará `Closes #5`.
+
+## Puerta 2 · US-5 · us-5-cr1-estado-invalido (2026-12-02)
+
+1. Change `us-5-cr1-estado-invalido` (`openspec/changes/us-5-cr1-estado-invalido/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-5-cr1-estado-invalido`. Modifica la spec vigente `vehiculos`; cubre CA7 de CR1 (CA1 a CA6 no cambian).
+2. `estado` inválido (incluido vacío) → 422 `FILTRO_INVALIDO` con el mismo mensaje genérico; `estado` pasa al esquema `zod`. `estacionId` y `soloDisponibles` no se validan (la épica no los trata como inválidos).
+
+## Puerta 3 · US-5 · us-5-cr1-estado-invalido (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-5-v2.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
+2. Hallazgo menor M1 (cast de tupla en `ESTADOS`) queda como mejora futura.
+3. Es la entrega que cierra US-5: la PR usa `Closes #5`.
+
+## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-6-crear-zona`. Capacidades nuevas `zonas` y `usuarios`.
+2. Identificación del usuario demo por cabecera `X-Usuario-Id` con tabla `usuario` sembrada con u1 a u5; sin login, JWT ni OAuth. Cabecera ausente o usuario desconocido = sin rol, y se responde `ROL_NO_AUTORIZADO` (422); no se inventa un código nuevo. Válido para E2 a E4.
+3. Id de zona: `Z-` + siguiente número tras el máximo, de al menos dos cifras, en una transacción.
+4. Cuerpo inválido de `POST /api/zonas` → 422 `PETICION_INVALIDA` (código de proyecto, sin código de épica, decisión 3 de CR1), mensaje fijo sin eco. El rol se comprueba antes que el cuerpo.
 ## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
 
 1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado expresamente por una persona, rama `us-6-crear-zona`. Cubre CA1 a CA4; capacidad nueva `zonas` (solo ADDED).
