@@ -17,7 +17,7 @@ Reservar SHALL permitirse solo de 07:00 a 22:00 en `Europe/Madrid`, todos los d�
 - **THEN** la respuesta es 201
 
 ### Requirement: Usuario bloqueado al reservar
-Un usuario bloqueado SHALL NOT poder reservar: `POST /api/vehiculos/:id/reservar` MUST responder `USUARIO_BLOQUEADO` con HTTP 409, y el vehículo y las reservas MUST NOT cambiar. Esta regla se evalúa después del estado del vehículo y antes del límite de una reserva o préstamo por usuario. El bloqueo se calcula como indica la capacidad `prestamos` (requisito «Usuario bloqueado al desbloquear»).
+Un usuario bloqueado SHALL NOT poder reservar: `POST /api/vehiculos/:id/reservar` MUST responder `USUARIO_BLOQUEADO` con HTTP 409, y el vehículo y las reservas MUST NOT cambiar. Esta regla se evalúa después del estado del vehículo y antes del límite de una reserva o préstamo por usuario. El bloqueo se calcula como indica la capacidad `prestamos` (requisito «Cálculo del bloqueo»).
 
 #### Scenario: CA6 · Usuario bloqueado intenta reservar (R3)
 - **GIVEN** que el reloj está fijado en el miércoles 25-nov-2026 a las 09:10 (Europe/Madrid), el estado semilla de E1 y que u3 tiene dos préstamos excedidos el 2-nov y el 20-nov

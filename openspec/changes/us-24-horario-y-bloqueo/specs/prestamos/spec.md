@@ -19,13 +19,14 @@ Desbloquear SHALL permitirse solo de 07:00 a 22:00 en `Europe/Madrid`, todos los
 ### Requirement: Usuario bloqueado al desbloquear
 Un usuario bloqueado SHALL NOT poder desbloquear: `POST /api/vehiculos/:id/desbloquear` MUST responder `USUARIO_BLOQUEADO` con HTTP 409, y el vehículo y los préstamos MUST NOT cambiar. Esta regla se evalúa después del estado del vehículo y antes del límite de una reserva o préstamo por usuario.
 
-El bloqueo no se guarda como estado: se calcula a partir de los préstamos `excedido` del usuario. El instante de exceso de un préstamo es su `fin` si lo tiene o, si sigue en curso, su `inicio` más 4 horas. Dos préstamos excedidos con instantes de exceso a no más de 30 días entre sí bloquean al usuario desde el instante del segundo exceso hasta 7 días después; el bloqueo está activo mientras `ahora` esté en `[segundo exceso, segundo exceso + 7 días)`.
-
 #### Scenario: CA5 · Usuario bloqueado intenta desbloquear (R3)
 - **GIVEN** que el reloj está fijado en el miércoles 25-nov-2026 a las 09:10 (Europe/Madrid), el estado semilla de E1 y que u3 tiene dos préstamos excedidos el 2-nov y el 20-nov
 - **WHEN** u3 desbloquea B-001
 - **THEN** recibe el error `USUARIO_BLOQUEADO`
 - **AND** B-001 sigue `DISPONIBLE`
+
+### Requirement: Cálculo del bloqueo
+El bloqueo no se guarda como estado: se calcula a partir de los préstamos `excedido` del usuario. El instante de exceso de un préstamo SHALL ser su `fin` si lo tiene o, si sigue en curso, su `inicio` más 4 horas. Dos préstamos excedidos con instantes de exceso a no más de 30 días entre sí SHALL bloquear al usuario desde el instante del segundo exceso hasta 7 días después; el bloqueo está activo mientras `ahora` esté en `[segundo exceso, segundo exceso + 7 días)`.
 
 #### Scenario: Un solo exceso no bloquea
 - **GIVEN** que el reloj está fijado en el miércoles 25-nov-2026 a las 09:10 (Europe/Madrid) y que u3 tiene un único préstamo excedido el 20-nov
