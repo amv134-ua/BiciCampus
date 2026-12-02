@@ -207,3 +207,8 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 1. Veredicto `docs/trabajo/revision-US-24-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona («aprobado, sigue con el entregador»).
 2. Hallazgo menor M1 (el `import` de `dentroDeHorario` está en mitad de `reservas.ts`) aceptado como no bloqueante; queda anotado en las evidencias. M2 de US-22 (reservar valida fuera de la transacción) sigue abierto como mejora.
 3. La PR debe fusionarse después de las PR de US-6, de las historias de E2, de US-22 y de US-23, de las que depende la rama.
+
+## Puerta 2 · US-25 · us-25-orden-validacion (2026-12-03)
+Rama: us-25-orden-validacion. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Solo tests: orden.api.test.ts (CA1-CA5 al desbloquear + reservar R1/R2) y orden.domain.test.ts (R3 antes que R4); sin código de producción salvo discrepancia.
+2. R5 antes que R6 se verificará en US-26, que añade R6 a la lista de reglas.
