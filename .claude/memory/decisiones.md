@@ -68,3 +68,9 @@ Aprobaciones adicionales de la misma Puerta 1:
 2. La búsqueda nace como capacidad nueva `vehiculos` (no se añade a `estaciones`); el change de CR1 la modificará.
 3. La respuesta de `GET /api/vehiculos` añade `estacionId` a los campos de la ficha; la ficha no cambia.
 4. Los vehículos de estaciones inactivas se excluyen en la consulta (R1). El comportamiento con filtros inválidos queda para US-5.
+
+## Puerta 3 · US-3 · us-3-buscar-vehiculos (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-3-v1.md` (APROBADO, vuelta 1) aceptado por una persona: «aprobado» tras revisar el veredicto.
+2. Hallazgos menores H1 (esquema `zod` de la query, se introduce en US-5 con `FILTRO_INVALIDO`) y H2 (`.slice()` redundante) quedan como mejora futura, sin bloquear la entrega.
+3. La PR usa `Refs #3`: CR1 modifica US-3 (CA7 a CA10) y su change aún no está archivado.
