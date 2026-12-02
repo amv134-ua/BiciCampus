@@ -103,3 +103,9 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Change `us-5-casos-limite-busqueda` (`openspec/changes/us-5-casos-limite-busqueda/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-5-casos-limite-busqueda`. Cubre CA1 a CA6; CA7 de CR1 (`estado` inválido) será un change posterior.
 2. La query se valida con `zod`; `tipo` inválido y `bateriaMin` no numérico, vacío o fuera de 0–100 devuelven 422 `FILTRO_INVALIDO` con mensaje genérico (sin eco del valor).
 3. CA1 a CA3 ya se cumplen: solo tests.
+
+## Puerta 3 · US-5 · us-5-casos-limite-busqueda (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-5-v1.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
+2. Hallazgo menor m1 (`estacionId`, `soloDisponibles` y `estado` sin `zod`) se aborda en el change de CR1 sobre US-5.
+3. La PR usa `Refs #5`: CR1 modifica US-5 (CA7, `estado` inválido) y su change no está archivado. El change de CR1 usará `Closes #5`.
