@@ -1,7 +1,7 @@
 import express from 'express';
 import type Database from 'better-sqlite3';
-import { calcularDisponibilidad } from './domain/estaciones.js';
-import { estacionesActivas, vehiculosConEstacion } from './repositorio.js';
+import { calcularDisponibilidad, fichaEstacion } from './domain/estaciones.js';
+import { estacionActivaPorId, estacionesActivas, vehiculosConEstacion, vehiculosDeEstacion } from './repositorio.js';
 
 export function createApp(db: Database.Database) {
   const app = express();
@@ -14,6 +14,15 @@ export function createApp(db: Database.Database) {
       .sort((a, b) => colacion.compare(a.nombre, b.nombre))
       .map((e) => calcularDisponibilidad(e, vehiculos));
     res.status(200).json(lista);
+  });
+
+  app.get('/api/estaciones/:id', (req, res) => {
+    const estacion = estacionActivaPorId(db, req.params.id);
+    if (!estacion) {
+      res.status(404).json({ code: 'ESTACION_NO_ENCONTRADA', message: 'La estación no existe o no está activa.' });
+      return;
+    }
+    res.status(200).json(fichaEstacion(estacion, vehiculosDeEstacion(db, estacion.id)));
   });
 
   return app;

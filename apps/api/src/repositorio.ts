@@ -1,5 +1,5 @@
 import type Database from 'better-sqlite3';
-import type { Estacion, VehiculoEnEstacion } from './domain/estaciones.js';
+import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/estaciones.js';
 
 export function estacionesActivas(db: Database.Database): Estacion[] {
   const filas = db.prepare('SELECT id, nombre, capacidad, activa FROM estacion WHERE activa = 1').all() as {
@@ -15,4 +15,17 @@ export function vehiculosConEstacion(db: Database.Database): VehiculoEnEstacion[
   return db
     .prepare('SELECT id, tipo, estacion_id AS estacionId, estado FROM vehiculo WHERE estacion_id IS NOT NULL')
     .all() as VehiculoEnEstacion[];
+}
+
+export function estacionActivaPorId(db: Database.Database, id: string): Estacion | undefined {
+  const f = db.prepare('SELECT id, nombre, capacidad, activa FROM estacion WHERE id = ? AND activa = 1').get(id) as
+    | { id: string; nombre: string; capacidad: number; activa: number }
+    | undefined;
+  return f ? { ...f, activa: true } : undefined;
+}
+
+export function vehiculosDeEstacion(db: Database.Database, estacionId: string): VehiculoConBateria[] {
+  return db
+    .prepare('SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculo WHERE estacion_id = ?')
+    .all(estacionId) as VehiculoConBateria[];
 }
