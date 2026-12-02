@@ -7,10 +7,10 @@
 
 ## 2. Endpoint
 
-- [ ] 2.1 Registrar `POST /api/vehiculos/:id/desbloquear` en `apps/api/src/app.ts` (con validación `zod` del formato de `:id`, compartida con `/reservar`) y respuesta 201 con el préstamo; verificar con Supertest `it('[US-23] CA1 …')` en `apps/api/test/prestamos.api.test.ts` (reloj a las 09:10 de Madrid: B-001 `EN_USO`, préstamo `EN_CURSO` con `inicio` 09:10, origen ST-01, destino, fin nulos y `excedido` false, código `^BC-[A-Z0-9]{4}$`) y el test del código distinto con dos préstamos.
-- [ ] 2.2 Cubrir las reglas; verificar con `it('[US-23] CA2 …')` (P-018: 409 `BATERIA_INSUFICIENTE`, P-018 `DISPONIBLE` y sin préstamo), `CA3` (P-017: 201, `EN_USO`), `CA4` (B-060: 409 `VEHICULO_NO_DISPONIBLE`), `CA5` (P-003 reservado por u1, u2: 409 `VEHICULO_NO_DISPONIBLE`) y `CA6` (u1 con B-001 en curso, B-002: 409 `PRESTAMO_ACTIVO`). Los "Dado" preparan reservas y préstamos con inserciones directas en la BD de prueba.
-- [ ] 2.3 Responder 404 `VEHICULO_NO_ENCONTRADO` para un vehículo inexistente y 422 `ROL_NO_AUTORIZADO` sin cabecera o con `X-Usuario-Id: u9`; verificar con tests sin id de criterio (los escenarios adicionales de la spec) y comprobar que ninguno crea préstamo ni cambia vehículos.
-- [ ] 2.4 Verificación integral: existe un test `[US-23] CA1` a `CA6`, los tests de US-1 a US-22 siguen en verde, y `npm test` y `npm run build` están en verde.
+- [x] 2.1 Registrar `POST /api/vehiculos/:id/desbloquear` en `apps/api/src/app.ts` (con validación `zod` del formato de `:id`, compartida con `/reservar`) y respuesta 201 con el préstamo; verificar con Supertest `it('[US-23] CA1 …')` en `apps/api/test/prestamos.api.test.ts` (reloj a las 09:10 de Madrid: B-001 `EN_USO`, préstamo `EN_CURSO` con `inicio` 09:10, origen ST-01, destino, fin nulos y `excedido` false, código `^BC-[A-Z0-9]{4}$`) y el test del código distinto con dos préstamos.
+- [x] 2.2 Cubrir las reglas; verificar con `it('[US-23] CA2 …')` (P-018: 409 `BATERIA_INSUFICIENTE`, P-018 `DISPONIBLE` y sin préstamo), `CA3` (P-017: 201, `EN_USO`), `CA4` (B-060: 409 `VEHICULO_NO_DISPONIBLE`), `CA5` (P-003 reservado por u1, u2: 409 `VEHICULO_NO_DISPONIBLE`) y `CA6` (u1 con B-001 en curso, B-002: 409 `PRESTAMO_ACTIVO`). Los "Dado" preparan reservas y préstamos con inserciones directas en la BD de prueba.
+- [x] 2.3 Responder 404 `VEHICULO_NO_ENCONTRADO` para un vehículo inexistente y 422 `ROL_NO_AUTORIZADO` sin cabecera o con `X-Usuario-Id: u9`; verificar con tests sin id de criterio (los escenarios adicionales de la spec) y comprobar que ninguno crea préstamo ni cambia vehículos.
+- [x] 2.4 Verificación integral: existe un test `[US-23] CA1` a `CA6`, los tests de US-1 a US-22 siguen en verde, y `npm test` y `npm run build` están en verde.
 
 ## Workflow follow-up
 

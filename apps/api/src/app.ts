@@ -5,8 +5,10 @@ import { calcularDisponibilidad, fichaEstacion, type EstadoVehiculo } from './do
 import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
 import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
-import { nuevaReserva, validarReserva } from './domain/reservas.js';
+import { nuevaReserva, validarDesbloqueo, validarReserva } from './domain/reservas.js';
+import { nuevoPrestamo } from './domain/prestamos.js';
 import {
+  crearPrestamo,
   crearReserva,
   crearZona,
   usuarioTieneReservaOPrestamo,
@@ -34,6 +36,9 @@ const queryVehiculos = z.object({
     .pipe(z.number().finite().min(0).max(100))
     .optional(),
 });
+
+// Formato del :id de vehículo (B-001, P-018…); un id mal formado se trata como inexistente.
+const idVehiculo = z.string().regex(/^[A-Za-z0-9-]{1,20}$/);
 
 export interface OpcionesApp {
   /** Reloj inyectable; por defecto la hora real. */
@@ -106,32 +111,64 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     res.status(201).json(representarZona(crearZona(db, v.alta)));
   });
 
-  app.post('/api/vehiculos/:id/reservar', (req, res) => {
+  const mensajesRechazo = {
+    VEHICULO_NO_DISPONIBLE: 'El vehículo no está disponible.',
+    PRESTAMO_ACTIVO: 'Ya tienes una reserva o un préstamo en curso.',
+    BATERIA_INSUFICIENTE: 'El patinete tiene menos del 20 % de batería.',
+  } as const;
+
+  /**
+   * Comprobaciones comunes de reservar y desbloquear: usuario identificado, id con formato
+   * válido y vehículo existente. Responde el error y devuelve undefined si alguna falla.
+   */
+  const usuarioYVehiculo = (req: express.Request, res: express.Response) => {
     const usuario = usuarioActual(req);
     if (!usuario) {
       res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Indica un usuario válido en la cabecera X-Usuario-Id.' });
-      return;
+      return undefined;
     }
-    const vehiculo = vehiculoPorId(db, req.params.id);
+    const id = idVehiculo.safeParse(req.params.id);
+    const vehiculo = id.success ? vehiculoPorId(db, id.data) : undefined;
     if (!vehiculo) {
       res.status(404).json({ code: 'VEHICULO_NO_ENCONTRADO', message: 'El vehículo no existe.' });
-      return;
+      return undefined;
     }
+    return { usuario, vehiculo };
+  };
+
+  app.post('/api/vehiculos/:id/reservar', (req, res) => {
+    const previo = usuarioYVehiculo(req, res);
+    if (!previo) return;
+    const { usuario, vehiculo } = previo;
     const ahoraMs = ahora();
     const v = validarReserva(
       { vehiculo, usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuario.id, ahoraMs) },
       ahoraMs,
     );
     if (!v.ok) {
-      const mensajes = {
-        VEHICULO_NO_DISPONIBLE: 'El vehículo no está disponible.',
-        PRESTAMO_ACTIVO: 'Ya tienes una reserva o un préstamo en curso.',
-        BATERIA_INSUFICIENTE: 'El patinete tiene menos del 20 % de batería.',
-      } as const;
-      res.status(409).json({ code: v.code, message: mensajes[v.code] });
+      res.status(409).json({ code: v.code, message: mensajesRechazo[v.code] });
       return;
     }
     res.status(201).json(crearReserva(db, nuevaReserva(vehiculo.id, usuario.id, ahoraMs)));
+  });
+
+  app.post('/api/vehiculos/:id/desbloquear', (req, res) => {
+    const previo = usuarioYVehiculo(req, res);
+    if (!previo) return;
+    const { usuario, vehiculo } = previo;
+    const ahoraMs = ahora();
+    const v = validarDesbloqueo(
+      { vehiculo, usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuario.id, ahoraMs) },
+      ahoraMs,
+    );
+    if (!v.ok) {
+      res.status(409).json({ code: v.code, message: mensajesRechazo[v.code] });
+      return;
+    }
+    // Un vehículo DISPONIBLE (R2) siempre está en una estación.
+    const origen = { id: vehiculo.id, estacionId: vehiculo.estacionId as string };
+    const { codigo: _codigo, ...datos } = nuevoPrestamo(origen, usuario.id, ahoraMs, '');
+    res.status(201).json(crearPrestamo(db, datos));
   });
 
   const manejadorErrores: express.ErrorRequestHandler = (err, _req, res, next) => {
