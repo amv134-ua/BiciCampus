@@ -167,3 +167,9 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 4. R4 cuenta una reserva `ACTIVA` con `ahora < expiraEn` o un préstamo `EN_CURSO`; una reserva pasada pero sin procesar no bloquea (la caducidad es de US-26).
 5. Usuario por `X-Usuario-Id`; sin cabecera o desconocido → `ROL_NO_AUTORIZADO` (422); no se restringe por rol al reservar.
 6. HTTP: 201; `VEHICULO_NO_DISPONIBLE`, `PRESTAMO_ACTIVO`, `BATERIA_INSUFICIENTE` → 409; `VEHICULO_NO_ENCONTRADO` → 404. Orden: usuario → vehículo existe → R2 → R4 → R5.
+
+## Puerta 3 · US-22 · us-22-reservar-vehiculo (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-22-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona («aprobado, sigue con el entregador»).
+2. Hallazgos menores M1 (`:id` de la ruta sin validar con `zod`), M2 (validación R2/R4/R5 y alta sin transacción común; sin carrera real con un solo proceso) y M3 (`validarReserva` recibe `_ahora` sin usar, reservado para US-24) aceptados como no bloqueantes; quedan como mejoras pendientes en las evidencias.
+3. La PR debe fusionarse después de las PR de US-6 y de las historias de E2, de las que depende la rama.
