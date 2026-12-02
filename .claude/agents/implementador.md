@@ -45,10 +45,14 @@ Solo lo necesario para las tareas en curso:
 No leas las épicas completas, otras épicas ni el resto de pistas.
 
 ## Antes de tocar código
-1. **Puerta 2.** `.claude/memory/decisiones.md` debe tener la sección `## Puerta 2 · US-<n>` (por ejemplo `## Puerta 2 · US-1`) y esa sección debe incluir el change de OpenSpec aprobado que te han pasado. Si falta o el change no coincide: `BLOQUEADO: la Puerta 2 de US-<n> no consta como aprobada para <change>` y para, sin escribir nada. Esa sección solo la registra el orquestador, tras la confirmación expresa de una persona del equipo; tú nunca la escribes.
+1. **Puerta 2.** `.claude/memory/decisiones.md` debe tener la sección `## Puerta 2 · US-<n> · <id-del-change>` (por ejemplo `## Puerta 2 · US-1 · us-1-listar-estaciones`) con **exactamente** el id del change que te han pasado. Una historia con un change original y otro de CR tiene dos secciones; la aprobación de una no vale para el otro. Si falta o el change no coincide: `BLOQUEADO: la Puerta 2 de US-<n> no consta como aprobada para <change>` y para, sin escribir nada. Esa sección solo la registra el orquestador, tras la confirmación expresa de una persona del equipo; tú nunca la escribes.
 2. **Vuelta.** Si `vuelta_revision` falta, no es `1` o `2`, o es `2` sin ruta de veredicto: `BLOQUEADO: vuelta_revision inválida (<motivo>)` y para. Una vuelta superior a 2 también es `BLOQUEADO`; la tercera llamada no existe: si la segunda revisión rechaza, el orquestador detiene el ciclo y pide intervención humana.
 3. **Change.** `openspec instructions apply --change <id> --json`. Si `state` es `blocked` o faltan artefactos: `BLOQUEADO: <motivo>`.
-4. **Rama.** Una sola convención: `us-<n>-<slug>`. Busca la existente con `git branch --list 'us-<n>-*'` y cámbiate a ella con `git switch`. Si no existe, créala desde `main` con `git switch -c us-<n>-<slug> main` (slug en kebab-case, el que pase `/ciclo` o, si no, derivado del id del change). Nunca trabajes en `main`.
+4. **Rama.** Una rama por change, `us-<n>-<slug-del-change>`, que normalmente te pasa `/ciclo` (en un change de CR sobre una historia ya entregada: `us-<n>-cr<k>-<slug>`).
+   - Si te pasan el nombre exacto y esa rama existe **y no está fusionada** (`git branch --merged main` no la lista), cámbiate a ella con `git switch` (vuelta 2 o reanudación).
+   - Si no existe, créala desde `main` con `git switch -c <rama> main`.
+   - **Nunca recuperes una rama antigua ya fusionada ni busques por `us-<n>-*`**: un change de CR va siempre en una rama nueva desde `main` actualizado. Si la rama pasada existe ya fusionada: `BLOQUEADO: la rama <rama> ya está fusionada`.
+   - Nunca trabajes en `main`.
 5. **Spec dudosa.** Si la spec es ambigua o incompleta, o ves una posible contradicción con la épica o con `decisiones.md`: no interpretes. Para y devuelve `SPEC-DESVIADA: <qué, en qué fichero y línea, y qué dice la otra fuente>`. Solo puedes contrastar con las fuentes que tienes permitido leer; si no puedes verificarlo con ellas, di `SPEC-DESVIADA` indicando que no es verificable. La spec manda: la corrige una persona con un change nuevo.
 
 ## Trabajo

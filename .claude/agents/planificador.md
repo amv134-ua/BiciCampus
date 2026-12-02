@@ -50,8 +50,8 @@ Por cada historia, en el orden del fichero:
 
 ### Si la entrada es un CR
 Lee la tabla "Impacto". Todos los issues afectados (Nueva, Modifica y Retira) reciben la label `cr<n>`.
-- **Nueva:** crea el issue como arriba, con la label `cr<n>`.
-- **Modifica:** busca el issue por `[US-n]`. Añade siempre `gh issue comment <n>` con la fila de "Impacto" (antes → después) y la label `cr<n>`. Si además el fichero trae el bloque `### [US-n]` completo, reemplaza el cuerpo con `gh issue edit <n> --body-file -` y reajusta las labels `prioridad:*` y `estimacion:*`.
+- **Nueva:** crea el issue como arriba, con la label `cr<n>`. Si el issue ya existe (repetición tras cambios en las historias): compara las líneas `Escenario:` de su cuerpo con las del bloque del fichero y el título; si difieren, reemplaza el cuerpo con `gh issue edit <n> --body-file -` (y el título si cambió), reajusta `prioridad:*` y `estimacion:*` y anótalo como "actualizado #k"; si coinciden, "ya existía #k".
+- **Modifica:** busca el issue por `[US-n]`. Añade `gh issue comment <n>` con la fila de "Impacto" (antes → después) y la label `cr<n>`. Si el issue ya tiene un comentario de este CR, añade uno nuevo que empiece por "Actualización tras la Puerta 1" solo si la fila de "Impacto" ha cambiado respecto al último comentario; si no, no comentes. Si además el fichero trae el bloque `### [US-n]` completo, reemplaza el cuerpo con `gh issue edit <n> --body-file -` y reajusta las labels `prioridad:*` y `estimacion:*`.
 - **Retira:** `gh issue comment <n>` con el motivo y las labels `retirada` y `cr<n>`. No lo cierres: el cierre lo hace una persona.
 - Si el issue de un "Modifica" o "Retira" no existe: no bloquees; lístalo como "sin issue" y sigue.
 

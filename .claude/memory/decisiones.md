@@ -29,3 +29,24 @@ Registro de las decisiones de diseño y de proyecto del equipo (arquitectura del
 1. El veredicto del `revisor-independiente` lo guarda `/ciclo` (el revisor no tiene Write), en `docs/trabajo/revision-US-<n>-v<k>.md`, versionado y sin sobrescribir.
 2. El Bash del revisor queda limitado como guardarraíl por instrucción; un hook que lo restrinja es mejora futura.
 3. Usamos solo la v2 del diagrama (`sistema-agentes-v2.drawio`) como fuente de diseño; la v1 queda descartada.
+
+## Puerta 1 · CR1 (2026-12-02)
+
+Aprobada expresamente por el usuario el 2-dic-2026: las 11 decisiones y las historias de `docs/trabajo/historias-CR1.md` (US-1, US-3 y US-5 modificadas; US-6 a US-11 nuevas). La numeración 1–11 es la de las marcas `# PROPUESTA (decisión n)` del documento y resuelve sus 11 preguntas abiertas.
+
+1. Zonas: `POST /zonas` con `{ nombre, tipo }` → 201 y `GET /zonas` → 200; el id lo genera el mecanismo de ids del proyecto (no se fija `Z-04`). Solo el `GESTOR` crea (`ROL_NO_AUTORIZADO`). Motivo: el CR1 solo define la entidad y la UI necesita listarlas.
+2. HTTP: `409` para conflictos de estado (`VEHICULO_NO_DISPONIBLE`, `ESTACION_LLENA`, `ESTACION_NO_OPERATIVA`, `DEVOLUCION_LIBRE_BLOQUEADA`); `422` para violaciones de la petición (`DEVOLUCION_LIBRE_NO_PERMITIDA`, `ZONA_PROHIBIDA`, `ROL_NO_AUTORIZADO`, `FILTRO_INVALIDO`). Vale también para E2 a E4. Motivo: E0 solo fija "409 o 422". Los estados no se escriben en los criterios Gherkin. **`ZONA_NO_ENCONTRADA` usa HTTP 404** por coherencia con `ESTACION_NO_ENCONTRADA` (Puerta 1 de E1): decisión de diseño añadida al contrato, **no** un código especificado por el CR1, y excepción al "409 o 422" de E0.
+3. Devolver lleva exactamente uno de `zonaId` o `estacionId`; ambos o ninguno es error de validación de la petición (sin código de épica). Zona inexistente: `ZONA_NO_ENCONTRADA` (404, decisión 2). Orden de validación al devolver: validación de la petición → `NO_ES_TITULAR` → `DEVOLUCION_LIBRE_NO_PERMITIDA` → `ZONA_NO_ENCONTRADA` → `ZONA_PROHIBIDA` → `DEVOLUCION_LIBRE_BLOQUEADA` → `ESTACION_NO_OPERATIVA` → `ESTACION_LLENA` (respeta el orden del CR1 e inserta `ZONA_NO_ENCONTRADA`).
+4. Recargo: una devolución libre de un préstamo `excedido` suma `recargoCent = 500 + 100 = 600`, separado de `importeCent` (limitado por el tope diario). Motivo: C5 dice `recargoCent += 100`. La respuesta distingue `importeCent`, `recargoCent` y `totalCent`.
+5. Ventana de C6: móvil de 168 h. Una devolución anterior cuenta si es una devolución libre aceptada y su instante de finalización es **estrictamente posterior** a (ahora − 168 horas); la de exactamente 168 h no cuenta. Las rechazadas no cuentan.
+6. Cualquier devolución rechazada deja intactos el préstamo (sigue en curso) y el vehículo, no solo `ZONA_PROHIBIDA`. Motivo: E2 pide validar y devolver un error claro.
+7. `recoger` solo admite vehículos `FUERA_DE_ESTACION`; si no, `VEHICULO_NO_DISPONIBLE`. Orden: `ROL_NO_AUTORIZADO` → `VEHICULO_NO_DISPONIBLE` → `ESTACION_NO_OPERATIVA` → `ESTACION_LLENA`. No añade códigos.
+8. Filtro `estado` inválido: `FILTRO_INVALIDO` (422), como la decisión 4 de la Puerta 1 de E1. Estados válidos: `DISPONIBLE`, `RESERVADO`, `EN_USO`, `AVERIADO`, `FUERA_DE_ESTACION`.
+9. El catálogo muestra `zonaId` y `zonaNombre`, nulos si el vehículo no está `FUERA_DE_ESTACION`. Un vehículo fuera de estación no aparece en ninguna ficha de estación.
+10. `Prestamo` gana `zonaDestinoId` con exclusión mutua con `estacionDestinoId`. Tres estados: en curso (ambos `null`); devuelto en estación (`estacionDestinoId` con valor, `zonaDestinoId` `null`); devuelto en zona (`zonaDestinoId` con valor, `estacionDestinoId` `null`).
+11. `excedido` y el proceso de mantenimiento (E2 R12) se aplican igual a las devoluciones libres, sin cambios.
+
+Aprobaciones adicionales de la misma Puerta 1:
+
+- **Separación de US-8 y US-11:** el control del límite de 3 devoluciones libres (C6) pasa de US-8 a la historia nueva **US-11**, asignada como siguiente identificador global (el último era US-10). US-8 conserva su número y los de sus escenarios (CA1, CA4, CA6 a CA9).
+- **Excepción a la skill `gherkin` (regla 3, numeración `CA` sin huecos):** en US-8 los escenarios movidos a US-11 (CA2, CA3, CA5, CA10 a CA13) dejan su hueco y no se reutilizan ni se desplazan, para conservar los identificadores originales y su trazabilidad. Los tests de US-8 llevan esos números (`it('[US-8] CA4 …')`).

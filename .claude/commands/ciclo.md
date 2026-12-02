@@ -70,7 +70,22 @@ Entrada: ruta de `docs/trabajo/historias-<ID>.md`.
 Salida: issues `[US-n]` con prioridad, S/M/L y dependencias (CR: edita "Modifica", crea "Nueva",
 marca "Retira"). Muestra su lista corta.
 
-### 4. Por cada historia, en orden de dependencias (una rama `us-<n>` por historia)
+### 4. Por cada historia, en orden de dependencias (una rama por change)
+
+**Ramas.** Una rama por change, siempre `us-<n>-<slug-del-change>`, y **se pasa explícita** al implementador, al revisor y al entregador:
+- Historia original: `us-<n>-<slug>` (por ejemplo `us-1-listar-estaciones`).
+- Change de un CR sobre una historia que ya tuvo su change original: `us-<n>-cr<k>-<slug>` (por ejemplo `us-1-cr1-fuera-de-estacion`). **Se crea nueva desde `main` actualizado**; nunca se reutiliza ni se recupera una rama antigua, aunque ya esté fusionada.
+- Antes de lanzar el implementador comprueba con `git branch --list 'us-<n>-*'` y `git branch --merged main` que la rama del change no existe ya fusionada; si existe, PARA y avisa.
+
+**4-orden (CR) · No se modifica una spec que no existe.** Antes de 4a, para cada historia con acción `Modifica` en el "Impacto":
+1. Identifica la capacidad afectada y comprueba que **existe** en `openspec/specs/<capacidad>/spec.md` (`ls openspec/specs/`).
+2. Comprueba que **no queda abierto** un change anterior de esa historia (`openspec list --json`).
+3. Si falta la spec o hay un change anterior sin archivar: **PARA** con `BLOQUEADO: la spec de <capacidad> aún no existe; completa y archiva antes el change original de US-<n> (4a a 5)`. No generes el change de CR ni lo sustituyas por uno de tipo "ADDED".
+4. Un CR posterior (p. ej. CR2) solo empieza sus changes cuando los del CR anterior que toca la misma capacidad están **archivados** (`openspec/changes/archive/` y spec vigente actualizada). Si no: `BLOQUEADO: CR<k> sin archivar`.
+
+Orden que se sigue:
+`change original de US-n → archivar (nace la spec vigente) → change CR1 sobre esa spec → implementar, revisar y archivar CR1 → CR2 sobre el estado resultante`.
+Las historias `Nueva` de un CR que dependen de reglas de otra épica aún sin spec (p. ej. E2) esperan a que esa épica esté archivada; avísalo y no las fuerces.
 
 **4a. Spec:** ejecuta la skill `/openspec-propose` con SOLO esa historia. Pásale por ruta:
 - `docs/trabajo/historias-<ID>.md` (la historia concreta) y la épica `docs/epicas/<ID>.md`;
@@ -82,15 +97,20 @@ Genera `openspec/changes/<id>/` (proposal, spec, design, tasks).
 
 ### ⛔ PUERTA 2: aprobar spec
 Para. Da la ruta del change. Si divergen spec y código, se corrige la spec y luego el código.
+Al aprobar una persona, escribe **SIEMPRE** en `.claude/memory/decisiones.md` una sección que identifique la historia **y** el change concreto:
+
+`## Puerta 2 · US-<n> · <id-del-change> (<fecha AAAA-MM-DD>)`
+
+con la rama (`us-<n>-…`) y una línea por decisión (o `Sin cambios.`). Una historia con un change original y otro de CR tiene **dos** secciones distintas; una aprobación no vale para el otro change. El implementador y el revisor exigen que la sección nombre el change que reciben. Nunca la escribas sin aprobación expresa.
 
 **4b. Implementación → `implementador`** (`/openspec-apply-change`)
-Entrada: ruta del change y rama `us-<n>`. Debe: reglas de negocio como funciones puras en
+Entrada: ruta del change y rama `us-<n>-<slug-del-change>` (ver "Ramas"), `vuelta_revision`. Debe: reglas de negocio como funciones puras en
 `apps/api/src/domain/`, reloj inyectable, importes en céntimos, un test por criterio con el id
 (`it('[US-n] CA2 …')`), y `npm test` y `npm run build` en verde.
 Devuelve resumen + ruta del diff.
 
 **4c. Revisión → `revisor-independiente`** (sin Edit ni Write)
-Entrada: ruta del change, ruta de la épica, rama `us-<n>`.
+Entrada: ruta del change, ruta de la épica, rama `us-<n>-<slug-del-change>` y `vuelta_revision`.
 Revisa spec↔código↔tests, cobertura de criterios, códigos de error exactos y seguridad.
 Devuelve veredicto APROBADO/RECHAZADO + informe de seguridad.
 **Lo guardas tú** (el revisor no puede escribir) en `docs/trabajo/revision-US-<n>-v<k>.md`,
@@ -102,8 +122,8 @@ comprueba qué `v<k>` existen antes de escribir.
 Para. Da la ruta de la última `revision-US-<n>-v<k>.md`. Solo con aprobación humana sigue.
 
 ### 5. Entrega → `entregador`
-Entrada: ruta de la última revisión y del change. Abre PR con `Closes #<n>`, notas de versión,
-actualiza `docs/evidencias/` y archiva el change con `/openspec-archive-change`.
+Entrada: ruta de la última revisión, del change, la rama y `tipo_pr` (`historia` para el change original; `cr` + id del CR para un change de CR). Abre la PR, actualiza `docs/evidencias/` y archiva el change (el agente usa `openspec archive <id> --yes`, equivalente a `/openspec-archive-change`).
+La PR usa `Closes #<n>` solo si la historia no tiene cambios de requisitos pendientes; si los tiene (p. ej. el change original de US-1 mientras CR1 la modifica y no está archivado) o es una PR de CR sobre una historia ya entregada, usa `Refs #<n>`. Lo decide el entregador; tú compruebas su respuesta.
 **No fusiona la PR: la fusiona el equipo.**
 
 ### 6. Cierre

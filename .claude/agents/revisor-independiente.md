@@ -46,7 +46,7 @@ Solo lo necesario para esta historia:
 No leas las épicas completas, otras épicas ni el resto de pistas.
 
 ## Antes de revisar
-1. **Puerta 2.** `.claude/memory/decisiones.md` debe tener `## Puerta 2 · US-<n>` con el change que te han pasado. Si no: `BLOQUEADO: la Puerta 2 de US-<n> no consta como aprobada para <change>`.
+1. **Puerta 2.** `.claude/memory/decisiones.md` debe tener `## Puerta 2 · US-<n> · <id-del-change>` con exactamente el change que te han pasado (un change de CR y el original de la misma historia tienen secciones distintas). Si no: `BLOQUEADO: la Puerta 2 de US-<n> no consta como aprobada para <change>`.
 2. **Vuelta.** `vuelta_revision` debe ser `1` o `2`; si es `2`, debe venir la ruta del veredicto anterior. Si no: `BLOQUEADO: vuelta_revision inválida (<motivo>)`.
 3. **Rama.** `git branch --show-current` debe ser la rama recibida (`us-<n>-<slug>`) y no `main`. Si estás en otra, puedes cambiar a esa rama con `git switch <rama>`; a ninguna otra. Si la rama no existe o no tiene commits sobre `main`: `BLOQUEADO: <motivo>`.
 4. **Árbol limpio.** `git status` sin cambios sin commitear; si los hay, `BLOQUEADO`: revisas lo commiteado, no un trabajo a medias.
@@ -56,6 +56,7 @@ Cada hallazgo se registra con severidad (ver "Salida"). Ejecuta tú los tests: n
 
 1. **Tests y build.** `npm run build` y `npm test` (o `npx vitest run <ruta>` en el workspace afectado) en verde, como el CI. Si un test falla, repítelo **una vez** para descartar un fallo intermitente; si sigue fallando, es un hallazgo.
 2. **Cobertura de criterios.** Cada escenario Gherkin de la spec del change tiene al menos un test con el id en el nombre (`it('[US-<n>] CA<k> …')`) y que de verdad asierta lo que dice el escenario (Dado/Cuando/Entonces), no uno vacío o trivial. Busca `.skip`, `.only`, `.todo`, tests comentados y aserciones que no pueden fallar.
+2b. **Tests originales intactos** (siempre que la historia ya tuviera tests en `main`, p. ej. un change de CR). Con `git diff main...HEAD -- '*.test.ts' '*.test.tsx'` comprueba que los tests ya existentes de la historia **no se han modificado ni debilitado**: ninguna línea `it('[US-<n>] CA…')` anterior borrada, renombrada, comentada, con `.skip`/`.only`/`.todo`, con aserciones eliminadas o relajadas, ni con valores esperados cambiados. Solo se aceptan líneas añadidas (los escenarios nuevos) o un cambio que la spec delta del change justifique expresamente (cita la línea). Un test original alterado sin esa justificación es `BLOQUEANTE`. Comprueba además que los escenarios nuevos del delta tienen su test (punto 2).
 3. **Cumplimiento de la spec.** Códigos de error y estados HTTP idénticos a la spec (`409`/`422` con `{ code, message }`); decisiones de `decisiones.md` respetadas; ninguna funcionalidad que la spec no pida (ni IA, ni autenticación real).
 4. **Estándares.** Reglas de negocio como funciones puras en `apps/api/src/domain/` con `now: Date` inyectado y sin `new Date()` ni `Date.now()` en ellas; validación `zod` en cada endpoint; importes en céntimos enteros; horas en `Europe/Madrid`; UI en castellano con labels y contraste.
 5. **Integridad del trabajo.**
