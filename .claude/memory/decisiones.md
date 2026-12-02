@@ -158,3 +158,12 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 12. Datos no fijados por los ejemplos de la épica: parámetros de test.
 13. Importes en la devolución en estación: los cubre `historias-E3.md` con `importeCent`, `recargoCent`, `totalCent`.
 14. Una reserva no cambia los docks (el vehículo `RESERVADO` sigue en su estación).
+
+## Puerta 2 · US-22 · us-22-reservar-vehiculo (2026-12-02)
+
+1. Change `us-22-reservar-vehiculo` (`openspec/changes/us-22-reservar-vehiculo/`) aprobado expresamente por una persona («aprobado, sigue con el implementador»), rama `us-22-reservar-vehiculo`. Cubre CA1 a CA6; capacidad nueva `reservas` (solo ADDED).
+2. Reloj inyectable: `createApp(db, { ahora })`, por defecto la hora real; fechas en UTC (ISO 8601).
+3. Esquema nuevo `reserva` y `prestamo` (diccionario de E2), sin semilla. Id de reserva `RES-NNNN` con contador en transacción.
+4. R4 cuenta una reserva `ACTIVA` con `ahora < expiraEn` o un préstamo `EN_CURSO`; una reserva pasada pero sin procesar no bloquea (la caducidad es de US-26).
+5. Usuario por `X-Usuario-Id`; sin cabecera o desconocido → `ROL_NO_AUTORIZADO` (422); no se restringe por rol al reservar.
+6. HTTP: 201; `VEHICULO_NO_DISPONIBLE`, `PRESTAMO_ACTIVO`, `BATERIA_INSUFICIENTE` → 409; `VEHICULO_NO_ENCONTRADO` → 404. Orden: usuario → vehículo existe → R2 → R4 → R5.
