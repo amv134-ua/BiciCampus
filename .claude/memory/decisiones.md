@@ -87,3 +87,8 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Veredicto `docs/trabajo/revision-US-3-v2.md` (APROBADO, vuelta 1) aceptado por una persona: «aprobado». El usuario autorizó expresamente aprobar las puertas de las historias restantes para cerrar los issues, manteniendo la revisión independiente.
 2. Hallazgo menor M1 (`zod` para `estado`) se resuelve en US-5 con `FILTRO_INVALIDO`.
 3. Esta es la entrega que cierra US-3: la PR usa `Closes #3`.
+
+## Puerta 2 · US-4 · us-4-bateria-baja (2026-12-02)
+
+1. Change `us-4-bateria-baja` (`openspec/changes/us-4-bateria-baja/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-4-bateria-baja`.
+2. El change se reduce a spec (requisito ADDED en `vehiculos`) y tests de aceptación CA1 a CA3: `representarVehiculo` (US-2) y el catálogo (US-3) ya implementan R6; no se duplica la lógica (decisión 5 de E1).
