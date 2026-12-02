@@ -223,3 +223,8 @@ Rama: us-26-caducar-reservas. Aprobado por el usuario ("aprobado").
 1. Capacidad nueva mantenimiento: POST /api/mantenimiento/ejecutar (GESTOR), prestamosExcedidos = 0 hasta US-30.
 2. "El vehículo no ha cambiado de estado" (decisión 3) = no existe préstamo de ese vehículo iniciado después de la reserva.
 3. R6 al final del orden (después de R5); R5 antes que R6 se prueba a nivel de dominio.
+
+## Puerta 3 · US-26 · us-26-caducar-reservas (2026-12-03)
+Rama: us-26-caducar-reservas. Veredicto APROBADO (docs/trabajo/revision-US-26-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Hallazgos menores M1 (tests sin CAk en el nombre) y M2 (caducarReservas con prepare en bucle) a lecciones; no bloquean.
+2. US-30 ampliará prestamosExcedidos del mantenimiento.
