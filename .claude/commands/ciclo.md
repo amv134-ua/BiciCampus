@@ -1,6 +1,6 @@
 ---
 description: Orquesta el ciclo completo de una épica o un CR (requisitos → planificación → spec → implementación → revisión → entrega), parando en las 3 puertas humanas.
-argument-hint: <E1|E2|E3|E4|CR1|CR2>
+argument-hint: <E1|E2|E3|E4|CR1|CR2> [US-n]
 ---
 
 # /ciclo $ARGUMENTS
@@ -23,10 +23,22 @@ No escribes historias, specs ni código: eso lo hacen los agentes.
    Agentes del ciclo: `analista-requisitos`, `planificador`, `implementador`, `revisor-independiente`, `entregador`.
 10. **Costes:** no estimes costes en tus mensajes. Pon un coste solo si lo has medido con
     `node .claude/hooks/budget.js report`.
+11. **Puertas = decisión escrita y commiteada.** Al aprobar una persona cualquier puerta (1, 2 o 3):
+    a. escribe en `.claude/memory/decisiones.md` la sección `## Puerta <N> · <ID o US-n> (<AAAA-MM-DD>)`
+       con lo decidido, o `Sin cambios.` (la Puerta 2 sigue el formato con el change, más abajo);
+    b. haz commit y push de `decisiones.md` en `main` en ese momento (solo ese fichero);
+    c. si estás en una rama de historia, trae `main` a esa rama (`git merge main`) antes de seguir.
+    Nunca escribas una sección sin aprobación expresa de una persona.
+12. **Parámetros siempre.** Al `implementador` y al `revisor-independiente` pásales siempre:
+    ruta del change, `US-<n>`, rama `us-<n>-<slug-del-change>` y `vuelta_revision` (1 o 2; en la 2,
+    además la ruta de la revisión anterior). Sin alguno de los cuatro, no los lances.
 
 ## Detección del modo
 - `$ARGUMENTS` = `E<n>` → flujo normal.
 - `$ARGUMENTS` = `CR<n>` → mismo flujo, con las variantes marcadas "(CR)".
+- `$ARGUMENTS` = `<ID> US-<n>` (p. ej. `E1 US-2`, `CR1 US-6`) → **una sola historia**: salta los pasos
+  1 a 3 si ya están hechos (comprueba el estado, paso 0) y ejecuta el paso 4 y el 5 solo para esa
+  historia. Si sus dependencias (`Depende de:` en el issue) no están archivadas, PARA y avisa.
 - Otro valor o vacío → pide el argumento y no hagas nada más.
 Si el CR aún no se ha publicado (CR1 17:45, CR2 18:15 del día 2), no intentes adivinarlo.
 
@@ -64,6 +76,7 @@ Para. Da la ruta y pide aprobación explícita. Al aprobar, escribe **SIEMPRE** 
 
 con una línea numerada por cada decisión tomada, o con la línea `Sin cambios.` si no hubo ninguna.
 El planificador exige esta sección: sin ella no sigas.
+Después, commit y push en `main` (regla 11).
 
 ### 3. Planificación → `planificador`
 Entrada: ruta de `docs/trabajo/historias-<ID>.md`.
@@ -102,6 +115,7 @@ Al aprobar una persona, escribe **SIEMPRE** en `.claude/memory/decisiones.md` un
 `## Puerta 2 · US-<n> · <id-del-change> (<fecha AAAA-MM-DD>)`
 
 con la rama (`us-<n>-…`) y una línea por decisión (o `Sin cambios.`). Una historia con un change original y otro de CR tiene **dos** secciones distintas; una aprobación no vale para el otro change. El implementador y el revisor exigen que la sección nombre el change que reciben. Nunca la escribas sin aprobación expresa.
+Después, commit y push en `main` y merge de `main` en la rama del change (regla 11).
 
 **4b. Implementación → `implementador`** (`/openspec-apply-change`)
 Entrada: ruta del change y rama `us-<n>-<slug-del-change>` (ver "Ramas"), `vuelta_revision`. Debe: reglas de negocio como funciones puras en
@@ -110,21 +124,30 @@ Entrada: ruta del change y rama `us-<n>-<slug-del-change>` (ver "Ramas"), `vuelt
 Devuelve resumen + ruta del diff.
 
 **4c. Revisión → `revisor-independiente`** (sin Edit ni Write)
+**Antes de lanzarlo**, ejecuta `git status --short` en la rama: debe estar vacío (todo commiteado en la
+rama del change, `decisiones.md` incluido). Si no, commitea lo pendiente o PARA y pregunta; no lances al revisor.
 Entrada: ruta del change, ruta de la épica, rama `us-<n>-<slug-del-change>` y `vuelta_revision`.
 Revisa spec↔código↔tests, cobertura de criterios, códigos de error exactos y seguridad.
 Devuelve veredicto APROBADO/RECHAZADO + informe de seguridad.
 **Lo guardas tú** (el revisor no puede escribir) en `docs/trabajo/revision-US-<n>-v<k>.md`,
 con `k` = 1 en la primera revisión y +1 en cada vuelta. **No sobrescribas** versiones anteriores:
-comprueba qué `v<k>` existen antes de escribir.
+comprueba qué `v<k>` existen antes de escribir. Tras guardarla, commitéala en la rama antes de la Puerta 3.
 - RECHAZADO → vuelve a 4b pasando SOLO la ruta de esa revisión. Contador de vueltas ≤ 2.
 
 ### ⛔ PUERTA 3: aceptar veredicto y PR
 Para. Da la ruta de la última `revision-US-<n>-v<k>.md`. Solo con aprobación humana sigue.
+Al aprobar, escribe `## Puerta 3 · US-<n> · <id-del-change> (<fecha>)` con la ruta del veredicto y lo decidido;
+commit y push en `main` y merge en la rama (regla 11). El entregador exige esta sección.
 
 ### 5. Entrega → `entregador`
 Entrada: ruta de la última revisión, del change, la rama y `tipo_pr` (`historia` para el change original; `cr` + id del CR para un change de CR). Abre la PR, actualiza `docs/evidencias/` y archiva el change (el agente usa `openspec archive <id> --yes`, equivalente a `/openspec-archive-change`).
 La PR usa `Closes #<n>` solo si la historia no tiene cambios de requisitos pendientes; si los tiene (p. ej. el change original de US-1 mientras CR1 la modifica y no está archivado) o es una PR de CR sobre una historia ya entregada, usa `Refs #<n>`. Lo decide el entregador; tú compruebas su respuesta.
 **No fusiona la PR: la fusiona el equipo.**
+
+**Fin de historia:** al terminar el paso 5 de una historia, PARA. Da la URL de la PR y pregunta:
+`¿Sigo con <siguiente US en orden de dependencias>?` No empieces la siguiente sin respuesta expresa.
+(En modo `<ID> US-<n>`, para siempre tras esa historia.) El cierre (paso 6) se hace al acabar la épica
+o cuando lo pidas.
 
 ### 6. Cierre
 - Apunta en `decisiones.md` y `lecciones.md` lo aprendido (1 línea por ítem).
