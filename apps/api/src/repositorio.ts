@@ -4,6 +4,7 @@ import { nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/pres
 import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/estaciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
+import { HORAS_EXCESO_EN_CURSO, usuarioBloqueado } from './domain/bloqueo.js';
 import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
@@ -81,6 +82,19 @@ export function usuarioTieneReservaOPrestamo(db: Database.Database, usuarioId: s
   return db.prepare("SELECT 1 FROM prestamo WHERE usuario_id = ? AND estado = 'EN_CURSO' LIMIT 1").get(usuarioId) !== undefined;
 }
 
+/**
+ * Instantes de exceso de los préstamos `excedido` del usuario: su `fin` o, si sigue en curso,
+ * `inicio` + 4 h.
+ */
+export function instantesDeExceso(db: Database.Database, usuarioId: string): Date[] {
+  const filas = db
+    .prepare('SELECT inicio, fin FROM prestamo WHERE usuario_id = ? AND excedido = 1')
+    .all(usuarioId) as { inicio: string; fin: string | null }[];
+  return filas.map((f) =>
+    f.fin ? new Date(f.fin) : new Date(new Date(f.inicio).getTime() + HORAS_EXCESO_EN_CURSO * 3_600_000),
+  );
+}
+
 const ALFABETO_CODIGO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
 /** Código legible `BC-XXXX` con aleatoriedad criptográfica. */
@@ -156,7 +170,14 @@ export function desbloquearVehiculo(
   const tx = db.transaction((): ResultadoDesbloqueo | undefined => {
     const vehiculo = vehiculoPorId(db, vehiculoId);
     if (!vehiculo) return undefined;
-    const v = validarDesbloqueo({ vehiculo, usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuarioId, ahora) }, ahora);
+    const v = validarDesbloqueo(
+      {
+        vehiculo,
+        usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuarioId, ahora),
+        usuarioBloqueado: usuarioBloqueado(instantesDeExceso(db, usuarioId), ahora),
+      },
+      ahora,
+    );
     if (!v.ok) return { ok: false, code: v.code };
     // Un vehículo DISPONIBLE (R2) siempre está en una estación.
     const { codigo: _codigo, ...datos } = nuevoPrestamo(

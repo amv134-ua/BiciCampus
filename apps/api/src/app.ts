@@ -6,10 +6,12 @@ import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
 import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
 import { nuevaReserva, validarReserva } from './domain/reservas.js';
+import { usuarioBloqueado } from './domain/bloqueo.js';
 import {
   desbloquearVehiculo,
   crearReserva,
   crearZona,
+  instantesDeExceso,
   usuarioTieneReservaOPrestamo,
   vehiculoPorId,
   todasLasZonas,
@@ -111,7 +113,9 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
   });
 
   const mensajesRechazo = {
+    FUERA_DE_SERVICIO: 'El servicio funciona de 07:00 a 22:00.',
     VEHICULO_NO_DISPONIBLE: 'El vehículo no está disponible.',
+    USUARIO_BLOQUEADO: 'Tu cuenta está bloqueada temporalmente por exceder el tiempo de uso.',
     PRESTAMO_ACTIVO: 'Ya tienes una reserva o un préstamo en curso.',
     BATERIA_INSUFICIENTE: 'El patinete tiene menos del 20 % de batería.',
   } as const;
@@ -141,7 +145,11 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     const { usuario, vehiculo } = previo;
     const ahoraMs = ahora();
     const v = validarReserva(
-      { vehiculo, usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuario.id, ahoraMs) },
+      {
+        vehiculo,
+        usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuario.id, ahoraMs),
+        usuarioBloqueado: usuarioBloqueado(instantesDeExceso(db, usuario.id), ahoraMs),
+      },
       ahoraMs,
     );
     if (!v.ok) {
