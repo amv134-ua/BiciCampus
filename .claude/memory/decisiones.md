@@ -12,3 +12,9 @@ Registro de las decisiones de diseño y de proyecto del equipo (arquitectura del
 6. Un vehículo `EN_USO` (`estacionId` null) no aparece al filtrar por estación; sí en la lista general.
 7. Las consultas correctas devuelven 200.
 8. Los tests pueden preparar estados distintos de la semilla en su "Dado"; la semilla no se toca.
+
+## Diseño de /ciclo (2026-12-02)
+
+1. El veredicto del `revisor-independiente` lo guarda `/ciclo` (el revisor no tiene Write), en `docs/trabajo/revision-US-<n>-v<k>.md`, versionado y sin sobrescribir.
+2. El Bash del revisor queda limitado como guardarraíl por instrucción; un hook que lo restrinja es mejora futura.
+3. Usamos solo la v2 del diagrama (`sistema-agentes-v2.drawio`) como fuente de diseño; la v1 queda descartada.

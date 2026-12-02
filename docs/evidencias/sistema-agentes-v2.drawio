@@ -1,0 +1,324 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Sistema de agentes v2" id="sistema-agentes-v2">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1720" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="titulo" value="&lt;b&gt;Sistema de agentes · BiciCampus · v2&lt;/b&gt;&lt;br&gt;Flujo, memoria, rutas, dueños, coste y cambios de requisitos" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1650" width="600" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Arriba: equipo, comando y cambios de requisitos -->
+        <mxCell id="equipo_top" value="Equipo" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="150" y="25" width="30" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="cmd" value="/ciclo &amp;lt;épica o CR&amp;gt;&lt;br&gt;comando orquestador · de todo el equipo" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#ffffff;strokeColor=#000000;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="30" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="cr" value="&lt;b&gt;Cambios de requisitos&lt;/b&gt;&lt;br&gt;CR1 17:45 · CR2 18:15" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;size=0.15;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="620" y="30" width="200" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="contenedor" value="Orquestado por /ciclo (conversación principal) · pasa RUTAS y recibe RESÚMENES · nadie se aprueba a sí mismo" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;verticalAlign=top;align=left;spacingLeft=10;strokeColor=#999999;arcSize=1;fontColor=#666666;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="280" y="105" width="570" height="1535" as="geometry"/>
+        </mxCell>
+
+        <!-- Flujo central -->
+        <mxCell id="art_epica" value="docs/epicas/E1.md&lt;br&gt;íntegra · se descarga 1 vez&lt;br&gt;la leen: analista, propose, revisor" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="310" y="125" width="200" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="ag_analista" value="&lt;b&gt;analista-requisitos&lt;/b&gt;&lt;br&gt;Sonnet · P1 · ≈0,05 $/historia" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="230" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="art_hist" value="docs/trabajo/historias-E1.md" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;" vertex="1" parent="1">
+          <mxGeometry x="320" y="320" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="g1" value="Puerta 1&lt;br&gt;aprobar historias" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="330" y="410" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="ag_plan" value="&lt;b&gt;planificador&lt;/b&gt;&lt;br&gt;Haiku · P2 · &amp;lt;0,02 $/épica" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="520" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="art_issues" value="Issues [US-n]&lt;br&gt;label historia" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;" vertex="1" parent="1">
+          <mxGeometry x="320" y="610" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sk_propose" value="/openspec-propose (skill)&lt;br&gt;la usa /ciclo · 0,15–0,30 $" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="310" y="700" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="art_spec" value="openspec/changes/{id}/&lt;br&gt;proposal · spec · design · tasks" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="320" y="790" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="g2" value="Puerta 2&lt;br&gt;aprobar spec" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="330" y="880" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="ag_impl" value="&lt;b&gt;implementador&lt;/b&gt;&lt;br&gt;Sonnet · P3 · 0,6–1,5 $/historia" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="990" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="art_code" value="Código + tests&lt;br&gt;rama us-n" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1080" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ag_rev" value="&lt;b&gt;revisor-independiente&lt;/b&gt;&lt;br&gt;Sonnet · P4 · 0,2–0,4 $&lt;br&gt;sin Edit ni Write" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1170" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="art_ver" value="Veredicto + informe&lt;br&gt;de seguridad" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;" vertex="1" parent="1">
+          <mxGeometry x="320" y="1260" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="g3" value="Puerta 3&lt;br&gt;aceptar veredicto y PR" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="330" y="1350" width="160" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="ag_ent" value="&lt;b&gt;entregador&lt;/b&gt;&lt;br&gt;Haiku · P5 · &amp;lt;0,05 $/historia" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1460" width="220" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="art_final" value="PR Closes #n · el equipo la fusiona&lt;br&gt;notas de versión · docs/evidencias/" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="300" y="1550" width="220" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Columna derecha: herramientas, skills y personas -->
+        <mxCell id="mcp_wiki" value="Wiki del evento&lt;br&gt;(WebFetch)" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;size=0.15;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="620" y="130" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sk_gherkin" value="gherkin" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="640" y="225" width="160" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="sk_formato" value="formato-historia" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="640" y="280" width="160" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="mcp_gh" value="GitHub (gh)&lt;br&gt;issues · PR" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;size=0.15;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="620" y="520" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sk_apply" value="/openspec-apply-change" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="640" y="995" width="180" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="sk_arch" value="/openspec-archive-change" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="640" y="1465" width="180" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="h1" value="Equipo" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="560" y="420" width="30" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="h2" value="Equipo" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="560" y="890" width="30" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="h3" value="Equipo" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1360" width="30" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Columna izquierda: memoria -->
+        <mxCell id="art_hints" value="&lt;b&gt;.claude/hints/&lt;/b&gt; (pistas)&lt;br&gt;ningún agente las lee" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="mem_claude" value="&lt;b&gt;CLAUDE.md&lt;/b&gt;&lt;br&gt;contexto E0 · resumen de pistas&lt;br&gt;lo carga Claude solo" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="210" width="200" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="mem_dec" value="&lt;b&gt;decisiones.md&lt;/b&gt;&lt;br&gt;1 línea por decisión&lt;br&gt;lo leen todos" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="330" width="200" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="mem_lec" value="&lt;b&gt;lecciones.md&lt;/b&gt;&lt;br&gt;para el equipo y el jurado&lt;br&gt;ningún agente lo lee" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="690" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="mem_specs" value="&lt;b&gt;openspec/specs/&lt;/b&gt;&lt;br&gt;spec oficial (fuente de verdad)&lt;br&gt;la leen propose y revisor:&lt;br&gt;solo la capacidad afectada" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1520" width="200" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- Aristas del flujo -->
+        <mxCell id="e_top" value="/ciclo E1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="equipo_top" target="cmd">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cr" value="/ciclo CR1 · mismo flujo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;labelBackgroundColor=default;" edge="1" parent="1" source="cr" target="cmd">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cmd" value="lanza en orden y para en las puertas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=0.5;exitY=1;entryX=0.23;entryY=0;labelBackgroundColor=default;" edge="1" parent="1" source="cmd" target="contenedor">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="ruta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;labelBackgroundColor=default;" edge="1" parent="1" source="art_epica" target="ag_analista">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="ag_analista" target="art_hist">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="art_hist" target="g1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="aprobado · ruta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;labelBackgroundColor=default;" edge="1" parent="1" source="g1" target="ag_plan">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="ag_plan" target="art_issues">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="siguiente historia" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;labelBackgroundColor=default;" edge="1" parent="1" source="art_issues" target="sk_propose">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="sk_propose" target="art_spec">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="art_spec" target="g2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9" value="aprobado · ruta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;labelBackgroundColor=default;" edge="1" parent="1" source="g2" target="ag_impl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="ag_impl" target="art_code">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="ruta del diff" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;labelBackgroundColor=default;" edge="1" parent="1" source="art_code" target="ag_rev">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="ag_rev" target="art_ver">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="art_ver" target="g3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="aprobado · ruta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;labelBackgroundColor=default;" edge="1" parent="1" source="g3" target="ag_ent">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="ag_ent" target="art_final">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_loop" value="RECHAZADO · ruta del veredicto · máx. 2 vueltas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;labelBackgroundColor=default;fontSize=11;" edge="1" parent="1" source="ag_rev" target="ag_impl">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="290" y="1200"/>
+              <mxPoint x="290" y="1020"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Aristas de uso, lectura y escritura -->
+        <mxCell id="e_wiki" value="1 descarga (CR: dirección nueva)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;labelBackgroundColor=default;fontSize=11;" edge="1" parent="1" source="mcp_wiki" target="art_epica">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_gh" value="crea issues" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;labelBackgroundColor=default;" edge="1" parent="1" source="ag_plan" target="mcp_gh">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_sk1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.35;" edge="1" parent="1" source="sk_gherkin" target="ag_analista">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_sk2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.75;" edge="1" parent="1" source="sk_formato" target="ag_analista">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_sk3" value="también la usa el revisor" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;labelBackgroundColor=default;" edge="1" parent="1" source="sk_gherkin" target="ag_rev">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="247"/>
+              <mxPoint x="840" y="1200"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sk4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;" edge="1" parent="1" source="sk_apply" target="ag_impl">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_sk5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;" edge="1" parent="1" source="sk_arch" target="ag_ent">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_h1" value="aprueba" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;" edge="1" parent="1" source="h1" target="g1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_h2" value="aprueba" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;" edge="1" parent="1" source="h2" target="g2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_h3" value="aprueba" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;" edge="1" parent="1" source="h3" target="g3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_hints" value="resumidas en" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;labelBackgroundColor=default;fontSize=11;" edge="1" parent="1" source="art_hints" target="mem_claude">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_mem1" value="lo leen todos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;labelBackgroundColor=default;fontSize=11;" edge="1" parent="1" source="mem_claude" target="ag_analista">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_dec" value="la Puerta 1 apunta decisiones" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;labelBackgroundColor=default;fontSize=11;" edge="1" parent="1" source="g1" target="mem_dec">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="262" y="450"/>
+              <mxPoint x="262" y="372"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_lec" value="/ciclo apunta al cerrar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.41;entryX=1;entryY=0.5;labelBackgroundColor=default;fontSize=11;" edge="1" parent="1" source="contenedor" target="mem_lec">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_mem2" value="archiva" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;labelBackgroundColor=default;" edge="1" parent="1" source="ag_ent" target="mem_specs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="270" y="1490"/>
+              <mxPoint x="270" y="1570"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Leyenda -->
+        <mxCell id="leyenda" value="Leyenda" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;verticalAlign=top;fontStyle=1;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="890" y="30" width="290" height="510" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="905" y="65" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt1" value="Agente (subagente)&lt;br&gt;.claude/agents/*.md" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="995" y="65" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="" style="shape=note;whiteSpace=wrap;html=1;size=14;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="905" y="120" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt2" value="Skill (receta compartida)&lt;br&gt;.claude/skills/*/SKILL.md" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="995" y="120" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="905" y="175" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt3" value="Memoria (markdown versionado en git)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="995" y="175" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg4" value="" style="shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;size=0.15;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="905" y="230" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt4" value="MCP / IA / herramienta externa" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="995" y="230" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg5" value="" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;" vertex="1" parent="1">
+          <mxGeometry x="935" y="282" width="20" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt5" value="Humano (equipo)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="995" y="282" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg6" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="910" y="335" width="70" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt6" value="Puerta humana (aprueba antes de seguir)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="995" y="335" width="180" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg7" value="" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;size=0.2;" vertex="1" parent="1">
+          <mxGeometry x="905" y="395" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt7" value="Artefacto (fichero que se produce)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="995" y="395" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg8" value="" style="shape=process;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="905" y="450" width="80" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt8" value="Comando (orquestador /ciclo)" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="995" y="450" width="180" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="lt9" value="P1–P5 = persona dueña de la pieza · /ciclo es de todos · línea continua = flujo · discontinua = usa, lee o escribe" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="905" y="495" width="270" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Notas de diseño -->
+        <mxCell id="reglas" value="&lt;b&gt;Reglas del diseño&lt;/b&gt;&lt;br&gt;• 1 sola misión por agente, con dueño (P1–P5)&lt;br&gt;• Se pasan RUTAS; se devuelven RESÚMENES&lt;br&gt;• Nadie se aprueba a sí mismo: 3 puertas humanas y revisor sin Edit ni Write&lt;br&gt;• Máx. 2 vueltas de corrección; después decide una persona&lt;br&gt;• tools mínimas; la BD solo la tocan implementador y revisor (vía tests)&lt;br&gt;• Sonnet por defecto, Haiku en lo mecánico&lt;br&gt;• No se automatiza: aprobar en las puertas, resolver dudas de la épica y fusionar PR" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="560" width="290" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="lectura" value="&lt;b&gt;Qué lee cada pieza (ahorro de tokens)&lt;/b&gt;&lt;br&gt;• analista: épica, 2 skills, decisiones; numeración US solo con Grep&lt;br&gt;• planificador: historias aprobadas y títulos de issues&lt;br&gt;• propose: 1 historia, la épica y la spec afectada&lt;br&gt;• implementador: tasks, spec y design del change y los ficheros que nombran&lt;br&gt;• revisor: spec, épica y diff de la rama; solo los tests afectados&lt;br&gt;• entregador: veredicto y change&lt;br&gt;• Pistas y lecciones.md: ningún agente&lt;br&gt;• En las puertas: abrir los ficheros en el editor, no imprimirlos&lt;br&gt;• /clear al terminar cada épica" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="780" width="290" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="skillagente" value="&lt;b&gt;¿Agente o skill?&lt;/b&gt;&lt;br&gt;• Descargar la épica: paso de /ciclo&lt;br&gt;• Escribir la spec: skill /openspec-propose&lt;br&gt;• Formatos (gherkin, formato-historia…): skills&lt;br&gt;• planificador y entregador: agentes Haiku (como skill irían con Sonnet en la conversación principal: más caros)&lt;br&gt;• analista, implementador y revisor: agentes Sonnet (contexto aislado; el revisor, independiente)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="1050" width="290" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="coste" value="&lt;b&gt;Coste por historia (estimado)&lt;/b&gt;&lt;br&gt;≈ 1,3–2,5 $ · cada vuelta de corrección +0,6–1 $&lt;br&gt;1.ª historia (crea el proyecto): +2–3 $&lt;br&gt;E1–E4 ≈ 25–50 $ de unos 250 $ del equipo&lt;br&gt;Dato real: budget.js report → docs/evidencias/coste.md" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="1260" width="290" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="cambio" value="&lt;b&gt;Cambio de requisitos (/ciclo CR1)&lt;/b&gt;&lt;br&gt;1. Descarga CR1 (dirección nueva)&lt;br&gt;2. analista: CR + historias existentes → sección «Impacto» (modifica / nueva / retira, sin renumerar)&lt;br&gt;3. Puerta 1 → planificador actualiza issues&lt;br&gt;4. Change nuevo que modifica las specs → Puerta 2&lt;br&gt;5. implementador + revisor → Puerta 3&lt;br&gt;6. entregador archiva y apunta en cambios-requisitos.md&lt;br&gt;Ningún agente se rediseña" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#ffffff;strokeColor=#999999;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="890" y="1400" width="290" height="200" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
