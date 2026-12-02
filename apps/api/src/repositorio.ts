@@ -5,6 +5,7 @@ import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
 import { HORAS_EXCESO_EN_CURSO, usuarioBloqueado } from './domain/bloqueo.js';
+import { reservasACaducar } from './domain/mantenimiento.js';
 import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
@@ -74,12 +75,58 @@ export function vehiculoPorId(db: Database.Database, id: string): VehiculoConBat
 }
 
 /** R4: reserva ACTIVA vigente (ahora < expira_en) o préstamo EN_CURSO del usuario. */
-export function usuarioTieneReservaOPrestamo(db: Database.Database, usuarioId: string, ahora: Date): boolean {
+export function usuarioTieneReservaOPrestamo(
+  db: Database.Database,
+  usuarioId: string,
+  ahora: Date,
+  excluirReservaId?: string,
+): boolean {
   const reservas = db
-    .prepare("SELECT estado, expira_en AS expiraEn FROM reserva WHERE usuario_id = ? AND estado = 'ACTIVA'")
-    .all(usuarioId) as { estado: string; expiraEn: string }[];
-  if (reservas.some((r) => reservaVigente(r, ahora))) return true;
+    .prepare("SELECT id, estado, expira_en AS expiraEn FROM reserva WHERE usuario_id = ? AND estado = 'ACTIVA'")
+    .all(usuarioId) as { id: string; estado: string; expiraEn: string }[];
+  if (reservas.some((r) => r.id !== excluirReservaId && reservaVigente(r, ahora))) return true;
   return db.prepare("SELECT 1 FROM prestamo WHERE usuario_id = ? AND estado = 'EN_CURSO' LIMIT 1").get(usuarioId) !== undefined;
+}
+
+export interface ReservaPropia {
+  id: string;
+  estado: Reserva['estado'];
+  creadaEn: string;
+  expiraEn: string;
+  prestamoPosterior: boolean;
+}
+
+/** Última reserva del usuario sobre el vehículo y si el vehículo tuvo un préstamo posterior a ella. */
+export function ultimaReservaDelUsuario(
+  db: Database.Database,
+  usuarioId: string,
+  vehiculoId: string,
+): ReservaPropia | undefined {
+  const r = db
+    .prepare(
+      `SELECT id, estado, creada_en AS creadaEn, expira_en AS expiraEn FROM reserva
+       WHERE usuario_id = ? AND vehiculo_id = ? ORDER BY creada_en DESC, id DESC LIMIT 1`,
+    )
+    .get(usuarioId, vehiculoId) as Omit<ReservaPropia, 'prestamoPosterior'> | undefined;
+  if (!r) return undefined;
+  const p = db.prepare('SELECT 1 FROM prestamo WHERE vehiculo_id = ? AND inicio >= ? LIMIT 1').get(vehiculoId, r.creadaEn);
+  return { ...r, prestamoPosterior: p !== undefined };
+}
+
+/** Mantenimiento: caduca las reservas vencidas y libera su vehículo si sigue RESERVADO. Devuelve cuántas. */
+export function caducarReservas(db: Database.Database, ahora: Date): number {
+  const tx = db.transaction((): number => {
+    const activas = db
+      .prepare("SELECT id, vehiculo_id AS vehiculoId, estado, expira_en AS expiraEn FROM reserva WHERE estado = 'ACTIVA'")
+      .all() as { id: string; vehiculoId: string; estado: string; expiraEn: string }[];
+    const vencidas = reservasACaducar(activas, ahora);
+    for (const r of vencidas) {
+      db.prepare("UPDATE reserva SET estado = 'CADUCADA' WHERE id = ?").run(r.id);
+      db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE' WHERE id = ? AND estado = 'RESERVADO'").run(r.vehiculoId);
+    }
+    return vencidas.length;
+  });
+  return tx();
 }
 
 /**
@@ -170,15 +217,22 @@ export function desbloquearVehiculo(
   const tx = db.transaction((): ResultadoDesbloqueo | undefined => {
     const vehiculo = vehiculoPorId(db, vehiculoId);
     if (!vehiculo) return undefined;
+    const propia = ultimaReservaDelUsuario(db, usuarioId, vehiculoId);
     const v = validarDesbloqueo(
       {
         vehiculo,
-        usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuarioId, ahora),
+        // La reserva vigente propia sobre este vehículo no cuenta como ocupación (R4).
+        usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuarioId, ahora, propia?.id),
         usuarioBloqueado: usuarioBloqueado(instantesDeExceso(db, usuarioId), ahora),
+        reservaPropia: propia ?? null,
+        prestamoPosterior: propia?.prestamoPosterior ?? false,
       },
       ahora,
     );
     if (!v.ok) return { ok: false, code: v.code };
+    if (propia && reservaVigente(propia, ahora)) {
+      db.prepare("UPDATE reserva SET estado = 'CONSUMIDA' WHERE id = ?").run(propia.id);
+    }
     // Un vehículo DISPONIBLE (R2) siempre está en una estación.
     const { codigo: _codigo, ...datos } = nuevoPrestamo(
       { id: vehiculo.id, estacionId: vehiculo.estacionId as string },
