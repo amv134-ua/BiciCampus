@@ -1,0 +1,49 @@
+import type Database from 'better-sqlite3';
+import { crearEsquema } from './schema.js';
+
+// id, nombre, capacidad, nº bicis, nº patinetes, primera bici, primer patinete
+const ESTACIONES: [string, string, number, number, number, number, number][] = [
+  ['ST-01', 'Ágora', 16, 10, 4, 1, 1],
+  ['ST-02', 'Biblioteca General', 14, 8, 3, 11, 5],
+  ['ST-03', 'ETSINF', 14, 9, 3, 19, 8],
+  ['ST-04', 'ETSID', 12, 7, 2, 28, 11],
+  ['ST-05', 'ETSA', 12, 6, 2, 35, 13],
+  ['ST-06', 'Área Deportiva', 16, 10, 3, 41, 15],
+  ['ST-07', 'CPI', 12, 5, 1, 51, 18],
+  ['ST-08', 'Acceso Camino de Vera', 16, 5, 2, 56, 19],
+];
+
+const pad = (n: number) => String(n).padStart(3, '0');
+
+function bateriaPatinete(n: number): number {
+  if (n <= 16) return 100 - 4 * (n - 1);
+  const especiales: Record<number, number> = { 17: 20, 18: 19, 19: 10, 20: 5 };
+  return especiales[n]!;
+}
+
+/** Borra y recrea los datos: repetible (idempotente). */
+export function sembrar(db: Database.Database): void {
+  crearEsquema(db);
+  const tx = db.transaction(() => {
+    db.exec('DELETE FROM vehiculo; DELETE FROM zona; DELETE FROM estacion;');
+    const insE = db.prepare('INSERT INTO estacion (id, nombre, capacidad, activa) VALUES (?, ?, ?, ?)');
+    const insV = db.prepare(
+      'INSERT INTO vehiculo (id, tipo, estacion_id, estado, bateria, zona_id) VALUES (?, ?, ?, ?, ?, NULL)',
+    );
+    for (const [id, nombre, cap, nb, np, b0, p0] of ESTACIONES) {
+      insE.run(id, nombre, cap, 1);
+      for (let n = b0; n < b0 + nb; n++) {
+        insV.run(`B-${pad(n)}`, 'BICI', id, n === 60 ? 'AVERIADO' : 'DISPONIBLE', null);
+      }
+      for (let n = p0; n < p0 + np; n++) {
+        insV.run(`P-${pad(n)}`, 'PATINETE', id, 'DISPONIBLE', bateriaPatinete(n));
+      }
+    }
+    insE.run('ST-09', 'Cubos (en obras)', 8, 0);
+    const insZ = db.prepare('INSERT INTO zona (id, nombre, tipo) VALUES (?, ?, ?)');
+    insZ.run('Z-01', 'Explanada del Ágora', 'LIBRE');
+    insZ.run('Z-02', 'Paseo peatonal del Rectorado', 'PROHIBIDA');
+    insZ.run('Z-03', 'Aparcamiento ETSID', 'LIBRE');
+  });
+  tx();
+}
