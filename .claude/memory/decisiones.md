@@ -217,3 +217,9 @@ Rama: us-25-orden-validacion. Aprobado por el usuario ("aprobado, sigue con el i
 Rama: us-25-orden-validacion. Veredicto APROBADO (docs/trabajo/revision-US-25-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
 1. Sin cambios sobre el veredicto; sin hallazgos.
 2. R5 antes que R6 pendiente para US-26.
+
+## Puerta 2 · US-26 · us-26-caducar-reservas (2026-12-03)
+Rama: us-26-caducar-reservas. Aprobado por el usuario ("aprobado").
+1. Capacidad nueva mantenimiento: POST /api/mantenimiento/ejecutar (GESTOR), prestamosExcedidos = 0 hasta US-30.
+2. "El vehículo no ha cambiado de estado" (decisión 3) = no existe préstamo de ese vehículo iniciado después de la reserva.
+3. R6 al final del orden (después de R5); R5 antes que R6 se prueba a nivel de dominio.
