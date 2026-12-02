@@ -212,3 +212,8 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 Rama: us-25-orden-validacion. Aprobado por el usuario ("aprobado, sigue con el implementador").
 1. Solo tests: orden.api.test.ts (CA1-CA5 al desbloquear + reservar R1/R2) y orden.domain.test.ts (R3 antes que R4); sin código de producción salvo discrepancia.
 2. R5 antes que R6 se verificará en US-26, que añade R6 a la lista de reglas.
+
+## Puerta 3 · US-25 · us-25-orden-validacion (2026-12-03)
+Rama: us-25-orden-validacion. Veredicto APROBADO (docs/trabajo/revision-US-25-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Sin cambios sobre el veredicto; sin hallazgos.
+2. R5 antes que R6 pendiente para US-26.
