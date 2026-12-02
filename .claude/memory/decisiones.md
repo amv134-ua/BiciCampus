@@ -81,3 +81,11 @@ Aprobaciones adicionales de la misma Puerta 1:
 2. Un `estado` inválido se ignora en este change; el 422 `FILTRO_INVALIDO` queda para US-5 (CA7 de CR1).
 3. `zonaId` y `zonaNombre` salen null si el vehículo no está `FUERA_DE_ESTACION`, aunque la fila tenga zona (decisión 9 de CR1).
 4. `soloDisponibles` no cambia de código; CA8 se fija con un test.
+
+## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado expresamente por una persona, rama `us-6-crear-zona`. Cubre CA1 a CA4; capacidad nueva `zonas` (solo ADDED).
+2. Identificación del usuario demo: cabecera `X-Usuario-Id` (u1 a u5) y tabla `usuario(id, nombre, rol)` sembrada; sin cabecera o con usuario desconocido → `ROL_NO_AUTORIZADO` (422). `GET /api/zonas` es público. Sin autenticación real. Reutilizable por E2 a E4.
+3. Id de zona: `Z-` + número siguiente al mayor existente, mínimo dos cifras (`Z-04`… `Z-99`, `Z-100`), sin reutilizar ids; `GET` ordena por el sufijo numérico, no alfabético.
+4. Nombre: se guarda recortado; vacío o solo espacios es inválido; se permiten nombres duplicados (sin `UNIQUE`).
+5. Cuerpo inválido, JSON mal formado o cuerpo ausente: 422 `PETICION_INVALIDA` con `{ code, message }` (código propuesto por el change, no viene de las épicas). El rol se comprueba antes que el cuerpo.
