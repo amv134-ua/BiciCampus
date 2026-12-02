@@ -1,0 +1,46 @@
+export interface Prestamo {
+  id: string;
+  codigo: string;
+  vehiculoId: string;
+  usuarioId: string;
+  estacionOrigenId: string;
+  estacionDestinoId: string | null;
+  inicio: string;
+  fin: string | null;
+  minutos: number | null;
+  estado: 'EN_CURSO' | 'FINALIZADO';
+  excedido: boolean;
+}
+
+/** Datos de un préstamo recién desbloqueado, aún sin id (lo asigna el repositorio). */
+export type NuevoPrestamo = Omit<Prestamo, 'id'>;
+
+/** Préstamo EN_CURSO que empieza en `ahora` desde la estación del vehículo. */
+export function nuevoPrestamo(
+  vehiculo: { id: string; estacionId: string },
+  usuarioId: string,
+  ahora: Date,
+  codigo: string,
+): NuevoPrestamo {
+  return {
+    codigo,
+    vehiculoId: vehiculo.id,
+    usuarioId,
+    estacionOrigenId: vehiculo.estacionId,
+    estacionDestinoId: null,
+    inicio: ahora.toISOString(),
+    fin: null,
+    minutos: null,
+    estado: 'EN_CURSO',
+    excedido: false,
+  };
+}
+
+/** Siguiente id `PR-NNNN` a partir de los existentes. */
+export function siguienteIdPrestamo(ids: string[]): string {
+  const max = ids.reduce((m, id) => {
+    const n = /^PR-(\d+)$/.exec(id);
+    return n ? Math.max(m, Number(n[1])) : m;
+  }, 0);
+  return `PR-${String(max + 1).padStart(4, '0')}`;
+}

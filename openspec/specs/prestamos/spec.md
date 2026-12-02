@@ -1,0 +1,147 @@
+# prestamos Specification
+
+## Purpose
+
+Permite empezar un préstamo desbloqueando un vehículo disponible, con las reglas de estado del vehículo, límite por usuario y batería mínima.
+
+## Requirements
+
+### Requirement: Desbloquear un vehículo disponible
+`POST /api/vehiculos/:id/desbloquear` SHALL, para un usuario identificado y un vehículo `DISPONIBLE` que cumpla las reglas, responder 201 con el préstamo `{ id, codigo, vehiculoId, usuarioId, estacionOrigenId, estacionDestinoId, inicio, fin, minutos, estado, excedido }`. El préstamo SHALL quedar `EN_CURSO` y el vehículo SHALL pasar a `EN_USO` sin estación.
+
+#### Scenario: CA1 · Desbloqueo directo feliz (R2)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 (Europe/Madrid) y el estado semilla de E1
+- **WHEN** u1 desbloquea B-001 con `POST /api/vehiculos/B-001/desbloquear`
+- **THEN** la respuesta es 201 con un código de préstamo `BC-XXXX` y B-001 queda `EN_USO`
+- **AND** el préstamo queda `EN_CURSO` con `inicio` 09:10, `estacionOrigenId` ST-01, `estacionDestinoId` nulo, `fin` nulo y `excedido` false
+
+### Requirement: Datos del préstamo creado
+El préstamo SHALL tener `inicio` igual a la hora del reloj, `estacionOrigenId` igual a la estación que tenía el vehículo, `estacionDestinoId`, `fin` y `minutos` nulos y `excedido` false.
+
+#### Scenario: Préstamo en curso de B-001
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 y el estado semilla de E1
+- **WHEN** u1 desbloquea B-001
+- **THEN** el préstamo creado tiene `inicio` 09:10, `estacionOrigenId` ST-01, `estacionDestinoId` nulo, `fin` nulo, `minutos` nulo y `excedido` false
+
+### Requirement: Código del préstamo
+El `codigo` de cada préstamo SHALL ser `BC-` seguido de 4 caracteres alfanuméricos en mayúsculas y MUST ser único entre todos los préstamos.
+
+#### Scenario: Códigos distintos
+- **GIVEN** el estado semilla de E1 y el reloj fijado a las 09:10
+- **WHEN** u1 desbloquea B-001 y, una vez finalizado ese préstamo en la base de pruebas, u2 desbloquea B-002
+- **THEN** ambos códigos cumplen `^BC-[A-Z0-9]{4}$` y son distintos
+
+### Requirement: Una reserva o préstamo en curso por usuario
+Un usuario SHALL tener como máximo una reserva vigente o un préstamo en curso. Si ya tiene una, desbloquear MUST responder `PRESTAMO_ACTIVO` con HTTP 409 y MUST NOT cambiar el vehículo solicitado. Una reserva está vigente mientras `ahora < expiraEn`.
+
+#### Scenario: CA6 · Desbloquear con un préstamo en curso (R4)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10, el estado semilla de E1 y que u1 tiene B-001 en curso
+- **WHEN** u1 desbloquea B-002
+- **THEN** recibe el error `PRESTAMO_ACTIVO`
+- **AND** B-002 sigue `DISPONIBLE`
+
+### Requirement: Solo se desbloquea un vehículo disponible
+El vehículo SHALL estar `DISPONIBLE`. En cualquier otro estado (reservado por otro usuario, en uso, averiado o `FUERA_DE_ESTACION`) desbloquear MUST responder `VEHICULO_NO_DISPONIBLE` con HTTP 409 y el vehículo MUST NOT cambiar. El desbloqueo de un vehículo reservado por el propio usuario queda para US-26.
+
+#### Scenario: CA4 · Vehículo averiado (R2)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 y el estado semilla de E1
+- **WHEN** u2 desbloquea B-060
+- **THEN** recibe el error `VEHICULO_NO_DISPONIBLE`
+- **AND** B-060 sigue `AVERIADO`
+
+#### Scenario: CA5 · Vehículo reservado por otro usuario (R2)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10, el estado semilla de E1 y que u1 reservó P-003 a las 09:10
+- **WHEN** u2 desbloquea P-003
+- **THEN** recibe el error `VEHICULO_NO_DISPONIBLE`
+- **AND** P-003 sigue `RESERVADO` por u1
+
+### Requirement: Batería mínima al desbloquear un patinete
+Un patinete SHALL tener batería mayor o igual que 20 % para desbloquearse. Con menos, desbloquear MUST responder `BATERIA_INSUFICIENTE` con HTTP 409 y el patinete MUST NOT cambiar. Una bici no tiene batería y no se somete a esta regla.
+
+#### Scenario: CA2 · Batería insuficiente (R5)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 y el estado semilla de E1
+- **WHEN** u1 desbloquea P-018
+- **THEN** recibe el error `BATERIA_INSUFICIENTE`
+- **AND** P-018 sigue `DISPONIBLE` y u1 no tiene préstamo
+
+#### Scenario: CA3 · Batería justo en el límite (R5)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 y el estado semilla de E1
+- **WHEN** u1 desbloquea P-017
+- **THEN** la respuesta es 201 y P-017 queda `EN_USO`
+
+### Requirement: Vehículo inexistente y usuario identificado
+Desbloquear un vehículo que no existe SHALL responder `VEHICULO_NO_ENCONTRADO` con HTTP 404. Una petición sin cabecera `X-Usuario-Id` o con un usuario desconocido MUST responder `ROL_NO_AUTORIZADO` con HTTP 422. Ambas respuestas llevan `{ code, message }` y no crean ningún préstamo.
+
+#### Scenario: Vehículo inexistente
+- **GIVEN** el estado semilla de E1
+- **WHEN** u1 desbloquea el vehículo X-999
+- **THEN** la respuesta es 404 con `code` `VEHICULO_NO_ENCONTRADO` y no se crea ningún préstamo
+
+#### Scenario: Usuario no identificado
+- **GIVEN** el estado semilla de E1
+- **WHEN** se desbloquea B-003 sin cabecera `X-Usuario-Id` o con `X-Usuario-Id: u9`
+- **THEN** la respuesta es 422 con `code` `ROL_NO_AUTORIZADO`, B-003 sigue `DISPONIBLE` y no se crea ningún préstamo
+
+### Requirement: Horario de servicio al desbloquear
+Desbloquear SHALL permitirse solo de 07:00 a 22:00 en `Europe/Madrid`, todos los días, con el intervalo `[07:00, 22:00)`: a las 22:00 ya no está permitido. Fuera de horario, `POST /api/vehiculos/:id/desbloquear` MUST responder `FUERA_DE_SERVICIO` con HTTP 409, y el vehículo y los préstamos MUST NOT cambiar. Esta regla se evalúa antes que el estado del vehículo.
+
+#### Scenario: CA1 · Desbloquear de noche (R1)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 22:05 (Europe/Madrid) y el estado semilla de E1
+- **WHEN** u1 desbloquea B-003
+- **THEN** recibe el error `FUERA_DE_SERVICIO`
+- **AND** B-003 sigue `DISPONIBLE`
+
+#### Scenario: CA4 · Desbloquear a las 22:00 en punto (R1)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 22:00 (Europe/Madrid) y el estado semilla de E1
+- **WHEN** u1 desbloquea B-003
+- **THEN** recibe el error `FUERA_DE_SERVICIO`
+
+### Requirement: Usuario bloqueado al desbloquear
+Un usuario bloqueado SHALL NOT poder desbloquear: `POST /api/vehiculos/:id/desbloquear` MUST responder `USUARIO_BLOQUEADO` con HTTP 409, y el vehículo y los préstamos MUST NOT cambiar. Esta regla se evalúa después del estado del vehículo y antes del límite de una reserva o préstamo por usuario.
+
+#### Scenario: CA5 · Usuario bloqueado intenta desbloquear (R3)
+- **GIVEN** que el reloj está fijado en el miércoles 25-nov-2026 a las 09:10 (Europe/Madrid), el estado semilla de E1 y que u3 tiene dos préstamos excedidos el 2-nov y el 20-nov
+- **WHEN** u3 desbloquea B-001
+- **THEN** recibe el error `USUARIO_BLOQUEADO`
+- **AND** B-001 sigue `DISPONIBLE`
+
+### Requirement: Cálculo del bloqueo
+El bloqueo no se guarda como estado: se calcula a partir de los préstamos `excedido` del usuario. El instante de exceso de un préstamo SHALL ser su `fin` si lo tiene o, si sigue en curso, su `inicio` más 4 horas. Dos préstamos excedidos con instantes de exceso a no más de 30 días entre sí SHALL bloquear al usuario desde el instante del segundo exceso hasta 7 días después; el bloqueo está activo mientras `ahora` esté en `[segundo exceso, segundo exceso + 7 días)`.
+
+#### Scenario: Un solo exceso no bloquea
+- **GIVEN** que el reloj está fijado en el miércoles 25-nov-2026 a las 09:10 (Europe/Madrid) y que u3 tiene un único préstamo excedido el 20-nov
+- **WHEN** u3 desbloquea B-001
+- **THEN** la respuesta es 201
+
+#### Scenario: El bloqueo termina a los 7 días
+- **GIVEN** que u3 tiene dos préstamos excedidos el 2-nov y el 20-nov a las 10:00 y que el reloj está fijado el viernes 27-nov-2026 a las 10:00 (Europe/Madrid)
+- **WHEN** u3 desbloquea B-001
+- **THEN** la respuesta es 201
+
+### Requirement: Orden de validación al desbloquear
+Si al desbloquear fallan varias reglas a la vez, `POST /api/vehiculos/:id/desbloquear` SHALL responder con el error de la primera según este orden: R1 `FUERA_DE_SERVICIO`, R2 `VEHICULO_NO_DISPONIBLE`, R3 `USUARIO_BLOQUEADO`, R4 `PRESTAMO_ACTIVO`, R5 `BATERIA_INSUFICIENTE`. Un rechazo MUST NOT cambiar el vehículo ni los préstamos.
+
+#### Scenario: CA1 · La hora va antes que el estado del vehículo (R1 antes que R2)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 22:05 (Europe/Madrid) y el estado semilla de E1
+- **WHEN** u1 desbloquea B-060
+- **THEN** recibe el error `FUERA_DE_SERVICIO`
+
+#### Scenario: CA2 · La hora va antes que el bloqueo (R1 antes que R3)
+- **GIVEN** que el reloj está fijado en el miércoles 25-nov-2026 a las 22:05 (Europe/Madrid), el estado semilla de E1 y que u3 tiene dos préstamos excedidos el 2-nov y el 20-nov
+- **WHEN** u3 desbloquea B-001
+- **THEN** recibe el error `FUERA_DE_SERVICIO`
+
+#### Scenario: CA3 · El estado del vehículo va antes que el bloqueo (R2 antes que R3)
+- **GIVEN** que el reloj está fijado en el miércoles 25-nov-2026 a las 09:10 (Europe/Madrid), el estado semilla de E1 y que u3 tiene dos préstamos excedidos el 2-nov y el 20-nov
+- **WHEN** u3 desbloquea B-060
+- **THEN** recibe el error `VEHICULO_NO_DISPONIBLE`
+
+#### Scenario: CA4 · El estado del vehículo va antes que el préstamo activo (R2 antes que R4)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 (Europe/Madrid), el estado semilla de E1 y que u1 tiene B-001 en curso
+- **WHEN** u1 desbloquea B-060
+- **THEN** recibe el error `VEHICULO_NO_DISPONIBLE`
+
+#### Scenario: CA5 · El préstamo activo va antes que la batería (R4 antes que R5)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:10 (Europe/Madrid), el estado semilla de E1 y que u1 tiene B-001 en curso
+- **WHEN** u1 desbloquea P-018
+- **THEN** recibe el error `PRESTAMO_ACTIVO`

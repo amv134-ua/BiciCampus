@@ -5,8 +5,15 @@ import { calcularDisponibilidad, fichaEstacion, type EstadoVehiculo } from './do
 import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
 import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
+import { nuevaReserva, validarReserva } from './domain/reservas.js';
+import { usuarioBloqueado } from './domain/bloqueo.js';
 import {
+  desbloquearVehiculo,
+  crearReserva,
   crearZona,
+  instantesDeExceso,
+  usuarioTieneReservaOPrestamo,
+  vehiculoPorId,
   todasLasZonas,
   usuarioPorId,
   estacionActivaPorId,
@@ -31,8 +38,23 @@ const queryVehiculos = z.object({
     .optional(),
 });
 
-export function createApp(db: Database.Database) {
+// Formato del :id de vehículo (B-001, P-018…); un id mal formado se trata como inexistente.
+const idVehiculo = z.string().regex(/^[A-Za-z0-9-]{1,20}$/);
+
+export interface OpcionesApp {
+  /** Reloj inyectable; por defecto la hora real. */
+  ahora?: () => Date;
+}
+
+export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
+  const ahora = opciones.ahora ?? (() => new Date());
   const app = express();
+
+  /** Usuario demo indicado en la cabecera X-Usuario-Id (undefined si falta o es desconocido). */
+  const usuarioActual = (req: express.Request) => {
+    const cabecera = req.header('X-Usuario-Id');
+    return cabecera ? usuarioPorId(db, cabecera) : undefined;
+  };
   app.get('/api/estaciones', (_req, res) => {
     const colacion = new Intl.Collator('es');
     const vehiculos = vehiculosConEstacion(db);
@@ -73,8 +95,7 @@ export function createApp(db: Database.Database) {
 
   // El rol se comprueba antes de leer y validar el cuerpo (D4).
   const exigirGestor: express.RequestHandler = (req, res, next) => {
-    const cabecera = req.header('X-Usuario-Id');
-    const usuario = cabecera ? usuarioPorId(db, cabecera) : undefined;
+    const usuario = usuarioActual(req);
     if (!puedeCrearZona(usuario?.rol)) {
       res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el GESTOR puede crear zonas.' });
       return;
@@ -89,6 +110,70 @@ export function createApp(db: Database.Database) {
       return;
     }
     res.status(201).json(representarZona(crearZona(db, v.alta)));
+  });
+
+  const mensajesRechazo = {
+    FUERA_DE_SERVICIO: 'El servicio funciona de 07:00 a 22:00.',
+    VEHICULO_NO_DISPONIBLE: 'El vehículo no está disponible.',
+    USUARIO_BLOQUEADO: 'Tu cuenta está bloqueada temporalmente por exceder el tiempo de uso.',
+    PRESTAMO_ACTIVO: 'Ya tienes una reserva o un préstamo en curso.',
+    BATERIA_INSUFICIENTE: 'El patinete tiene menos del 20 % de batería.',
+  } as const;
+
+  /**
+   * Comprobaciones comunes de reservar y desbloquear: usuario identificado, id con formato
+   * válido y vehículo existente. Responde el error y devuelve undefined si alguna falla.
+   */
+  const usuarioYVehiculo = (req: express.Request, res: express.Response) => {
+    const usuario = usuarioActual(req);
+    if (!usuario) {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Indica un usuario válido en la cabecera X-Usuario-Id.' });
+      return undefined;
+    }
+    const id = idVehiculo.safeParse(req.params.id);
+    const vehiculo = id.success ? vehiculoPorId(db, id.data) : undefined;
+    if (!vehiculo) {
+      res.status(404).json({ code: 'VEHICULO_NO_ENCONTRADO', message: 'El vehículo no existe.' });
+      return undefined;
+    }
+    return { usuario, vehiculo };
+  };
+
+  app.post('/api/vehiculos/:id/reservar', (req, res) => {
+    const previo = usuarioYVehiculo(req, res);
+    if (!previo) return;
+    const { usuario, vehiculo } = previo;
+    const ahoraMs = ahora();
+    const v = validarReserva(
+      {
+        vehiculo,
+        usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuario.id, ahoraMs),
+        usuarioBloqueado: usuarioBloqueado(instantesDeExceso(db, usuario.id), ahoraMs),
+      },
+      ahoraMs,
+    );
+    if (!v.ok) {
+      res.status(409).json({ code: v.code, message: mensajesRechazo[v.code] });
+      return;
+    }
+    res.status(201).json(crearReserva(db, nuevaReserva(vehiculo.id, usuario.id, ahoraMs)));
+  });
+
+  app.post('/api/vehiculos/:id/desbloquear', (req, res) => {
+    const previo = usuarioYVehiculo(req, res);
+    if (!previo) return;
+    const { usuario, vehiculo } = previo;
+    // La validación y el alta ocurren en la misma transacción (design: «Atomicidad»).
+    const r = desbloquearVehiculo(db, vehiculo.id, usuario.id, ahora());
+    if (!r) {
+      res.status(404).json({ code: 'VEHICULO_NO_ENCONTRADO', message: 'El vehículo no existe.' });
+      return;
+    }
+    if (!r.ok) {
+      res.status(409).json({ code: r.code, message: mensajesRechazo[r.code] });
+      return;
+    }
+    res.status(201).json(r.prestamo);
   });
 
   const manejadorErrores: express.ErrorRequestHandler = (err, _req, res, next) => {

@@ -133,6 +133,26 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Veredicto `docs/trabajo/revision-US-6-v2.md` (APROBADO, vuelta 2) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes). La vuelta 1 (`docs/trabajo/revision-US-6-v1.md`) fue RECHAZADO por M1 (rol antes del parseo del cuerpo), corregido y verificado.
 2. Hallazgo menor m2 (acotar el manejador de errores a `entity.parse.failed`) queda como mejora futura.
 3. US-6 es historia nueva de CR1 sin cambios pendientes: la PR usa `Closes #6`.
+## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado expresamente por una persona, rama `us-6-crear-zona`. Cubre CA1 a CA4; capacidad nueva `zonas` (solo ADDED).
+2. Identificación del usuario demo: cabecera `X-Usuario-Id` (u1 a u5) y tabla `usuario(id, nombre, rol)` sembrada; sin cabecera o con usuario desconocido → `ROL_NO_AUTORIZADO` (422). `GET /api/zonas` es público. Sin autenticación real. Reutilizable por E2 a E4.
+3. Id de zona: `Z-` + número siguiente al mayor existente, mínimo dos cifras (`Z-04`… `Z-99`, `Z-100`), sin reutilizar ids; `GET` ordena por el sufijo numérico, no alfabético.
+4. Nombre: se guarda recortado; vacío o solo espacios es inválido; se permiten nombres duplicados (sin `UNIQUE`).
+5. Cuerpo inválido, JSON mal formado o cuerpo ausente: 422 `PETICION_INVALIDA` con `{ code, message }` (código propuesto por el change, no viene de las épicas). El rol se comprueba antes que el cuerpo.
+
+## Puerta 3 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-6-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona.
+2. Hallazgo menor M1 (el manejador de errores solo traduce `entity.parse.failed`; otros errores del analizador de cuerpo, p. ej. cuerpo demasiado grande, salen con la respuesta por defecto de Express) aceptado como no bloqueante por estar fuera del alcance de la spec; queda documentado en las evidencias como mejora futura.
+3. Autorizado: archivar el change, actualizar CHANGELOG y trazabilidad y comprobar la spec vigente. Sin push, sin PR y sin fusión hasta nueva autorización.
+
+
+## Puerta 3 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-6-v2.md` (APROBADO, vuelta 2) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes). La vuelta 1 (`docs/trabajo/revision-US-6-v1.md`) fue RECHAZADO por M1 (rol antes del parseo del cuerpo), corregido y verificado.
+2. Hallazgo menor m2 (acotar el manejador de errores a `entity.parse.failed`) queda como mejora futura.
+3. US-6 es historia nueva de CR1 sin cambios pendientes: la PR usa `Closes #6`.
 ## Puerta 1 · E2 (2026-12-02)
 
 Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaciones de E2 y las historias US-22 a US-30». Historias de `docs/trabajo/historias-E2.md` (US-22 a US-30). Las decisiones tienen la numeración 1–14 de la sección «Decisiones aprobadas» del documento.
@@ -152,6 +172,7 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 13. Importes en la devolución en estación: los cubre `historias-E3.md` con `importeCent`, `recargoCent`, `totalCent`.
 14. Una reserva no cambia los docks (el vehículo `RESERVADO` sigue en su estación).
 
+
 ## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
 
 1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado expresamente por una persona, rama `us-6-crear-zona`. Cubre CA1 a CA4; capacidad nueva `zonas` (solo ADDED).
@@ -160,7 +181,58 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 4. Nombre: se guarda recortado; vacío o solo espacios es inválido; se permiten nombres duplicados (sin `UNIQUE`).
 5. Cuerpo inválido, JSON mal formado o cuerpo ausente: 422 `PETICION_INVALIDA` con `{ code, message }` (código propuesto por el change, no viene de las épicas). El rol se comprueba antes que el cuerpo.
 
-## Puerta 3 · US-6 · us-6-crear-zona (2026-12-02)
+## Puerta 2 · US-22 · us-22-reservar-vehiculo (2026-12-02)
+
+1. Change `us-22-reservar-vehiculo` (`openspec/changes/us-22-reservar-vehiculo/`) aprobado expresamente por una persona («aprobado, sigue con el implementador»), rama `us-22-reservar-vehiculo`. Cubre CA1 a CA6; capacidad nueva `reservas` (solo ADDED).
+2. Reloj inyectable: `createApp(db, { ahora })`, por defecto la hora real; fechas en UTC (ISO 8601).
+3. Esquema nuevo `reserva` y `prestamo` (diccionario de E2), sin semilla. Id de reserva `RES-NNNN` con contador en transacción.
+4. R4 cuenta una reserva `ACTIVA` con `ahora < expiraEn` o un préstamo `EN_CURSO`; una reserva pasada pero sin procesar no bloquea (la caducidad es de US-26).
+5. Usuario por `X-Usuario-Id`; sin cabecera o desconocido → `ROL_NO_AUTORIZADO` (422); no se restringe por rol al reservar.
+6. HTTP: 201; `VEHICULO_NO_DISPONIBLE`, `PRESTAMO_ACTIVO`, `BATERIA_INSUFICIENTE` → 409; `VEHICULO_NO_ENCONTRADO` → 404. Orden: usuario → vehículo existe → R2 → R4 → R5.
+
+## Puerta 3 · US-22 · us-22-reservar-vehiculo (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-22-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona («aprobado, sigue con el entregador»).
+2. Hallazgos menores M1 (`:id` de la ruta sin validar con `zod`), M2 (validación R2/R4/R5 y alta sin transacción común; sin carrera real con un solo proceso) y M3 (`validarReserva` recibe `_ahora` sin usar, reservado para US-24) aceptados como no bloqueantes; quedan como mejoras pendientes en las evidencias.
+3. La PR debe fusionarse después de las PR de US-6 y de las historias de E2, de las que depende la rama.
+
+## Puerta 2 · US-23 · us-23-desbloquear-vehiculo (2026-12-02)
+
+1. Change `us-23-desbloquear-vehiculo` (`openspec/changes/us-23-desbloquear-vehiculo/`) aprobado expresamente por una persona («aprobado, sigue con el implementador»), rama `us-23-desbloquear-vehiculo`. Cubre CA1 a CA6; capacidad nueva `prestamos` (solo ADDED).
+2. Desbloquear crea el préstamo `EN_CURSO` (origen = estación del vehículo; destino, fin y minutos nulos; `excedido` false) y pasa el vehículo a `EN_USO` sin estación. Id `PR-NNNN`; código `BC-` + 4 alfanuméricos en mayúsculas, único (`crypto.randomInt`, reintento ante `UNIQUE`).
+3. Reglas R2 → R4 → R5 compartidas con reservar; HTTP 201, 409 (`VEHICULO_NO_DISPONIBLE`, `PRESTAMO_ACTIVO`, `BATERIA_INSUFICIENTE`), 404 `VEHICULO_NO_ENCONTRADO`, 422 `ROL_NO_AUTORIZADO` sin usuario identificado.
+4. R2 estricta: solo `DISPONIBLE`; desbloquear la propia reserva (R2 «mismo usuario») lo modificará US-26.
+5. Validación y alta en una sola transacción (cierra M2 de US-22); `:id` validado con `zod` (cierra M1 de US-22).
+
+## Puerta 3 · US-23 · us-23-desbloquear-vehiculo (2026-12-03)
+
+1. Veredicto `docs/trabajo/revision-US-23-v2.md` (APROBADO, vuelta 2; la vuelta 1, `revision-US-23-v1.md`, fue RECHAZADO por H1) aceptado expresamente por una persona («aprobado, sigue con el entregador»).
+2. H1 (validación y alta en una sola transacción) resuelto en la vuelta 2 con `desbloquearVehiculo`; cierra también M2 de US-22.
+3. Hallazgos menores aceptados como no bloqueantes y anotados en las evidencias: el `''` pasado a `nuevoPrestamo` dentro del repositorio, `validarDesbloqueo` como alias de `validarReserva` y una rama 404 defensiva casi inalcanzable en `app.ts`.
+4. La PR debe fusionarse después de las PR de US-6, de las historias de E2 y de US-22, de las que depende la rama.
+
+## Puerta 2 · US-24 · us-24-horario-y-bloqueo (2026-12-03)
+
+1. Change `us-24-horario-y-bloqueo` (`openspec/changes/us-24-horario-y-bloqueo/`) aprobado expresamente por una persona («aprobado, sigue con el implementador»), rama `us-24-horario-y-bloqueo`. Cubre CA1 a CA6; añade requisitos a las capacidades `reservas` y `prestamos` (solo ADDED).
+2. R1: reservar y desbloquear de 07:00 a 22:00 en `Europe/Madrid`, intervalo `[07:00, 22:00)` (decisión 2 de la Puerta 1 · E2); `FUERA_DE_SERVICIO` 409. R3: `USUARIO_BLOQUEADO` 409. Orden R1 → R2 → R3 → R4 → R5 en ambas operaciones.
+3. Cálculo del bloqueo (E3 R5, fijado aquí): instante de exceso = `fin` o, en curso, `inicio` + 4 h; dos excesos a no más de 30 días (30 exactos cuentan) bloquean desde el segundo hasta 7 días después (a exactamente 7 días ya no bloquea). Las historias de E3 podrán refinarlo con un change posterior.
+4. Hora local con `Intl.DateTimeFormat`; `ahora` ya se usa en las reglas (cierra M3 de US-22). `reservar` sigue validando fuera de la transacción (M2 de US-22 queda abierto).
+
+## Puerta 3 · US-24 · us-24-horario-y-bloqueo (2026-12-03)
+
+1. Veredicto `docs/trabajo/revision-US-24-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona («aprobado, sigue con el entregador»).
+2. Hallazgo menor M1 (el `import` de `dentroDeHorario` está en mitad de `reservas.ts`) aceptado como no bloqueante; queda anotado en las evidencias. M2 de US-22 (reservar valida fuera de la transacción) sigue abierto como mejora.
+3. La PR debe fusionarse después de las PR de US-6, de las historias de E2, de US-22 y de US-23, de las que depende la rama.
+
+## Puerta 2 · US-25 · us-25-orden-validacion (2026-12-03)
+Rama: us-25-orden-validacion. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Solo tests: orden.api.test.ts (CA1-CA5 al desbloquear + reservar R1/R2) y orden.domain.test.ts (R3 antes que R4); sin código de producción salvo discrepancia.
+2. R5 antes que R6 se verificará en US-26, que añade R6 a la lista de reglas.
+
+## Puerta 3 · US-25 · us-25-orden-validacion (2026-12-03)
+Rama: us-25-orden-validacion. Veredicto APROBADO (docs/trabajo/revision-US-25-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Sin cambios sobre el veredicto; sin hallazgos.
+2. R5 antes que R6 pendiente para US-26.
 
 1. Veredicto `docs/trabajo/revision-US-6-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona.
 2. Hallazgo menor M1 (el manejador de errores solo traduce `entity.parse.failed`; otros errores del analizador de cuerpo, p. ej. cuerpo demasiado grande, salen con la respuesta por defecto de Express) aceptado como no bloqueante por estar fuera del alcance de la spec; queda documentado en las evidencias como mejora futura.

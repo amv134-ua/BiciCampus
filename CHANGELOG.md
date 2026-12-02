@@ -13,3 +13,7 @@
 ## E2 · Préstamo y devolución (motor de reglas)
 
 - [US-6] Crear una zona de devolución (#6) · change us-6-crear-zona
+- [US-22] Reservar un vehículo (#20) · change us-22-reservar-vehiculo
+- [US-23] Desbloquear un vehículo (#21) · change us-23-desbloquear-vehiculo
+- [US-24] Restringir reservar y desbloquear por horario y bloqueo (#22) · change us-24-horario-y-bloqueo
+- [US-25] Aplicar el orden de validación al reservar y desbloquear (#23) · change us-25-orden-validacion
