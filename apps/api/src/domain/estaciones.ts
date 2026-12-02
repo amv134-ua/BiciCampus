@@ -29,7 +29,7 @@ export interface DisponibilidadEstacion {
 const OCUPAN_DOCK: ReadonlySet<EstadoVehiculo> = new Set<EstadoVehiculo>(['DISPONIBLE', 'RESERVADO', 'AVERIADO']);
 
 /** Vehículos presentes (ocupan dock): DISPONIBLE, RESERVADO y AVERIADO de la estación. */
-export function vehiculosPresentes(estacionId: string, vehiculos: VehiculoEnEstacion[]): VehiculoEnEstacion[] {
+export function vehiculosPresentes<T extends VehiculoEnEstacion>(estacionId: string, vehiculos: T[]): T[] {
   return vehiculos.filter((v) => v.estacionId === estacionId && OCUPAN_DOCK.has(v.estado));
 }
 
@@ -55,5 +55,45 @@ export function calcularDisponibilidad(estacion: Estacion, vehiculos: VehiculoEn
     patinetesDisponibles: disp.filter((v) => v.tipo === 'PATINETE').length,
     docksLibres: libres,
     semaforo: semaforo(disp.length, libres),
+  };
+}
+
+export interface VehiculoConBateria extends VehiculoEnEstacion {
+  bateria: number | null;
+}
+
+export interface VehiculoRepresentado {
+  id: string;
+  tipo: TipoVehiculo;
+  estado: EstadoVehiculo;
+  bateria: number | null;
+  reservable: boolean;
+  marca: string | null;
+}
+
+export function representarVehiculo(v: VehiculoConBateria): VehiculoRepresentado {
+  const bateria = v.tipo === 'PATINETE' ? v.bateria : null;
+  const bateriaBaja = v.tipo === 'PATINETE' && bateria !== null && bateria < 20;
+  return {
+    id: v.id,
+    tipo: v.tipo,
+    estado: v.estado,
+    bateria,
+    reservable: v.estado === 'DISPONIBLE' && !bateriaBaja,
+    marca: bateriaBaja ? 'batería baja' : null,
+  };
+}
+
+export interface FichaEstacion extends DisponibilidadEstacion {
+  vehiculos: VehiculoRepresentado[];
+}
+
+export function fichaEstacion(estacion: Estacion, vehiculos: VehiculoConBateria[]): FichaEstacion {
+  const presentes = vehiculosPresentes(estacion.id, vehiculos)
+    .slice()
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return {
+    ...calcularDisponibilidad(estacion, vehiculos),
+    vehiculos: presentes.map(representarVehiculo),
   };
 }

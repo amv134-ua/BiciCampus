@@ -104,3 +104,38 @@ describe('GET /api/estaciones', () => {
     expect(st08.patinetesDisponibles).toBe(2);
   });
 });
+
+describe('GET /api/estaciones/:id', () => {
+  const ficha = async (id: string) => request(createApp(db)).get(`/api/estaciones/${id}`);
+
+  it('[US-2] CA1 ST-08 tiene 4 bicis, 2 patinetes y 9 docks libres', async () => {
+    const res = await ficha('ST-08');
+    expect(res.status).toBe(200);
+    expect(res.body.bicisDisponibles).toBe(4);
+    expect(res.body.patinetesDisponibles).toBe(2);
+    expect(res.body.docksLibres).toBe(9);
+  });
+
+  it('[US-2] CA2 estación inactiva responde 404 ESTACION_NO_ENCONTRADA', async () => {
+    for (const id of ['ST-09', 'ST-99']) {
+      const res = await ficha(id);
+      expect(res.status).toBe(404);
+      expect(res.body.code).toBe('ESTACION_NO_ENCONTRADA');
+      expect(typeof res.body.message).toBe('string');
+    }
+  });
+
+  it('[US-2] CA3 vehículos de ST-08 ordenados por id', async () => {
+    const res = await ficha('ST-08');
+    expect(res.body.vehiculos.map((v: { id: string }) => v.id)).toEqual([
+      'B-056', 'B-057', 'B-058', 'B-059', 'B-060', 'P-019', 'P-020',
+    ]);
+  });
+
+  it('[US-2] CA4 P-018 en ST-07 no es reservable y lleva marca batería baja', async () => {
+    const res = await ficha('ST-07');
+    const p018 = res.body.vehiculos.find((v: { id: string }) => v.id === 'P-018');
+    expect(p018.reservable).toBe(false);
+    expect(p018.marca).toBe('batería baja');
+  });
+});
