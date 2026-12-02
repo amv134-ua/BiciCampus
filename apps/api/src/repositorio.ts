@@ -24,6 +24,16 @@ export function estacionActivaPorId(db: Database.Database, id: string): Estacion
   return f ? { ...f, activa: true } : undefined;
 }
 
+export function todosLosVehiculos(db: Database.Database): VehiculoConBateria[] {
+  return db
+    .prepare(
+      `SELECT v.id, v.tipo, v.estacion_id AS estacionId, v.estado, v.bateria
+       FROM vehiculo v LEFT JOIN estacion e ON e.id = v.estacion_id
+       WHERE v.estacion_id IS NULL OR e.activa = 1`,
+    )
+    .all() as VehiculoConBateria[];
+}
+
 export function vehiculosDeEstacion(db: Database.Database, estacionId: string): VehiculoConBateria[] {
   return db
     .prepare('SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculo WHERE estacion_id = ?')

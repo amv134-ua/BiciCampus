@@ -4,3 +4,4 @@
 
 - [US-1] Listar las estaciones con su disponibilidad (#1) · change us-1-listar-estaciones
 - [US-2] Consultar la ficha de una estación (#2) · change us-2-ficha-estacion
+- [US-3] Buscar vehículos con filtros combinables (#3) · change us-3-buscar-vehiculos
