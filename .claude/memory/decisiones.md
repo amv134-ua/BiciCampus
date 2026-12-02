@@ -19,6 +19,11 @@ Registro de las decisiones de diseño y de proyecto del equipo (arquitectura del
 2. Los escenarios sin número se numeran: "Una bici averiada no cuenta" = CA9 y "Totales de la semilla" = CA10; cada uno tiene su test `[US-1] CAx`.
 3. La semilla incluye las 3 zonas de CR1 (`Z-01` LIBRE, `Z-02` PROHIBIDA, `Z-03` LIBRE); la tabla `zona` nace en US-1 y `vehiculo.zona_id` tiene FK.
 
+## Puerta 3 · US-1 (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-1-v1.md` (APROBADO, vuelta 1) aceptado por una persona: «Aprobado» tras revisar el veredicto y el diff de `us-1-listar-estaciones`.
+2. Tras la entrega de US-1 se para el ciclo: no se sigue con US-2 hoy.
+
 ## Diseño de /ciclo (2026-12-02)
 
 1. El veredicto del `revisor-independiente` lo guarda `/ciclo` (el revisor no tiene Write), en `docs/trabajo/revision-US-<n>-v<k>.md`, versionado y sin sobrescribir.
