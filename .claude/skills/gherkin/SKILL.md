@@ -21,6 +21,7 @@ Recibe la **ruta** de la épica (por ejemplo `docs/epicas/E2.md`) y, si se trata
 7. Los escenarios son **verificables**: el `Entonces` indica código de error, estado resultante o valor concreto, nunca "funciona correctamente".
 8. Fija siempre el reloj en el `Dado` cuando importe el tiempo (`Dado que son las 09:10 del martes 1-dic-2026`).
 9. No escribas escenarios sobre lo que la épica marca como Fuera de alcance.
+10. **Valores calculados:** si el resultado esperado no está escrito en la épica y lo calculas a partir de los datos semilla, pon el cálculo como comentario `#` junto al `Entonces` (o al `Y`) para que se pueda revisar. Ejemplo: `# P-003 = 100 − 4×2 = 92 >= 90`. Los valores que la épica ya da no llevan comentario.
 
 ## Ejemplos de la épica → escenarios
 
@@ -33,7 +34,7 @@ La sección **"Ejemplos para los tests de aceptación"** de cada épica es una t
 - `Entrada` → `Cuando`; `Resultado esperado` → `Entonces`, con los valores sin cambiar.
 
 ## Revisión
-Al revisar, comprueba y lista las discrepancias: (a) fila de ejemplo sin escenario, o regla sin cubrir por ningún ejemplo ni escenario propio, (a2) escenario de regla duplicado cuando un ejemplo ya la cubre, (a3) escenarios de reglas colocados antes que los de ejemplos, (b) numeración con huecos o duplicados, (c) cifra o código distinto del de la épica, (d) `Entonces` no verificable, (e) escenario que no aparece en la épica, (f) estado HTTP escrito sin que la épica lo indique, (g) escenario sin regla indicada, (h) filas distintas fundidas en un solo escenario.
+Al revisar, comprueba y lista las discrepancias: (a) fila de ejemplo sin escenario, o regla sin cubrir por ningún ejemplo ni escenario propio, (a2) escenario de regla duplicado cuando un ejemplo ya la cubre, (a3) escenarios de reglas colocados antes que los de ejemplos, (b) numeración con huecos o duplicados, (c) cifra o código distinto del de la épica, (d) `Entonces` no verificable, (e) escenario que no aparece en la épica, (f) estado HTTP escrito sin que la épica lo indique, (g) escenario sin regla indicada, (h) filas distintas fundidas en un solo escenario, (i) valor calculado a partir de los datos semilla sin su comentario de cálculo (regla 10) o con un cálculo que no cuadra con los datos de la épica.
 
 ## Formato de salida
 
