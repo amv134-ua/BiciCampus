@@ -187,3 +187,10 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 3. Reglas R2 → R4 → R5 compartidas con reservar; HTTP 201, 409 (`VEHICULO_NO_DISPONIBLE`, `PRESTAMO_ACTIVO`, `BATERIA_INSUFICIENTE`), 404 `VEHICULO_NO_ENCONTRADO`, 422 `ROL_NO_AUTORIZADO` sin usuario identificado.
 4. R2 estricta: solo `DISPONIBLE`; desbloquear la propia reserva (R2 «mismo usuario») lo modificará US-26.
 5. Validación y alta en una sola transacción (cierra M2 de US-22); `:id` validado con `zod` (cierra M1 de US-22).
+
+## Puerta 3 · US-23 · us-23-desbloquear-vehiculo (2026-12-03)
+
+1. Veredicto `docs/trabajo/revision-US-23-v2.md` (APROBADO, vuelta 2; la vuelta 1, `revision-US-23-v1.md`, fue RECHAZADO por H1) aceptado expresamente por una persona («aprobado, sigue con el entregador»).
+2. H1 (validación y alta en una sola transacción) resuelto en la vuelta 2 con `desbloquearVehiculo`; cierra también M2 de US-22.
+3. Hallazgos menores aceptados como no bloqueantes y anotados en las evidencias: el `''` pasado a `nuevoPrestamo` dentro del repositorio, `validarDesbloqueo` como alias de `validarReserva` y una rama 404 defensiva casi inalcanzable en `app.ts`.
+4. La PR debe fusionarse después de las PR de US-6, de las historias de E2 y de US-22, de las que depende la rama.
