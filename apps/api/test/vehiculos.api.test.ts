@@ -167,3 +167,26 @@ describe('GET /api/vehiculos', () => {
     await rechazada('?bateriaMin=');
   });
 });
+
+describe('GET /api/vehiculos · estado (CR1)', () => {
+  const peticion = (q: string) => request(createApp(db)).get(`/api/vehiculos${q}`);
+
+  it('[US-5] CA7 estado inválido: 422 FILTRO_INVALIDO sin eco del valor', async () => {
+    const res = await peticion('?estado=ROTO');
+    expect(res.status).toBe(422);
+    expect(res.body.code).toBe('FILTRO_INVALIDO');
+    expect(JSON.stringify(res.body)).not.toContain('ROTO');
+  });
+
+  it('[US-5] CA7 estado vacío también es inválido', async () => {
+    const res = await peticion('?estado=');
+    expect(res.status).toBe(422);
+    expect(res.body.code).toBe('FILTRO_INVALIDO');
+  });
+
+  it('[US-5] CA7 los cinco estados válidos responden 200', async () => {
+    for (const e of ['DISPONIBLE', 'RESERVADO', 'EN_USO', 'AVERIADO', 'FUERA_DE_ESTACION']) {
+      expect((await peticion(`?estado=${e}`)).status).toBe(200);
+    }
+  });
+});
