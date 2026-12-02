@@ -2,8 +2,8 @@
 
 ## 1. Dominio y datos
 
-- [ ] 1.1 Crear `apps/api/src/domain/prestamos.ts` con `nuevoPrestamo` (`EN_CURSO`, `inicio` = `ahora`, estación de origen del vehículo, nulos en destino, fin y minutos, `excedido` false) y ampliar `apps/api/src/domain/reservas.ts` con `validarDesbloqueo` que reutiliza la lista de reglas R2 → R4 → R5; tests unitarios en `apps/api/test/prestamos.domain.test.ts`: cada regla, el orden, 20 % pasa y 19 % falla, una bici no falla R5 y un vehículo `RESERVADO` o `EN_USO` es `VEHICULO_NO_DISPONIBLE`; verificar con `npx vitest run test/prestamos.domain.test.ts`.
-- [ ] 1.2 Añadir al repositorio `crearPrestamo(db, datos, generarCodigo?)` (transacción: inserta el préstamo con id `PR-NNNN` y código `BC-XXXX` único, con reintento ante `UNIQUE`, y pasa el vehículo a `EN_USO` con `estacion_id` nulo); verificar en `apps/api/test/prestamos.repositorio.test.ts`: el préstamo `EN_CURSO` con origen ST-01 para B-001, el vehículo `EN_USO` sin estación, dos altas no repiten id ni código (con un generador forzado a chocar una vez), y un fallo no deja datos a medias.
+- [x] 1.1 Crear `apps/api/src/domain/prestamos.ts` con `nuevoPrestamo` (`EN_CURSO`, `inicio` = `ahora`, estación de origen del vehículo, nulos en destino, fin y minutos, `excedido` false) y ampliar `apps/api/src/domain/reservas.ts` con `validarDesbloqueo` que reutiliza la lista de reglas R2 → R4 → R5; tests unitarios en `apps/api/test/prestamos.domain.test.ts`: cada regla, el orden, 20 % pasa y 19 % falla, una bici no falla R5 y un vehículo `RESERVADO` o `EN_USO` es `VEHICULO_NO_DISPONIBLE`; verificar con `npx vitest run test/prestamos.domain.test.ts`.
+- [x] 1.2 Añadir al repositorio `crearPrestamo(db, datos, generarCodigo?)` (transacción: inserta el préstamo con id `PR-NNNN` y código `BC-XXXX` único, con reintento ante `UNIQUE`, y pasa el vehículo a `EN_USO` con `estacion_id` nulo); verificar en `apps/api/test/prestamos.repositorio.test.ts`: el préstamo `EN_CURSO` con origen ST-01 para B-001, el vehículo `EN_USO` sin estación, dos altas no repiten id ni código (con un generador forzado a chocar una vez), y un fallo no deja datos a medias.
 
 ## 2. Endpoint
 

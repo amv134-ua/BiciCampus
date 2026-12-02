@@ -1,4 +1,6 @@
+import { randomInt } from 'node:crypto';
 import type Database from 'better-sqlite3';
+import { siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
 import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/estaciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
@@ -77,6 +79,63 @@ export function usuarioTieneReservaOPrestamo(db: Database.Database, usuarioId: s
     .all(usuarioId) as { estado: string; expiraEn: string }[];
   if (reservas.some((r) => reservaVigente(r, ahora))) return true;
   return db.prepare("SELECT 1 FROM prestamo WHERE usuario_id = ? AND estado = 'EN_CURSO' LIMIT 1").get(usuarioId) !== undefined;
+}
+
+const ALFABETO_CODIGO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+/** Código legible `BC-XXXX` con aleatoriedad criptográfica. */
+export function generarCodigoPrestamo(): string {
+  let sufijo = '';
+  for (let i = 0; i < 4; i++) sufijo += ALFABETO_CODIGO[randomInt(ALFABETO_CODIGO.length)];
+  return `BC-${sufijo}`;
+}
+
+const INTENTOS_CODIGO = 20;
+
+/**
+ * Crea el préstamo y pasa el vehículo a EN_USO sin estación, en una transacción.
+ * Reintenta con otro código si choca con la restricción UNIQUE.
+ */
+export function crearPrestamo(
+  db: Database.Database,
+  datos: Omit<Prestamo, 'id' | 'codigo'>,
+  generarCodigo: () => string = generarCodigoPrestamo,
+): Prestamo {
+  const tx = db.transaction((d: Omit<Prestamo, 'id' | 'codigo'>): Prestamo => {
+    const ids = (db.prepare('SELECT id FROM prestamo').all() as { id: string }[]).map((f) => f.id);
+    const id = siguienteIdPrestamo(ids);
+    const insertar = db.prepare(
+      `INSERT INTO prestamo (id, codigo, vehiculo_id, usuario_id, estacion_origen_id, estacion_destino_id,
+                             inicio, fin, minutos, estado, excedido)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+    const existe = db.prepare('SELECT 1 FROM prestamo WHERE codigo = ?');
+    let codigo = '';
+    for (let i = 0; i < INTENTOS_CODIGO; i++) {
+      const candidato = generarCodigo();
+      if (!existe.get(candidato)) {
+        codigo = candidato;
+        break;
+      }
+    }
+    if (!codigo) throw new Error('No se pudo generar un código de préstamo único.');
+    insertar.run(
+      id,
+      codigo,
+      d.vehiculoId,
+      d.usuarioId,
+      d.estacionOrigenId,
+      d.estacionDestinoId,
+      d.inicio,
+      d.fin,
+      d.minutos,
+      d.estado,
+      d.excedido ? 1 : 0,
+    );
+    db.prepare("UPDATE vehiculo SET estado = 'EN_USO', estacion_id = NULL WHERE id = ?").run(d.vehiculoId);
+    return { id, codigo, ...d };
+  });
+  return tx(datos);
 }
 
 export function crearReserva(db: Database.Database, datos: Omit<Reserva, 'id'>): Reserva {

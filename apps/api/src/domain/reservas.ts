@@ -44,6 +44,14 @@ export function validarReserva(
   return { ok: true };
 }
 
+/** Desbloqueo directo: mismas reglas y orden que la reserva (R2 → R4 → R5). */
+export function validarDesbloqueo(
+  contexto: ContextoReserva,
+  ahora: Date,
+): { ok: true } | { ok: false; code: CodigoRechazoReserva } {
+  return validarReserva(contexto, ahora);
+}
+
 /** Una reserva ACTIVA está vigente mientras ahora < expiraEn. */
 export function reservaVigente(r: { estado: string; expiraEn: string }, ahora: Date): boolean {
   return r.estado === 'ACTIVA' && ahora.getTime() < new Date(r.expiraEn).getTime();
