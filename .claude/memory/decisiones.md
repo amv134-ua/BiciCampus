@@ -254,3 +254,7 @@ Rama: us-27-devolver-en-estacion. Aprobado por el usuario ("aprobado, sigue con 
 1. Capacidad nueva devoluciones: POST /api/prestamos/:id/devolver { estacionId }; el préstamo gana zonaDestinoId (nulo en estación).
 2. PETICION_INVALIDA 422 si falta estacionId (decisión de diseño; US-7 lo ampliará con zonaId).
 3. Sin validaciones de titular/estación/dock hasta US-28: US-27 y US-28 se fusionan juntas.
+
+## Puerta 3 · US-27 · us-27-devolver-en-estacion (2026-12-03)
+Rama: us-27-devolver-en-estacion. Veredicto APROBADO (docs/trabajo/revision-US-27-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Menores M1 (estacionId inexistente sin validar), M2 (sin titular/dock), M3 (sin PRESTAMO_NO_EN_CURSO) los cubre US-28; US-27 y US-28 se fusionan juntas.
