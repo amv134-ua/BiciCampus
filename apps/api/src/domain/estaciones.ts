@@ -60,6 +60,8 @@ export function calcularDisponibilidad(estacion: Estacion, vehiculos: VehiculoEn
 
 export interface VehiculoConBateria extends VehiculoEnEstacion {
   bateria: number | null;
+  zonaId?: string | null;
+  zonaNombre?: string | null;
 }
 
 export interface VehiculoRepresentado {
