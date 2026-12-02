@@ -120,3 +120,10 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Veredicto `docs/trabajo/revision-US-5-v2.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
 2. Hallazgo menor M1 (cast de tupla en `ESTADOS`) queda como mejora futura.
 3. Es la entrega que cierra US-5: la PR usa `Closes #5`.
+
+## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-6-crear-zona`. Capacidades nuevas `zonas` y `usuarios`.
+2. Identificación del usuario demo por cabecera `X-Usuario-Id` con tabla `usuario` sembrada con u1 a u5; sin login, JWT ni OAuth. Cabecera ausente o usuario desconocido = sin rol, y se responde `ROL_NO_AUTORIZADO` (422); no se inventa un código nuevo. Válido para E2 a E4.
+3. Id de zona: `Z-` + siguiente número tras el máximo, de al menos dos cifras, en una transacción.
+4. Cuerpo inválido de `POST /api/zonas` → 422 `PETICION_INVALIDA` (código de proyecto, sin código de épica, decisión 3 de CR1), mensaje fijo sin eco. El rol se comprueba antes que el cuerpo.
