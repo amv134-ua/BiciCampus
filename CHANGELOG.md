@@ -7,3 +7,4 @@
 - [US-3] Buscar vehículos con filtros combinables (#3) · change us-3-buscar-vehiculos
 - [US-3] Buscar vehículos con filtros combinables (#3) · change us-3-cr1-fuera-de-estacion
 - [US-4] Identificar patinetes con batería baja (#4) · change us-4-bateria-baja
+- [US-5] Tratar los casos límite de la búsqueda de vehículos (#5) · change us-5-casos-limite-busqueda

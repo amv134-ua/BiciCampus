@@ -1,4 +1,5 @@
 import express from 'express';
+import { z } from 'zod';
 import type Database from 'better-sqlite3';
 import { calcularDisponibilidad, fichaEstacion, type EstadoVehiculo } from './domain/estaciones.js';
 import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
@@ -11,6 +12,18 @@ import {
 } from './repositorio.js';
 
 const ESTADOS: readonly EstadoVehiculo[] = ['DISPONIBLE', 'RESERVADO', 'EN_USO', 'AVERIADO', 'FUERA_DE_ESTACION'];
+
+// Esquema de la query de GET /api/vehiculos. CR1 añadirá aquí `estado`.
+const queryVehiculos = z.object({
+  tipo: z.enum(['BICI', 'PATINETE']).optional(),
+  bateriaMin: z
+    .string()
+    .trim()
+    .min(1)
+    .transform(Number)
+    .pipe(z.number().finite().min(0).max(100))
+    .optional(),
+});
 
 export function createApp(db: Database.Database) {
   const app = express();
@@ -35,14 +48,17 @@ export function createApp(db: Database.Database) {
   });
 
   app.get('/api/vehiculos', (req, res) => {
+    const parsed = queryVehiculos.safeParse(req.query);
+    if (!parsed.success) {
+      res.status(422).json({ code: 'FILTRO_INVALIDO', message: 'Algún filtro de búsqueda no es válido.' });
+      return;
+    }
     const q = req.query;
     const filtros: Filtros = {};
-    if (q.tipo === 'BICI' || q.tipo === 'PATINETE') filtros.tipo = q.tipo;
+    if (parsed.data.tipo) filtros.tipo = parsed.data.tipo;
     if (typeof q.estacionId === 'string' && q.estacionId !== '') filtros.estacionId = q.estacionId;
     if (q.soloDisponibles === 'true') filtros.soloDisponibles = true;
-    if (typeof q.bateriaMin === 'string' && q.bateriaMin.trim() !== '' && Number.isFinite(Number(q.bateriaMin))) {
-      filtros.bateriaMin = Number(q.bateriaMin);
-    }
+    if (parsed.data.bateriaMin !== undefined) filtros.bateriaMin = parsed.data.bateriaMin;
     if (typeof q.estado === 'string' && ESTADOS.includes(q.estado as EstadoVehiculo)) {
       filtros.estado = q.estado as EstadoVehiculo;
     }
