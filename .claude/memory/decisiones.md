@@ -74,3 +74,10 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Veredicto `docs/trabajo/revision-US-3-v1.md` (APROBADO, vuelta 1) aceptado por una persona: «aprobado» tras revisar el veredicto.
 2. Hallazgos menores H1 (esquema `zod` de la query, se introduce en US-5 con `FILTRO_INVALIDO`) y H2 (`.slice()` redundante) quedan como mejora futura, sin bloquear la entrega.
 3. La PR usa `Refs #3`: CR1 modifica US-3 (CA7 a CA10) y su change aún no está archivado.
+
+## Puerta 2 · US-3 · us-3-cr1-fuera-de-estacion (2026-12-02)
+
+1. Change `us-3-cr1-fuera-de-estacion` (`openspec/changes/us-3-cr1-fuera-de-estacion/`) aprobado por una persona, rama `us-3-cr1-fuera-de-estacion`. Modifica la spec vigente `vehiculos`; cubre CA7 a CA10 de CR1 (CA1 a CA6 no cambian).
+2. Un `estado` inválido se ignora en este change; el 422 `FILTRO_INVALIDO` queda para US-5 (CA7 de CR1).
+3. `zonaId` y `zonaNombre` salen null si el vehículo no está `FUERA_DE_ESTACION`, aunque la fila tenga zona (decisión 9 de CR1).
+4. `soloDisponibles` no cambia de código; CA8 se fija con un test.
