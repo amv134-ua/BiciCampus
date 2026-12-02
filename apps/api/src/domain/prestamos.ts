@@ -5,6 +5,7 @@ export interface Prestamo {
   usuarioId: string;
   estacionOrigenId: string;
   estacionDestinoId: string | null;
+  zonaDestinoId: string | null;
   inicio: string;
   fin: string | null;
   minutos: number | null;
@@ -28,6 +29,7 @@ export function nuevoPrestamo(
     usuarioId,
     estacionOrigenId: vehiculo.estacionId,
     estacionDestinoId: null,
+    zonaDestinoId: null,
     inicio: ahora.toISOString(),
     fin: null,
     minutos: null,
@@ -43,4 +45,17 @@ export function siguienteIdPrestamo(ids: string[]): string {
     return n ? Math.max(m, Number(n[1])) : m;
   }, 0);
   return `PR-${String(max + 1).padStart(4, '0')}`;
+}
+
+/** Préstamo finalizado en una estación: `fin` = `ahora`, minutos redondeados hacia arriba. */
+export function finalizarPrestamo(prestamo: Prestamo, estacionId: string, ahora: Date): Prestamo {
+  const minutos = Math.ceil((ahora.getTime() - new Date(prestamo.inicio).getTime()) / 60_000);
+  return {
+    ...prestamo,
+    estado: 'FINALIZADO',
+    fin: ahora.toISOString(),
+    estacionDestinoId: estacionId,
+    zonaDestinoId: null,
+    minutos,
+  };
 }

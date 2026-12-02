@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import type Database from 'better-sqlite3';
-import { nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
+import { finalizarPrestamo, nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
 import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/estaciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
@@ -166,9 +166,9 @@ export function crearPrestamo(
     const ids = (db.prepare('SELECT id FROM prestamo').all() as { id: string }[]).map((f) => f.id);
     const id = siguienteIdPrestamo(ids);
     const insertar = db.prepare(
-      `INSERT INTO prestamo (id, codigo, vehiculo_id, usuario_id, estacion_origen_id, estacion_destino_id,
+      `INSERT INTO prestamo (id, codigo, vehiculo_id, usuario_id, estacion_origen_id, estacion_destino_id, zona_destino_id,
                              inicio, fin, minutos, estado, excedido)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     const existe = db.prepare('SELECT 1 FROM prestamo WHERE codigo = ?');
     let codigo = '';
@@ -187,6 +187,7 @@ export function crearPrestamo(
       d.usuarioId,
       d.estacionOrigenId,
       d.estacionDestinoId,
+      d.zonaDestinoId,
       d.inicio,
       d.fin,
       d.minutos,
@@ -256,4 +257,38 @@ export function crearReserva(db: Database.Database, datos: Omit<Reserva, 'id'>):
     return reserva;
   });
   return tx(datos);
+}
+
+export function prestamoPorId(db: Database.Database, id: string): Prestamo | undefined {
+  const f = db
+    .prepare(
+      `SELECT id, codigo, vehiculo_id AS vehiculoId, usuario_id AS usuarioId, estacion_origen_id AS estacionOrigenId,
+              estacion_destino_id AS estacionDestinoId, zona_destino_id AS zonaDestinoId, inicio, fin, minutos, estado, excedido
+       FROM prestamo WHERE id = ?`,
+    )
+    .get(id) as (Omit<Prestamo, 'excedido'> & { excedido: number }) | undefined;
+  return f ? { ...f, excedido: f.excedido === 1 } : undefined;
+}
+
+/**
+ * Finaliza el préstamo en la estación y deja el vehículo DISPONIBLE allí, en una transacción.
+ * Devuelve undefined si el préstamo no existe.
+ */
+export function devolverPrestamo(
+  db: Database.Database,
+  prestamoId: string,
+  estacionId: string,
+  ahora: Date,
+): Prestamo | undefined {
+  const tx = db.transaction((): Prestamo | undefined => {
+    const actual = prestamoPorId(db, prestamoId);
+    if (!actual) return undefined;
+    const p = finalizarPrestamo(actual, estacionId, ahora);
+    db.prepare(
+      'UPDATE prestamo SET estado = ?, fin = ?, minutos = ?, estacion_destino_id = ?, zona_destino_id = ? WHERE id = ?',
+    ).run(p.estado, p.fin, p.minutos, p.estacionDestinoId, p.zonaDestinoId, p.id);
+    db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?").run(estacionId, p.vehiculoId);
+    return p;
+  });
+  return tx();
 }
