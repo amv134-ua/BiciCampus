@@ -91,4 +91,33 @@ describe('GET /api/vehiculos', () => {
     const b001 = r.find((v) => v.id === 'B-001');
     expect(b001).toMatchObject({ zonaId: null, zonaNombre: null });
   });
+
+  async function patinete(estacionId: string, id: string) {
+    const r = (await buscar(`?tipo=PATINETE&estacionId=${estacionId}`)) as unknown as {
+      id: string;
+      reservable: boolean;
+      marca: string | null;
+    }[];
+    const v = r.find((x) => x.id === id);
+    expect(v).toBeDefined();
+    return v!;
+  }
+
+  it('[US-4] CA1 patinete con 19 % (P-018 en ST-07) no reservable y con marca batería baja', async () => {
+    const v = await patinete('ST-07', 'P-018');
+    expect(v.reservable).toBe(false);
+    expect(v.marca).toBe('batería baja');
+  });
+
+  it('[US-4] CA2 patinete con 20 % (P-017 en ST-06) reservable y sin marca', async () => {
+    const v = await patinete('ST-06', 'P-017');
+    expect(v.reservable).toBe(true);
+    expect(v.marca).toBeNull();
+  });
+
+  it('[US-4] CA3 patinete con batería suficiente (P-001 en ST-01) reservable y sin marca', async () => {
+    const v = await patinete('ST-01', 'P-001');
+    expect(v.reservable).toBe(true);
+    expect(v.marca).toBeNull();
+  });
 });
