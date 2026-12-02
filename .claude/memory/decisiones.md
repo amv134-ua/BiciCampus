@@ -56,3 +56,8 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Change `us-2-ficha-estacion` (`openspec/changes/us-2-ficha-estacion/`) aprobado por una persona, rama `us-2-ficha-estacion`.
 2. `reservable = false` también para vehículos `RESERVADO` y `AVERIADO`, además de los patinetes con batería < 20 (supuesto del design, confirmado).
 3. Campos del vehículo en la ficha: `id`, `tipo`, `estado`, `bateria`, `reservable`, `marca` (`"batería baja"` o `null`). US-2 implementa la función compartida de representación; US-4 añade sus tests.
+
+## Puerta 3 · US-2 · us-2-ficha-estacion (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-2-v1.md` (APROBADO, vuelta 1) aceptado por una persona: «aprobado» tras revisar el veredicto.
+2. Hallazgos menores H1 (validar `:id` con zod) y H2 (limpieza de imports/casts en tests) quedan como mejora futura, sin bloquear la entrega.
