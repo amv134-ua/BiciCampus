@@ -194,3 +194,10 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 2. H1 (validación y alta en una sola transacción) resuelto en la vuelta 2 con `desbloquearVehiculo`; cierra también M2 de US-22.
 3. Hallazgos menores aceptados como no bloqueantes y anotados en las evidencias: el `''` pasado a `nuevoPrestamo` dentro del repositorio, `validarDesbloqueo` como alias de `validarReserva` y una rama 404 defensiva casi inalcanzable en `app.ts`.
 4. La PR debe fusionarse después de las PR de US-6, de las historias de E2 y de US-22, de las que depende la rama.
+
+## Puerta 2 · US-24 · us-24-horario-y-bloqueo (2026-12-03)
+
+1. Change `us-24-horario-y-bloqueo` (`openspec/changes/us-24-horario-y-bloqueo/`) aprobado expresamente por una persona («aprobado, sigue con el implementador»), rama `us-24-horario-y-bloqueo`. Cubre CA1 a CA6; añade requisitos a las capacidades `reservas` y `prestamos` (solo ADDED).
+2. R1: reservar y desbloquear de 07:00 a 22:00 en `Europe/Madrid`, intervalo `[07:00, 22:00)` (decisión 2 de la Puerta 1 · E2); `FUERA_DE_SERVICIO` 409. R3: `USUARIO_BLOQUEADO` 409. Orden R1 → R2 → R3 → R4 → R5 en ambas operaciones.
+3. Cálculo del bloqueo (E3 R5, fijado aquí): instante de exceso = `fin` o, en curso, `inicio` + 4 h; dos excesos a no más de 30 días (30 exactos cuentan) bloquean desde el segundo hasta 7 días después (a exactamente 7 días ya no bloquea). Las historias de E3 podrán refinarlo con un change posterior.
+4. Hora local con `Intl.DateTimeFormat`; `ahora` ya se usa en las reglas (cierra M3 de US-22). `reservar` sigue validando fuera de la transacción (M2 de US-22 queda abierto).
