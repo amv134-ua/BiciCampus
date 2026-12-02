@@ -61,3 +61,10 @@ Aprobaciones adicionales de la misma Puerta 1:
 
 1. Veredicto `docs/trabajo/revision-US-2-v1.md` (APROBADO, vuelta 1) aceptado por una persona: «aprobado» tras revisar el veredicto.
 2. Hallazgos menores H1 (validar `:id` con zod) y H2 (limpieza de imports/casts en tests) quedan como mejora futura, sin bloquear la entrega.
+
+## Puerta 2 · US-3 · us-3-buscar-vehiculos (2026-12-02)
+
+1. Change `us-3-buscar-vehiculos` (`openspec/changes/us-3-buscar-vehiculos/`) aprobado por una persona, rama `us-3-buscar-vehiculos`. Cubre CA1 a CA6; CA7 a CA10 de CR1 serán un change posterior.
+2. La búsqueda nace como capacidad nueva `vehiculos` (no se añade a `estaciones`); el change de CR1 la modificará.
+3. La respuesta de `GET /api/vehiculos` añade `estacionId` a los campos de la ficha; la ficha no cambia.
+4. Los vehículos de estaciones inactivas se excluyen en la consulta (R1). El comportamiento con filtros inválidos queda para US-5.
