@@ -50,3 +50,9 @@ Aprobaciones adicionales de la misma Puerta 1:
 
 - **Separación de US-8 y US-11:** el control del límite de 3 devoluciones libres (C6) pasa de US-8 a la historia nueva **US-11**, asignada como siguiente identificador global (el último era US-10). US-8 conserva su número y los de sus escenarios (CA1, CA4, CA6 a CA9).
 - **Excepción a la skill `gherkin` (regla 3, numeración `CA` sin huecos):** en US-8 los escenarios movidos a US-11 (CA2, CA3, CA5, CA10 a CA13) dejan su hueco y no se reutilizan ni se desplazan, para conservar los identificadores originales y su trazabilidad. Los tests de US-8 llevan esos números (`it('[US-8] CA4 …')`).
+
+## Puerta 2 · US-2 · us-2-ficha-estacion (2026-12-02)
+
+1. Change `us-2-ficha-estacion` (`openspec/changes/us-2-ficha-estacion/`) aprobado por una persona, rama `us-2-ficha-estacion`.
+2. `reservable = false` también para vehículos `RESERVADO` y `AVERIADO`, además de los patinetes con batería < 20 (supuesto del design, confirmado).
+3. Campos del vehículo en la ficha: `id`, `tipo`, `estado`, `bateria`, `reservable`, `marca` (`"batería baja"` o `null`). US-2 implementa la función compartida de representación; US-4 añade sus tests.
