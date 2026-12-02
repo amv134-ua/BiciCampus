@@ -14,6 +14,11 @@ export function crearEsquema(db: Database.Database): void {
       nombre TEXT NOT NULL,
       tipo TEXT NOT NULL CHECK (tipo IN ('LIBRE','PROHIBIDA'))
     );
+    CREATE TABLE IF NOT EXISTS usuario (
+      id TEXT PRIMARY KEY,
+      nombre TEXT NOT NULL,
+      rol TEXT NOT NULL CHECK (rol IN ('USUARIO','OPERARIO','GESTOR'))
+    );
     CREATE TABLE IF NOT EXISTS vehiculo (
       id TEXT PRIMARY KEY,
       tipo TEXT NOT NULL CHECK (tipo IN ('BICI','PATINETE')),

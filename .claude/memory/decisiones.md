@@ -133,3 +133,16 @@ Aprobaciones adicionales de la misma Puerta 1:
 1. Veredicto `docs/trabajo/revision-US-6-v2.md` (APROBADO, vuelta 2) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes). La vuelta 1 (`docs/trabajo/revision-US-6-v1.md`) fue RECHAZADO por M1 (rol antes del parseo del cuerpo), corregido y verificado.
 2. Hallazgo menor m2 (acotar el manejador de errores a `entity.parse.failed`) queda como mejora futura.
 3. US-6 es historia nueva de CR1 sin cambios pendientes: la PR usa `Closes #6`.
+## Puerta 2 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Change `us-6-crear-zona` (`openspec/changes/us-6-crear-zona/`) aprobado expresamente por una persona, rama `us-6-crear-zona`. Cubre CA1 a CA4; capacidad nueva `zonas` (solo ADDED).
+2. Identificación del usuario demo: cabecera `X-Usuario-Id` (u1 a u5) y tabla `usuario(id, nombre, rol)` sembrada; sin cabecera o con usuario desconocido → `ROL_NO_AUTORIZADO` (422). `GET /api/zonas` es público. Sin autenticación real. Reutilizable por E2 a E4.
+3. Id de zona: `Z-` + número siguiente al mayor existente, mínimo dos cifras (`Z-04`… `Z-99`, `Z-100`), sin reutilizar ids; `GET` ordena por el sufijo numérico, no alfabético.
+4. Nombre: se guarda recortado; vacío o solo espacios es inválido; se permiten nombres duplicados (sin `UNIQUE`).
+5. Cuerpo inválido, JSON mal formado o cuerpo ausente: 422 `PETICION_INVALIDA` con `{ code, message }` (código propuesto por el change, no viene de las épicas). El rol se comprueba antes que el cuerpo.
+
+## Puerta 3 · US-6 · us-6-crear-zona (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-6-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona.
+2. Hallazgo menor M1 (el manejador de errores solo traduce `entity.parse.failed`; otros errores del analizador de cuerpo, p. ej. cuerpo demasiado grande, salen con la respuesta por defecto de Express) aceptado como no bloqueante por estar fuera del alcance de la spec; queda documentado en las evidencias como mejora futura.
+3. Autorizado: archivar el change, actualizar CHANGELOG y trazabilidad y comprobar la spec vigente. Sin push, sin PR y sin fusión hasta nueva autorización.

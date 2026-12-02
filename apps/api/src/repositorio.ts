@@ -1,5 +1,26 @@
 import type Database from 'better-sqlite3';
 import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/estaciones.js';
+import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
+import type { Usuario } from './domain/usuarios.js';
+
+export function todasLasZonas(db: Database.Database): Zona[] {
+  const filas = db.prepare('SELECT id, nombre, tipo FROM zona').all() as Zona[];
+  return ordenarZonas(filas);
+}
+
+export function crearZona(db: Database.Database, alta: AltaZona): Zona {
+  const tx = db.transaction((a: AltaZona): Zona => {
+    const ids = (db.prepare('SELECT id FROM zona').all() as { id: string }[]).map((f) => f.id);
+    const zona: Zona = { id: siguienteIdZona(ids), nombre: a.nombre.trim(), tipo: a.tipo };
+    db.prepare('INSERT INTO zona (id, nombre, tipo) VALUES (?, ?, ?)').run(zona.id, zona.nombre, zona.tipo);
+    return zona;
+  });
+  return tx(alta);
+}
+
+export function usuarioPorId(db: Database.Database, id: string): Usuario | undefined {
+  return db.prepare('SELECT id, nombre, rol FROM usuario WHERE id = ?').get(id) as Usuario | undefined;
+}
 
 export function estacionesActivas(db: Database.Database): Estacion[] {
   const filas = db.prepare('SELECT id, nombre, capacidad, activa FROM estacion WHERE activa = 1').all() as {

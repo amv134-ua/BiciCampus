@@ -9,3 +9,7 @@
 - [US-4] Identificar patinetes con batería baja (#4) · change us-4-bateria-baja
 - [US-5] Tratar los casos límite de la búsqueda de vehículos (#5) · change us-5-casos-limite-busqueda
 - [US-5] Tratar los casos límite de la búsqueda de vehículos (#5) · change us-5-cr1-estado-invalido
+
+## E2 · Préstamo y devolución (motor de reglas)
+
+- [US-6] Crear una zona de devolución (#6) · change us-6-crear-zona
