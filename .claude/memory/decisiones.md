@@ -81,3 +81,9 @@ Aprobaciones adicionales de la misma Puerta 1:
 2. Un `estado` inválido se ignora en este change; el 422 `FILTRO_INVALIDO` queda para US-5 (CA7 de CR1).
 3. `zonaId` y `zonaNombre` salen null si el vehículo no está `FUERA_DE_ESTACION`, aunque la fila tenga zona (decisión 9 de CR1).
 4. `soloDisponibles` no cambia de código; CA8 se fija con un test.
+
+## Puerta 3 · US-3 · us-3-cr1-fuera-de-estacion (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-3-v2.md` (APROBADO, vuelta 1) aceptado por una persona: «aprobado». El usuario autorizó expresamente aprobar las puertas de las historias restantes para cerrar los issues, manteniendo la revisión independiente.
+2. Hallazgo menor M1 (`zod` para `estado`) se resuelve en US-5 con `FILTRO_INVALIDO`.
+3. Esta es la entrega que cierra US-3: la PR usa `Closes #3`.
