@@ -179,3 +179,11 @@ Aprobada expresamente por el usuario el 2-dic-2026: «Apruebo las 14 recomendaci
 1. Veredicto `docs/trabajo/revision-US-22-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona («aprobado, sigue con el entregador»).
 2. Hallazgos menores M1 (`:id` de la ruta sin validar con `zod`), M2 (validación R2/R4/R5 y alta sin transacción común; sin carrera real con un solo proceso) y M3 (`validarReserva` recibe `_ahora` sin usar, reservado para US-24) aceptados como no bloqueantes; quedan como mejoras pendientes en las evidencias.
 3. La PR debe fusionarse después de las PR de US-6 y de las historias de E2, de las que depende la rama.
+
+## Puerta 2 · US-23 · us-23-desbloquear-vehiculo (2026-12-02)
+
+1. Change `us-23-desbloquear-vehiculo` (`openspec/changes/us-23-desbloquear-vehiculo/`) aprobado expresamente por una persona («aprobado, sigue con el implementador»), rama `us-23-desbloquear-vehiculo`. Cubre CA1 a CA6; capacidad nueva `prestamos` (solo ADDED).
+2. Desbloquear crea el préstamo `EN_CURSO` (origen = estación del vehículo; destino, fin y minutos nulos; `excedido` false) y pasa el vehículo a `EN_USO` sin estación. Id `PR-NNNN`; código `BC-` + 4 alfanuméricos en mayúsculas, único (`crypto.randomInt`, reintento ante `UNIQUE`).
+3. Reglas R2 → R4 → R5 compartidas con reservar; HTTP 201, 409 (`VEHICULO_NO_DISPONIBLE`, `PRESTAMO_ACTIVO`, `BATERIA_INSUFICIENTE`), 404 `VEHICULO_NO_ENCONTRADO`, 422 `ROL_NO_AUTORIZADO` sin usuario identificado.
+4. R2 estricta: solo `DISPONIBLE`; desbloquear la propia reserva (R2 «mismo usuario») lo modificará US-26.
+5. Validación y alta en una sola transacción (cierra M2 de US-22); `:id` validado con `zod` (cierra M1 de US-22).
