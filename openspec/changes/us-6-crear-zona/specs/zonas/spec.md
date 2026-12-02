@@ -31,6 +31,11 @@ Permite consultar las zonas de devolución y que el GESTOR cree nuevas zonas lib
 ### Requirement: Validación de la petición de alta
 `POST /api/zonas` SHALL validar el cuerpo con `zod`: `nombre` es una cadena no vacía (tras recortar espacios) y `tipo` es `LIBRE` o `PROHIBIDA`. Un cuerpo inválido MUST responder 422 con `{ code: "PETICION_INVALIDA", message }` y no crear la zona.
 
+#### Scenario: Cuerpo inválido
+- **GIVEN** el estado semilla de E1 y las zonas semilla de CR1
+- **WHEN** u5 (`GESTOR`) crea una zona con nombre vacío o con tipo `OTRA`
+- **THEN** la respuesta es 422 con `code` `PETICION_INVALIDA` y no se crea ninguna zona
+
 ### Requirement: La zona creada aparece en la consulta
 Una zona creada con éxito SHALL figurar en las siguientes consultas de `GET /api/zonas`, junto a las zonas semilla.
 
@@ -41,3 +46,8 @@ Una zona creada con éxito SHALL figurar en las siguientes consultas de `GET /ap
 
 ### Requirement: Identificación del usuario demo
 Las peticiones que dependen del rol SHALL indicar el usuario con la cabecera `X-Usuario-Id` (u1 a u5). Una petición sin cabecera o con un usuario desconocido MUST tratarse como un usuario sin rol autorizado: `ROL_NO_AUTORIZADO`, HTTP 422.
+
+#### Scenario: Usuario no identificado
+- **GIVEN** el estado semilla de E1 y las zonas semilla de CR1
+- **WHEN** se crea una zona sin cabecera `X-Usuario-Id` o con `X-Usuario-Id: u9`
+- **THEN** la respuesta es 422 con `code` `ROL_NO_AUTORIZADO` y no se crea ninguna zona
