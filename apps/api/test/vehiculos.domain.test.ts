@@ -32,4 +32,17 @@ describe('buscarVehiculos', () => {
   it('combina filtros con Y', () => {
     expect(ids(buscarVehiculos(flota, { estacionId: 'ST-01', soloDisponibles: true, bateriaMin: 20 }))).toEqual(['P-002']);
   });
+  it('filtra por estado y lo combina con Y', () => {
+    expect(ids(buscarVehiculos(flota, { estado: 'AVERIADO' }))).toEqual(['P-003']);
+    expect(ids(buscarVehiculos(flota, { estado: 'DISPONIBLE', tipo: 'BICI' }))).toEqual(['B-001']);
+  });
+  it('zona solo con FUERA_DE_ESTACION; null en el resto', () => {
+    const f: VehiculoConBateria[] = [
+      { id: 'P-009', tipo: 'PATINETE', estacionId: null, estado: 'FUERA_DE_ESTACION', bateria: 40, zonaId: 'Z-01', zonaNombre: 'Explanada del Ágora' },
+      { id: 'B-001', tipo: 'BICI', estacionId: 'ST-01', estado: 'DISPONIBLE', bateria: null, zonaId: 'Z-01', zonaNombre: 'X' },
+    ];
+    const r = buscarVehiculos(f, {});
+    expect(r[0]).toMatchObject({ id: 'B-001', zonaId: null, zonaNombre: null });
+    expect(r[1]).toMatchObject({ id: 'P-009', zonaId: 'Z-01', zonaNombre: 'Explanada del Ágora' });
+  });
 });

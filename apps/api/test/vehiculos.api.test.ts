@@ -57,4 +57,38 @@ describe('GET /api/vehiculos', () => {
     expect(ids(r)).toEqual(['B-051', 'B-052', 'B-053', 'B-054', 'B-055', 'P-018']);
     expect(r.every((v) => v.estacionId === 'ST-07')).toBe(true);
   });
+
+  function dejarP017Fuera() {
+    db.prepare("UPDATE vehiculo SET estado = 'FUERA_DE_ESTACION', estacion_id = NULL, zona_id = 'Z-01' WHERE id = 'P-017'").run();
+  }
+
+  it('[US-3] CA7 filtrar por estado FUERA_DE_ESTACION devuelve solo P-017 con su zona', async () => {
+    dejarP017Fuera();
+    const r = await buscar('?estado=FUERA_DE_ESTACION');
+    expect(ids(r)).toEqual(['P-017']);
+    expect(r[0]).toMatchObject({
+      estado: 'FUERA_DE_ESTACION',
+      zonaId: 'Z-01',
+      estacionId: null,
+      zonaNombre: 'Explanada del Ágora',
+    });
+  });
+
+  it('[US-3] CA8 solo disponibles excluye al vehículo fuera de estación', async () => {
+    dejarP017Fuera();
+    const r = ids(await buscar('?soloDisponibles=true'));
+    expect(r).toHaveLength(78);
+    expect(r).not.toContain('B-060');
+    expect(r).not.toContain('P-017');
+  });
+
+  it('[US-3] CA9 filtrar por otro estado: AVERIADO devuelve solo B-060', async () => {
+    expect(ids(await buscar('?estado=AVERIADO'))).toEqual(['B-060']);
+  });
+
+  it('[US-3] CA10 un vehículo en estación no tiene zona', async () => {
+    const r = await buscar('?tipo=BICI&estacionId=ST-01');
+    const b001 = r.find((v) => v.id === 'B-001');
+    expect(b001).toMatchObject({ zonaId: null, zonaNombre: null });
+  });
 });
