@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Búsqueda de vehículos con filtros combinables
-`GET /api/vehiculos` SHALL responder 200 con los vehículos que cumplan todos los filtros indicados, combinados con Y: `tipo` (`BICI` o `PATINETE`), `estacionId`, `soloDisponibles=true` (solo estado `DISPONIBLE`), `bateriaMin` y `estado` (`DISPONIBLE`, `RESERVADO`, `EN_USO`, `AVERIADO` o `FUERA_DE_ESTACION`). Con `bateriaMin` SHALL devolverse solo patinetes con `bateria` mayor o igual; las bicis MUST NOT aparecer aunque no se indique `tipo`. Sin filtros SHALL devolverse todos los vehículos, incluidos los `EN_USO` y los `FUERA_DE_ESTACION`. Con `estacionId` solo los presentes en esa estación; un vehículo `FUERA_DE_ESTACION` no está en ninguna.
+`GET /api/vehiculos` SHALL responder 200 con los vehículos que cumplan todos los filtros, combinados con Y: `tipo`, `estacionId`, `soloDisponibles=true` (solo `DISPONIBLE`), `bateriaMin` y `estado` (`DISPONIBLE`, `RESERVADO`, `EN_USO`, `AVERIADO` o `FUERA_DE_ESTACION`). `bateriaMin` SHALL devolver solo patinetes. Sin filtros SHALL devolverse todos los vehículos. Con `estacionId` solo los presentes en esa estación; un `FUERA_DE_ESTACION` no está en ninguna.
 
 #### Scenario: CA1 · Patinetes con batería mínima
 - **GIVEN** el estado semilla de E1
