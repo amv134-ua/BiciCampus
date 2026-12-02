@@ -5,8 +5,12 @@ import { calcularDisponibilidad, fichaEstacion, type EstadoVehiculo } from './do
 import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
 import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
+import { nuevaReserva, validarReserva } from './domain/reservas.js';
 import {
+  crearReserva,
   crearZona,
+  usuarioTieneReservaOPrestamo,
+  vehiculoPorId,
   todasLasZonas,
   usuarioPorId,
   estacionActivaPorId,
@@ -31,8 +35,20 @@ const queryVehiculos = z.object({
     .optional(),
 });
 
-export function createApp(db: Database.Database) {
+export interface OpcionesApp {
+  /** Reloj inyectable; por defecto la hora real. */
+  ahora?: () => Date;
+}
+
+export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
+  const ahora = opciones.ahora ?? (() => new Date());
   const app = express();
+
+  /** Usuario demo indicado en la cabecera X-Usuario-Id (undefined si falta o es desconocido). */
+  const usuarioActual = (req: express.Request) => {
+    const cabecera = req.header('X-Usuario-Id');
+    return cabecera ? usuarioPorId(db, cabecera) : undefined;
+  };
   app.get('/api/estaciones', (_req, res) => {
     const colacion = new Intl.Collator('es');
     const vehiculos = vehiculosConEstacion(db);
@@ -73,8 +89,7 @@ export function createApp(db: Database.Database) {
 
   // El rol se comprueba antes de leer y validar el cuerpo (D4).
   const exigirGestor: express.RequestHandler = (req, res, next) => {
-    const cabecera = req.header('X-Usuario-Id');
-    const usuario = cabecera ? usuarioPorId(db, cabecera) : undefined;
+    const usuario = usuarioActual(req);
     if (!puedeCrearZona(usuario?.rol)) {
       res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el GESTOR puede crear zonas.' });
       return;
@@ -89,6 +104,34 @@ export function createApp(db: Database.Database) {
       return;
     }
     res.status(201).json(representarZona(crearZona(db, v.alta)));
+  });
+
+  app.post('/api/vehiculos/:id/reservar', (req, res) => {
+    const usuario = usuarioActual(req);
+    if (!usuario) {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Indica un usuario válido en la cabecera X-Usuario-Id.' });
+      return;
+    }
+    const vehiculo = vehiculoPorId(db, req.params.id);
+    if (!vehiculo) {
+      res.status(404).json({ code: 'VEHICULO_NO_ENCONTRADO', message: 'El vehículo no existe.' });
+      return;
+    }
+    const ahoraMs = ahora();
+    const v = validarReserva(
+      { vehiculo, usuarioOcupado: usuarioTieneReservaOPrestamo(db, usuario.id, ahoraMs) },
+      ahoraMs,
+    );
+    if (!v.ok) {
+      const mensajes = {
+        VEHICULO_NO_DISPONIBLE: 'El vehículo no está disponible.',
+        PRESTAMO_ACTIVO: 'Ya tienes una reserva o un préstamo en curso.',
+        BATERIA_INSUFICIENTE: 'El patinete tiene menos del 20 % de batería.',
+      } as const;
+      res.status(409).json({ code: v.code, message: mensajes[v.code] });
+      return;
+    }
+    res.status(201).json(crearReserva(db, nuevaReserva(vehiculo.id, usuario.id, ahoraMs)));
   });
 
   const manejadorErrores: express.ErrorRequestHandler = (err, _req, res, next) => {

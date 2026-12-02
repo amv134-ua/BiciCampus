@@ -2,6 +2,7 @@ import type Database from 'better-sqlite3';
 import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/estaciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
+import { reservaVigente, siguienteIdReserva, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
   const filas = db.prepare('SELECT id, nombre, tipo FROM zona').all() as Zona[];
@@ -61,4 +62,32 @@ export function vehiculosDeEstacion(db: Database.Database, estacionId: string): 
   return db
     .prepare('SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculo WHERE estacion_id = ?')
     .all(estacionId) as VehiculoConBateria[];
+}
+
+export function vehiculoPorId(db: Database.Database, id: string): VehiculoConBateria | undefined {
+  return db
+    .prepare('SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculo WHERE id = ?')
+    .get(id) as VehiculoConBateria | undefined;
+}
+
+/** R4: reserva ACTIVA vigente (ahora < expira_en) o préstamo EN_CURSO del usuario. */
+export function usuarioTieneReservaOPrestamo(db: Database.Database, usuarioId: string, ahora: Date): boolean {
+  const reservas = db
+    .prepare("SELECT estado, expira_en AS expiraEn FROM reserva WHERE usuario_id = ? AND estado = 'ACTIVA'")
+    .all(usuarioId) as { estado: string; expiraEn: string }[];
+  if (reservas.some((r) => reservaVigente(r, ahora))) return true;
+  return db.prepare("SELECT 1 FROM prestamo WHERE usuario_id = ? AND estado = 'EN_CURSO' LIMIT 1").get(usuarioId) !== undefined;
+}
+
+export function crearReserva(db: Database.Database, datos: Omit<Reserva, 'id'>): Reserva {
+  const tx = db.transaction((d: Omit<Reserva, 'id'>): Reserva => {
+    const ids = (db.prepare('SELECT id FROM reserva').all() as { id: string }[]).map((f) => f.id);
+    const reserva: Reserva = { id: siguienteIdReserva(ids), ...d };
+    db.prepare(
+      'INSERT INTO reserva (id, vehiculo_id, usuario_id, creada_en, expira_en, estado) VALUES (?, ?, ?, ?, ?, ?)',
+    ).run(reserva.id, reserva.vehiculoId, reserva.usuarioId, reserva.creadaEn, reserva.expiraEn, reserva.estado);
+    db.prepare("UPDATE vehiculo SET estado = 'RESERVADO' WHERE id = ?").run(reserva.vehiculoId);
+    return reserva;
+  });
+  return tx(datos);
 }

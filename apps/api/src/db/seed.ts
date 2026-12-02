@@ -25,7 +25,7 @@ function bateriaPatinete(n: number): number {
 export function sembrar(db: Database.Database): void {
   crearEsquema(db);
   const tx = db.transaction(() => {
-    db.exec('DELETE FROM vehiculo; DELETE FROM zona; DELETE FROM estacion; DELETE FROM usuario;');
+    db.exec('DELETE FROM prestamo; DELETE FROM reserva; DELETE FROM vehiculo; DELETE FROM zona; DELETE FROM estacion; DELETE FROM usuario;');
     const insU = db.prepare('INSERT INTO usuario (id, nombre, rol) VALUES (?, ?, ?)');
     insU.run('u1', 'Laia Ferrer', 'USUARIO');
     insU.run('u2', 'Marc Soler', 'USUARIO');
