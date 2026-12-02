@@ -114,3 +114,9 @@ Aprobaciones adicionales de la misma Puerta 1:
 
 1. Change `us-5-cr1-estado-invalido` (`openspec/changes/us-5-cr1-estado-invalido/`) aprobado por una persona (el usuario autorizó expresamente aprobar las puertas restantes), rama `us-5-cr1-estado-invalido`. Modifica la spec vigente `vehiculos`; cubre CA7 de CR1 (CA1 a CA6 no cambian).
 2. `estado` inválido (incluido vacío) → 422 `FILTRO_INVALIDO` con el mismo mensaje genérico; `estado` pasa al esquema `zod`. `estacionId` y `soloDisponibles` no se validan (la épica no los trata como inválidos).
+
+## Puerta 3 · US-5 · us-5-cr1-estado-invalido (2026-12-02)
+
+1. Veredicto `docs/trabajo/revision-US-5-v2.md` (APROBADO, vuelta 1) aceptado por una persona (el usuario autorizó expresamente aprobar las puertas restantes).
+2. Hallazgo menor M1 (cast de tupla en `ESTADOS`) queda como mejora futura.
+3. Es la entrega que cierra US-5: la PR usa `Closes #5`.
