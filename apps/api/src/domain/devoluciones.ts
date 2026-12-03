@@ -8,6 +8,7 @@ export type CodigoRechazoDevolucion =
   | 'DEVOLUCION_LIBRE_NO_PERMITIDA'
   | 'ZONA_NO_ENCONTRADA'
   | 'ZONA_PROHIBIDA'
+  | 'DEVOLUCION_LIBRE_BLOQUEADA'
   | 'ESTACION_NO_OPERATIVA'
   | 'ESTACION_LLENA';
 
@@ -24,9 +25,24 @@ export interface EntradaDevolucion {
   zona?: Zona | undefined;
   /** Número de vehículos presentes (que ocupan dock) en la estación. */
   presentes: number;
+  /** Devoluciones libres aceptadas del usuario en las últimas 168 h (por defecto 0). */
+  devolucionesLibresRecientes?: number;
 }
 
 export type ResultadoValidacionDevolucion = { ok: true } | { ok: false; code: CodigoRechazoDevolucion };
+
+export const MAX_DEVOLUCIONES_LIBRES = 3;
+export const VENTANA_DEVOLUCIONES_LIBRES_HORAS = 168;
+
+/** Instante límite de la ventana: `ahora − 168 h`. */
+export function limiteVentanaDevolucionesLibres(ahora: Date): Date {
+  return new Date(ahora.getTime() - VENTANA_DEVOLUCIONES_LIBRES_HORAS * 3_600_000);
+}
+
+/** Una devolución libre anterior cuenta solo si su fin es estrictamente posterior al límite. */
+export function cuentaEnVentanaDevolucionesLibres(fin: Date, ahora: Date): boolean {
+  return fin.getTime() > limiteVentanaDevolucionesLibres(ahora).getTime();
+}
 
 /** E2 R11: un patinete pierde ⌊minutos/3⌋ puntos de batería (mínimo 0); una bici no cambia. */
 export function bateriaTrasViaje(
@@ -46,6 +62,9 @@ export function validarDevolucion(e: EntradaDevolucion): ResultadoValidacionDevo
     if (e.tipoVehiculo !== 'PATINETE') return { ok: false, code: 'DEVOLUCION_LIBRE_NO_PERMITIDA' };
     if (!e.zona) return { ok: false, code: 'ZONA_NO_ENCONTRADA' };
     if (e.zona.tipo === 'PROHIBIDA') return { ok: false, code: 'ZONA_PROHIBIDA' };
+    if ((e.devolucionesLibresRecientes ?? 0) >= MAX_DEVOLUCIONES_LIBRES) {
+      return { ok: false, code: 'DEVOLUCION_LIBRE_BLOQUEADA' };
+    }
     return { ok: true };
   }
   if (!e.estacion || !e.estacion.activa) return { ok: false, code: 'ESTACION_NO_OPERATIVA' };

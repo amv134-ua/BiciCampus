@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { finalizarPrestamo, finalizarPrestamoEnZona, nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
 import { vehiculosPresentes, type Estacion, type VehiculoConBateria, type VehiculoEnEstacion } from './domain/estaciones.js';
-import { bateriaTrasViaje, validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
+import { bateriaTrasViaje, cuentaEnVentanaDevolucionesLibres, validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Rol, Usuario } from './domain/usuarios.js';
 import { validarRecogida, type CodigoRechazoRecogida } from './domain/recogida.js';
@@ -490,6 +490,15 @@ export function devolverPrestamo(
       estacion = fila ? { ...fila, activa: fila.activa === 1 } : undefined;
     }
     const presentes = estacion ? vehiculosPresentes(estacion.id, vehiculosDeEstacion(db, estacion.id)).length : 0;
+    let devolucionesLibresRecientes = 0;
+    if (enZona) {
+      const filas = db
+        .prepare(
+          "SELECT fin FROM prestamo WHERE usuario_id = ? AND estado = 'FINALIZADO' AND zona_destino_id IS NOT NULL AND fin IS NOT NULL",
+        )
+        .all(usuarioId) as { fin: string }[];
+      devolucionesLibresRecientes = filas.filter((f) => cuentaEnVentanaDevolucionesLibres(new Date(f.fin), ahora)).length;
+    }
     const v = validarDevolucion({
       prestamo: actual,
       usuarioId,
@@ -498,6 +507,7 @@ export function devolverPrestamo(
       estacion,
       zona,
       presentes,
+      devolucionesLibresRecientes,
     });
     if (!v.ok) return { ok: false, code: v.code };
     const finalizado = enZona ? finalizarPrestamoEnZona(actual, destino.id, ahora) : finalizarPrestamo(actual, estacionId, ahora);
