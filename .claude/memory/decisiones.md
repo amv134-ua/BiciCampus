@@ -293,3 +293,10 @@ Rama: us-30-excedidos. Veredicto APROBADO (docs/trabajo/revision-US-30-v1.md) ac
 1. Cada historia que muestre o pida datos al usuario incluye su pantalla en `apps/web`, siguiendo el "Wireframe orientativo" de su épica.
 2. Cabecera común con selector de usuario demo (u1–u5) que envía `X-Usuario-Id`.
 3. Los errores de la API se muestran con su `code` y un mensaje en castellano.
+
+## Puerta 2 · US-23 · e2-prestamo-en-curso (2026-12-03)
+Rama: us-23-e2-prestamo-en-curso. Aprobado por el usuario ("Aprobado. Usa solo Refs #21").
+1. Change `e2-prestamo-en-curso` (`openspec/changes/e2-prestamo-en-curso/`): añade el requisito «Consultar el préstamo en curso» a la capacidad `prestamos` (solo ADDED), criterios `[US-23] CA7` a `CA12`. Habilita la interfaz `ui-e1-e2`; sin historia nueva.
+2. Formato: `GET /api/prestamos/en-curso` responde 200 `{ "prestamo": <Préstamo> }` con el préstamo `EN_CURSO` del usuario de `X-Usuario-Id`, y 200 `{ "prestamo": null }` si no tiene ninguno (también OPERARIO y GESTOR); sin usuario identificado, 422 `ROL_NO_AUTORIZADO`. Descartados: 404 `PRESTAMO_NO_ENCONTRADO` y 200 `null` sin envoltorio.
+3. R2 de E2 (el titular desbloquea su reserva) ya está aplicado y probado (`[US-26] CA2`, `[US-23] CA5`): queda fuera de este change.
+4. La PR usa solo `Refs #21` (no se toca US-26, #24). `ui-e1-e2` empieza cuando este change esté fusionado en `main`.
