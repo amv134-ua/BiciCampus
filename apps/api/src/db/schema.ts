@@ -70,6 +70,18 @@ export function crearEsquema(db: Database.Database): void {
       creada_en TEXT NOT NULL,
       resuelta_en TEXT
     );
+    CREATE TABLE IF NOT EXISTS tarea (
+      id TEXT PRIMARY KEY,
+      tipo TEXT NOT NULL CHECK (tipo IN ('REPONER','RETIRAR','RECOGER','RECARGAR')),
+      estacion_id TEXT REFERENCES estacion(id),
+      vehiculo_id TEXT REFERENCES vehiculo(id),
+      cantidad INTEGER,
+      prioridad TEXT NOT NULL CHECK (prioridad IN ('ALTA','MEDIA','BAJA')),
+      estado TEXT NOT NULL CHECK (estado IN ('PENDIENTE','EN_CURSO','HECHA','CANCELADA')),
+      asignada_a TEXT REFERENCES usuario(id),
+      creada_en TEXT NOT NULL,
+      hecha_en TEXT
+    );
   `);
   // Bases anteriores a E4: `reserva.estado` no admite CANCELADA; se reconstruye la tabla en una transacción.
   const sqlReserva = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'reserva'").get() as
