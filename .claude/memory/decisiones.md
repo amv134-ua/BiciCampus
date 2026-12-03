@@ -445,3 +445,10 @@ Rama: us-40-reportar-incidencias. Pedida expresamente por el usuario tras la pru
 3. Fallo del caso 6: con un préstamo en curso no hay forma natural de reportar una avería, porque el vehículo ya no sale en la ficha (`EN_USO` sin estación) y el panel «Tu préstamo» no tiene botón. Corrección (spec `interfaz-web` + design + tasks + código + test): añadir «Reportar incidencia» en el panel «Tu préstamo», con el mismo formulario y sobre el vehículo del préstamo.
 4. Corrección menor: el texto de la ficha de estación pega «patinetes» y «disponibles» («patinetesdisponibles»); añadir el espacio que falta, con test.
 5. La casilla 4.4 sigue sin marcar: la persona repetirá el caso 6 (y el de la ficha) en la Puerta 3. Es la vuelta 2 de corrección implementador↔revisor de este change; no habrá una tercera.
+
+## Puerta 3 · US-40 · us-40-reportar-incidencias (2026-12-03)
+Rama: us-40-reportar-incidencias. Veredicto APROBADO (docs/trabajo/revision-US-40-v2.md, vuelta 2; la vuelta 1 es docs/trabajo/revision-US-40-v1.md, también APROBADO) aceptado por el usuario («aprueba»).
+1. Hallazgos menores aceptados como no bloqueantes: M1 y M2 de la v1 (límite diario filtrado en JS; `siguienteIdIncidencia` lee todos los ids) y, de la v2, línea en blanco sobrante en la spec delta de `interfaz-web` y dos paréntesis seguidos en `proposal.md`.
+2. Pruebas manuales: la 4.4 la hizo el usuario con `npm run dev` (casos 1 a 5 OK; el caso 6 falló y se corrigió en la enmienda). El usuario no ha comunicado el resultado de repetir el caso 6 (tarea 4.7) tras la corrección; las casillas 4.4 y 4.7 siguen sin marcar y debe constar en la PR que esa repetición queda pendiente de una persona.
+3. La PR usa `Closes #53 #54 #55 #56 #57 #58` solo si el entregador no ve cambios de requisitos pendientes sobre esas historias (comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
+4. Con este change se completa el change A de E4 (US-40 a US-45). Siguiente, por indicación del usuario: change C (panel, US-49 a US-52) antes que el B, porque CR2 necesita el panel.
