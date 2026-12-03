@@ -504,3 +504,12 @@ Rama: us-9-recoger-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue 
 ## Puerta 3 · US-9 · us-9-recoger-fuera-de-estacion (2026-12-03)
 Rama: us-9-recoger-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-9-v1.md (APROBADO, vuelta 1).
 1. Menor M1 (zod estricto rechaza claves extra con 422) aceptado sin cambios.
+
+## Puerta 2 · US-46 · us-46-cola-del-operario (2026-12-03)
+Rama: us-46-cola-del-operario. Aprobado por el usuario («Aprobado. Acepto la forma de las respuestas, los efectos de resolver y los textos»).
+1. Change `us-46-cola-del-operario` (`openspec/changes/us-46-cola-del-operario/`): change B de E4 (US-46 a US-48, issues #59, #60 y #61), historia principal US-46. Requisitos ADDED en `incidencias` e `interfaz-web`; sin cambios de esquema ni de semilla.
+2. Forma de las respuestas: `GET /api/incidencias` → 200 con un array de `Incidencia` sin envoltorio; `PATCH /api/incidencias/:id` con `{ estado }` → 200 con la incidencia actualizada. Solo `OPERARIO` (`ROL_NO_AUTORIZADO` 422). Orden del PATCH: rol → incidencia existente (404) → cuerpo (`PETICION_INVALIDA`) → transición (`TRANSICION_INVALIDA` 409). Orden del GET: rol → filtro (`FILTRO_INVALIDO` 422).
+3. Efectos de resolver (R11): vehículo `AVERIADO` sin graves pendientes y con estación → `DISPONIBLE` en ella; **sin estación (venía de `FUERA_DE_ESTACION`) y con zona → vuelve a `FUERA_DE_ESTACION` en esa zona** (cierra el caso heredado del change A); un vehículo no `AVERIADO` no cambia; **resolver la última grave con el vehículo `EN_USO` no lo cambia** y al devolverlo sale `DISPONIBLE` (regla ya existente); una incidencia `BATERIA` resuelta deja el patinete al 100 % en cualquier estado del vehículo.
+4. Interfaz: «Cola del operario» es una vista propia sin router, con botón solo para OPERARIO; `App` pasa a un único estado de vista (estaciones, cuenta, panel o cola) sin cambiar el comportamiento del panel ni de «Mi cuenta». La cola pide todas las incidencias y oculta las `RESUELTAS` en el cliente. Textos aceptados: «No hay incidencias abiertas»; gravedad escrita `GRAVE`/`LEVE` además del punto de color.
+5. Escenarios añadidos, aceptados: `[US-46] CA10` y `CA11`, `[US-47] CA9`, `[US-48] CA8` y `CA9` y los `UI`. Las historias no cambian.
+6. La tarea 3.4 (prueba manual con u4) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
