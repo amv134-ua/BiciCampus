@@ -455,3 +455,9 @@ Rama: us-40-reportar-incidencias. Veredicto APROBADO (docs/trabajo/revision-US-4
 
 ## Puerta 3 · US-40 · us-40-reportar-incidencias · aclaración (2026-12-03)
 1. El entregador se paró (`BLOQUEADO`, 13 de 15 tareas) por las casillas 4.4 y 4.7 sin marcar. El usuario eligió hacer la prueba: la repitió con `npm run dev` y comunicó «hecha la prueba, todo OK». Se marcan 4.4 y 4.7 en `tasks.md` como hechas por una persona el 3-dic-2026 y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-40 en lo relativo a las casillas.
+
+## Puerta 2 · US-7 · us-7-devolver-en-zona-libre (2026-12-03)
+Rama: us-7-devolver-en-zona-libre. Aprobado por el usuario ("aprobado, sigue con el implementador"), con las dos recomendaciones aceptadas ("la mas recomendable").
+1. US-7 y US-8 se fusionan juntas (hasta US-8 no se valida zona inexistente ni prohibida).
+2. El cuerpo debe llevar exactamente uno de estacionId o zonaId; ambos o ninguno es PETICION_INVALIDA ya en US-7 (los escenarios formales llegan con US-8 CA8 y CA9).
+3. Devolución libre: recargo +100 cent separado, sin bono ni tope; patinete FUERA_DE_ESTACION con zona_id; DEVOLUCION_LIBRE_NO_PERMITIDA 422 para bicis.
