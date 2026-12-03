@@ -18,6 +18,16 @@ export interface EntradaDevolucion {
 
 export type ResultadoValidacionDevolucion = { ok: true } | { ok: false; code: CodigoRechazoDevolucion };
 
+/** E2 R11: un patinete pierde ⌊minutos/3⌋ puntos de batería (mínimo 0); una bici no cambia. */
+export function bateriaTrasViaje(
+  tipo: 'BICI' | 'PATINETE',
+  bateria: number | null,
+  minutos: number,
+): number | null {
+  if (tipo !== 'PATINETE' || bateria === null) return bateria;
+  return Math.max(0, bateria - Math.floor(minutos / 3));
+}
+
 /** Primer fallo en el orden: titular, préstamo en curso, estación operativa, dock libre. */
 export function validarDevolucion(e: EntradaDevolucion): ResultadoValidacionDevolucion {
   if (e.prestamo.usuarioId !== e.usuarioId) return { ok: false, code: 'NO_ES_TITULAR' };
