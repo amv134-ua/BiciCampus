@@ -399,3 +399,25 @@ Rama: us-36-bonos-y-cuenta. Veredicto APROBADO (docs/trabajo/revision-US-36-v2.m
 
 ## Puerta 3 · US-36 · us-36-bonos-y-cuenta · aclaración (2026-12-03)
 1. El entregador se paró (`BLOQUEADO`, 13 de 14 tareas) por la casilla 4.3 sin marcar. El usuario eligió expresamente marcarla: la prueba manual la hizo una persona el 3-dic-2026 y sus tres hallazgos ya estaban corregidos y revisados (v2). Se marca la 4.3 en `tasks.md` y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-36 en lo relativo a la casilla.
+
+## Puerta 1 · E4 (2026-12-03)
+
+Aprobada expresamente por el usuario el 3-dic-2026: «Aprobado con la agrupación en 3 changes … y tus propuestas, salvo una». Historias de `docs/trabajo/historias-E4.md` (US-40 a US-52). La numeración 1–16 es la de las dudas abiertas del análisis; se aprueban las propuestas del analista salvo la 8, que se sustituye.
+
+1. Cambiar el estado de una incidencia: `PATCH /api/incidencias/:id` con `{ estado }`.
+2. HTTP: 409 para `INCIDENCIA_DUPLICADA`, `LIMITE_INCIDENCIAS` y `TRANSICION_INVALIDA`; 422 para `DESCRIPCION_INVALIDA`, `TIPO_NO_APLICABLE` y `ROL_NO_AUTORIZADO`.
+3. Códigos de diseño que amplían el contrato: `PETICION_INVALIDA` (tipo o cuerpo inválido) y `VEHICULO_NO_ENCONTRADO` (404). Orden al reportar: usuario → vehículo existe → petición y descripción → `TIPO_NO_APLICABLE` → `INCIDENCIA_DUPLICADA` → `LIMITE_INCIDENCIAS`.
+4. Descripción de solo espacios: se recorta antes de contar, así que es inválida.
+5. Reserva anulada por una avería grave: nuevo estado `CANCELADA` en `Reserva` (la spec de `reservas` lo añade).
+6. Límite de 5 al día: cuentan todas las incidencias creadas ese día natural, también las resueltas, y no las rechazadas; si coinciden duplicada y límite, primero `INCIDENCIA_DUPLICADA`.
+7. Antigüedad en la cola: la más antigua primero y, en empate, por id.
+8. **R7 (sustituye la propuesta del analista):** el viaje con avería grave solo cambia el cobro (`importeCent` 0 y `recargoCent` 0); el campo `excedido` sigue la regla de E2 sin excepciones. R7 aplica a una incidencia sobre el vehículo del préstamo en curso.
+9. `estado` inválido en `GET /incidencias`: 422 `FILTRO_INVALIDO`.
+10. `GET /incidencias` sin `estado`: devuelve todas, con el mismo orden.
+11. Mismo estado al cambiar: `TRANSICION_INVALIDA`.
+12. Incidencia inexistente: `INCIDENCIA_NO_ENCONTRADA` (404), código de diseño que amplía el contrato.
+13. Reportar: cualquier usuario identificado, incluidos OPERARIO y GESTOR, sobre cualquier vehículo existente. Los dos casos sin escenario (avería grave sobre un vehículo `FUERA_DE_ESTACION` y resolver la última grave con el vehículo aún `EN_USO`) los resuelve la spec en la Puerta 2 con la opción más simple.
+14. Top 3 del panel: empate por más salidas y, después, id de estación ascendente; ventana móvil de 7 días estrictamente posterior a ahora − 7 días (como la decisión 5 de CR1); un préstamo en curso cuenta como salida.
+15. Disponibilidad con denominador 0: 0,0 %; la API devuelve el número y la pantalla lo formatea con coma.
+16. Pantallas por rol: «Panel de flota» solo para GESTOR y «Cola del operario» solo para OPERARIO, en rutas distintas.
+17. Agrupación para programar, 3 changes: (A) reportar, US-40 a US-45; (B) cola del operario, US-46 a US-48; (C) panel de flota, US-49 a US-52. Por indicación del usuario, tras la planificación no se empieza ningún change.
