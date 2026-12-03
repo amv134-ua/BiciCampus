@@ -583,3 +583,9 @@ Rama: us-12-generar-tareas-reposicion. Aprobado por el usuario («aprobado, sigu
 3. `REPONER` con aritmética entera: se crea si `4 × reservables < capacidad`; `cantidad = ⌈capacidad ÷ 2⌉ − reservables`; prioridad `ALTA` solo con 0 reservables. Reservables = `DISPONIBLE` presentes con `reservable = true`.
 4. Ya en US-12 solo se evalúan las estaciones activas (lo exige CA4 con ST-09). Sin horario ni idempotencia (W5) hasta US-14: dos ejecuciones seguidas duplican la tarea, así que US-14 debe fusionarse justo después.
 5. Sin `GET /api/tareas` hasta US-16: los tests leen la tabla con `listarTareas(db)`. Sin pantalla en US-12.
+
+## Puerta 3 · US-12 · us-12-generar-tareas-reposicion (2026-12-03)
+Rama: us-12-generar-tareas-reposicion. Veredicto APROBADO (docs/trabajo/revision-US-12-v1.md, vuelta 1) aceptado por el usuario («aprobado, sigue con el entregador»).
+1. Hallazgo menor M1 (el commit `55b355a` no lleva el prefijo `[US-12]`) aceptado como no bloqueante. El cambio de `seed.ts` (`DELETE FROM tarea;` para poder resembrar) aceptado: no cambia los datos de la semilla.
+2. **Debe constar en la PR:** la casilla 3.1 se marcó con la API en verde (628 tests y build); `npm test` y `npm run build` de la raíz no se pudieron ejecutar completos porque a `apps/web` le faltan `jsdom`, `@testing-library/react` y `@testing-library/user-event` en este entorno. US-12 no toca `apps/web`; lo confirmará el CI.
+3. La PR usa `Closes #78` solo si el entregador no ve cambios de requisitos pendientes sobre US-12 (comprobar `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: cr` + `CR2`. No se fusiona: la fusiona el equipo. US-14 (idempotencia) debe fusionarse justo después.
