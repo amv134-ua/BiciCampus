@@ -36,7 +36,17 @@ Medido el 2026-12-03 a las 12:37 (cierre de E4, tras fusionar las PR #66, #68 y 
 
 ## Ivan
 
-Pendiente de medir. Debe ejecutar `node .claude/hooks/budget.js report` en su máquina y volcar aquí el resultado.
+Medido el 2026-12-03 a las 12:55 (tras entregar US-9, US-10 y US-11 de CR1; PR #70, #72 y #75 abiertas).
+
+**Total: 34.94 $ de 50 $ (70 %) · 3 sesiones.**
+
+| Última actualización | Modelo | Sesión | Coste |
+|---|---|---|---|
+| 2026-12-01 16:30 | Sonnet 5.5 | 5701f634 | 0.00 $ |
+| 2026-12-02 17:06 | Sonnet 5.5 | bf016904 | 1.95 $ |
+| 2026-12-03 11:55 | Sonnet 5.5 | 873e9a3d | 33.00 $ |
+
+La sesión 873e9a3d cubre E2 completa (US-22 a US-30) y CR1 (US-6 a US-11) de principio a fin. El informe da el coste por sesión, no por épica ni por historia, así que no se reparte por historia.
 
 ## Alfredo
 
