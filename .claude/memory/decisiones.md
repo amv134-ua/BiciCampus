@@ -575,3 +575,11 @@ Aprobada expresamente por el usuario el 3-dic-2026: «aprobado con estas 16 resp
 14. Una tarea `PENDIENTE` que sigue cumpliendo la condición se deja como se creó (no se actualizan `cantidad` ni `prioridad`).
 15. W11: KPI con 0 tareas `HECHA` = 0; minutos enteros (la mitad sube); ventana estrictamente posterior a ahora − 168 h; de `creadaEn` a `hechaEn`; solo `GESTOR`. Cambia el panel de US-49 sin renombrar sus campos.
 16. Las tareas `PENDIENTE` obsoletas siguen visibles hasta el siguiente proceso (aceptado).
+
+## Puerta 2 · US-12 · us-12-generar-tareas-reposicion (2026-12-03)
+Rama: us-12-generar-tareas-reposicion. Aprobado por el usuario («aprobado, sigue con el implementador»).
+1. Change `us-12-generar-tareas-reposicion` (`openspec/changes/us-12-generar-tareas-reposicion/`): primera historia de CR2 (issue #78). Capacidad nueva `tareas` (solo ADDED); cubre CA1 a CA4 de la historia más los escenarios añadidos `[US-12] CA5` (rol no autorizado) y `CA6` (recuento de la respuesta).
+2. `POST /api/rebalanceo/ejecutar` (`OPERARIO` y `GESTOR`; otro rol o sin usuario, `ROL_NO_AUTORIZADO` 422) responde 200 `{ tareasCreadas, tareasCanceladas }` con `tareasCanceladas` en 0 hasta US-21. Tabla `tarea` con el diccionario completo de CR2 y sin filas en la semilla; id `TA-NNNN`.
+3. `REPONER` con aritmética entera: se crea si `4 × reservables < capacidad`; `cantidad = ⌈capacidad ÷ 2⌉ − reservables`; prioridad `ALTA` solo con 0 reservables. Reservables = `DISPONIBLE` presentes con `reservable = true`.
+4. Ya en US-12 solo se evalúan las estaciones activas (lo exige CA4 con ST-09). Sin horario ni idempotencia (W5) hasta US-14: dos ejecuciones seguidas duplican la tarea, así que US-14 debe fusionarse justo después.
+5. Sin `GET /api/tareas` hasta US-16: los tests leen la tabla con `listarTareas(db)`. Sin pantalla en US-12.
