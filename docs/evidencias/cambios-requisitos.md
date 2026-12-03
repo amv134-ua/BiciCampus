@@ -99,7 +99,7 @@ Las PR #88, #89 y #90 se apoyaban una en otra (la #89 partía de la rama de la #
 | `us-14-ejecutar-rebalanceo` | US-14 | #89 | MODIFIED «Ejecutar el proceso» y ADDED «Idempotencia» (horario y W5) |
 | `us-13-tareas-retirar-recoger-recargar` | US-13 y US-15 | #90 | ADDED `RETIRAR`, `RECOGER` y `RECARGAR`; MODIFIED los dos requisitos anteriores |
 
-Los tres están archivados en sus ramas (`openspec/changes/archive/2026-12-03-…`) y la spec vigente `tareas` ya está en `main`.
+Los tres están archivados (`openspec/changes/archive/2026-12-03-…`) y la spec vigente `tareas` ya está en `main`.
 
 ### Tests actualizados
 
