@@ -482,3 +482,8 @@ Rama: us-8-rechazos-devolucion-libre. Aprobado por el usuario ("aprobado, sigue 
 1. ZONA_NO_ENCONTRADA 404 y ZONA_PROHIBIDA 422; orden: petición → NO_ES_TITULAR → PRESTAMO_NO_EN_CURSO → DEVOLUCION_LIBRE_NO_PERMITIDA → ZONA_NO_ENCONTRADA → ZONA_PROHIBIDA (US-11 añade DEVOLUCION_LIBRE_BLOQUEADA).
 2. Se atienden los menores M1 y M2 de US-7 (destino y tipoVehiculo obligatorios; sin consultar estacion con zona); los tests existentes solo ganan campos, sin relajar aserciones.
 3. CA8 y CA9 los cubren los escenarios de petición de US-7; US-8 añade sus tests con su id.
+
+## Puerta 3 · US-8 · us-8-rechazos-devolucion-libre (2026-12-03)
+Rama: us-8-rechazos-devolucion-libre. Veredicto APROBADO (docs/trabajo/revision-US-8-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Menor m1 (tipoVehiculo asumido BICI si el vehículo no existe; inalcanzable por la FK y falla cerrado) sin acción.
+2. M1 y M2 de US-7 atendidos; US-7 y US-8 se fusionan juntas; US-11 añade DEVOLUCION_LIBRE_BLOQUEADA.
