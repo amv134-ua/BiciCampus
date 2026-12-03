@@ -18,6 +18,16 @@ import {
   type CodigoRechazoReporte,
   type Incidencia,
 } from './domain/incidencias.js';
+import {
+  calcularDisponibilidad as calcularDisponibilidadFlota,
+  contarViajesHoy,
+  desgloseIncidencias,
+  ingresosHoyCent,
+  topSalidas,
+  type IncidenciaPanel,
+  type PrestamoPanel,
+  type VehiculoPanel,
+} from './domain/panel.js';
 import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
@@ -599,4 +609,43 @@ export function cuentaDelUsuario(db: Database.Database, usuarioId: string, ahora
     excesos30Dias: contarExcesos30Dias(excesos, ahora),
     historial: filas.map(aPrestamo),
   };
+}
+
+export interface DatosPanel {
+  disponibilidadPct: number;
+  vehiculosDisponibles: number;
+  vehiculosOperativos: number;
+  viajesHoy: number;
+  ingresosHoyCent: number;
+  incidenciasAbiertas: { total: number; graves: number; leves: number };
+  topEstaciones: { estacionId: string; nombre: string; salidas: number }[];
+}
+
+/** Indicadores del panel de flota en el instante `ahora`, leídos en una sola transacción. */
+export function datosDelPanel(db: Database.Database, ahora: Date): DatosPanel {
+  const tx = db.transaction((): DatosPanel => {
+    const vehiculos = db.prepare('SELECT estado FROM vehiculo').all() as VehiculoPanel[];
+    const prestamos = db
+      .prepare(
+        `SELECT estado, inicio, fin, estacion_origen_id AS estacionOrigenId, importe_cent AS importeCent, recargo_cent AS recargoCent
+         FROM prestamo`,
+      )
+      .all() as PrestamoPanel[];
+    const incidencias = db.prepare('SELECT estado, gravedad FROM incidencia').all() as IncidenciaPanel[];
+    const nombres = new Map(
+      (db.prepare('SELECT id, nombre FROM estacion').all() as { id: string; nombre: string }[]).map((e) => [e.id, e.nombre]),
+    );
+    const hoy = diaMadrid(ahora);
+    const disp = calcularDisponibilidadFlota(vehiculos);
+    return {
+      disponibilidadPct: disp.pct,
+      vehiculosDisponibles: disp.disponibles,
+      vehiculosOperativos: disp.operativos,
+      viajesHoy: contarViajesHoy(prestamos, hoy),
+      ingresosHoyCent: ingresosHoyCent(prestamos, hoy),
+      incidenciasAbiertas: desgloseIncidencias(incidencias),
+      topEstaciones: topSalidas(prestamos, ahora).map((s) => ({ ...s, nombre: nombres.get(s.estacionId) ?? s.estacionId })),
+    };
+  });
+  return tx();
 }

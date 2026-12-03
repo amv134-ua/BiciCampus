@@ -11,11 +11,15 @@ export function Cabecera({
   onCambiar,
   viendoCuenta = false,
   onAlternarCuenta,
+  viendoPanel = false,
+  onAlternarPanel,
 }: {
   usuarioId: string;
   onCambiar: (id: string) => void;
   viendoCuenta?: boolean;
   onAlternarCuenta?: () => void;
+  viendoPanel?: boolean;
+  onAlternarPanel?: () => void;
 }) {
   return (
     <header className="cabecera">
@@ -33,6 +37,11 @@ export function Cabecera({
       {onAlternarCuenta && (
         <button type="button" onClick={onAlternarCuenta}>
           {viendoCuenta ? 'Volver a estaciones' : 'Mi cuenta'}
+        </button>
+      )}
+      {onAlternarPanel && USUARIOS_DEMO.find((u) => u.id === usuarioId)?.rol === 'GESTOR' && (
+        <button type="button" onClick={onAlternarPanel}>
+          {viendoPanel ? 'Volver a estaciones' : 'Panel de flota'}
         </button>
       )}
     </header>

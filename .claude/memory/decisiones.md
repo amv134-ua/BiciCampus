@@ -487,3 +487,10 @@ Rama: us-8-rechazos-devolucion-libre. Aprobado por el usuario ("aprobado, sigue 
 Rama: us-8-rechazos-devolucion-libre. Veredicto APROBADO (docs/trabajo/revision-US-8-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
 1. Menor m1 (tipoVehiculo asumido BICI si el vehículo no existe; inalcanzable por la FK y falla cerrado) sin acción.
 2. M1 y M2 de US-7 atendidos; US-7 y US-8 se fusionan juntas; US-11 añade DEVOLUCION_LIBRE_BLOQUEADA.
+
+## Puerta 3 · US-49 · us-49-panel-de-flota (2026-12-03)
+Rama: us-49-panel-de-flota. Veredicto APROBADO (docs/trabajo/revision-US-49-v1.md, vuelta 1) aceptado por el usuario («Aprobado»).
+1. Hallazgo menor H1 (con un error de red el aviso sale con el mensaje vacío, igual que las demás vistas) aceptado como no bloqueante; mejora futura.
+2. Tarea 3.3 (prueba manual con u5) hecha por el usuario el 3-dic-2026 con `npm run dev`: panel con la semilla correcto; tras un viaje de u1 suben viajes, ingresos y top; tras una incidencia LEVE de u1 suben las incidencias; u1 y u4 no ven el botón; a 360 px sin desbordamiento. Se marca la 3.3 en `tasks.md` como hecha por una persona y debe constar en la PR.
+3. La PR usa `Closes #62` y `Closes #63` a `#65` (un `closes` por issue) solo si el entregador no ve cambios de requisitos pendientes (CR2 W11 añade KPI al panel pero en un change futuro; comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
+4. Con este change se completa el change C de E4 (US-49 a US-52). Queda el change B (cola del operario, US-46 a US-48).

@@ -11,10 +11,11 @@ import {
 } from './api';
 import { AvisoError, type ErrorMostrado } from './AvisoError';
 import { Busqueda } from './Busqueda';
-import { Cabecera } from './Cabecera';
+import { Cabecera, USUARIOS_DEMO } from './Cabecera';
 import { FichaEstacion } from './FichaEstacion';
 import { ListaEstaciones } from './ListaEstaciones';
 import { MiCuenta } from './MiCuenta';
+import { PanelFlota } from './PanelFlota';
 import { PanelPrestamo } from './PanelPrestamo';
 import { ResumenDevolucion } from './ResumenDevolucion';
 
@@ -49,6 +50,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
   const [estado, setEstado] = useState<string | null>(null);
   const [devuelto, setDevuelto] = useState<Prestamo | null>(null);
   const [viendoCuenta, setViendoCuenta] = useState(false);
+  const [viendoPanel, setViendoPanel] = useState(false);
 
   // Carga inicial y al cambiar de usuario.
   useEffect(() => {
@@ -169,14 +171,27 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
       <Cabecera
         usuarioId={usuarioId}
         viendoCuenta={viendoCuenta}
-        onAlternarCuenta={() => setViendoCuenta((v) => !v)}
+        onAlternarCuenta={() => {
+          setViendoPanel(false);
+          setViendoCuenta((v) => !v);
+        }}
+        viendoPanel={viendoPanel}
+        onAlternarPanel={() => {
+          setViendoCuenta(false);
+          setViendoPanel((v) => !v);
+        }}
         onCambiar={(id) => {
           setUsuarioId(id);
+          if (USUARIOS_DEMO.find((u) => u.id === id)?.rol !== 'GESTOR') setViendoPanel(false);
           setPrestamo(null);
           setDevuelto(null);
         }}
       />
-      {viendoCuenta ? (
+      {viendoPanel ? (
+        <main>
+          <PanelFlota key={usuarioId} api={api} ahora={ahora} />
+        </main>
+      ) : viendoCuenta ? (
         <main>
           <MiCuenta key={usuarioId} api={api} estaciones={estaciones} ahora={ahora} />
         </main>

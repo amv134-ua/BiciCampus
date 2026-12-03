@@ -47,3 +47,7 @@
 - [US-43] No cobrar el viaje con avería grave del titular (#56) · change us-40-reportar-incidencias
 - [US-44] Impedir incidencias duplicadas (#57) · change us-40-reportar-incidencias
 - [US-45] Limitar las incidencias por usuario y día (#58) · change us-40-reportar-incidencias
+- [US-49] Consultar la disponibilidad de la flota en el panel (#62) · change us-49-panel-de-flota
+- [US-50] Consultar los viajes y los ingresos de hoy en el panel (#63) · change us-49-panel-de-flota
+- [US-51] Consultar las incidencias abiertas en el panel (#64) · change us-49-panel-de-flota
+- [US-52] Consultar las estaciones con más salidas en el panel (#65) · change us-49-panel-de-flota
