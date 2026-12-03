@@ -258,3 +258,14 @@ Rama: us-27-devolver-en-estacion. Aprobado por el usuario ("aprobado, sigue con 
 ## Puerta 3 · US-27 · us-27-devolver-en-estacion (2026-12-03)
 Rama: us-27-devolver-en-estacion. Veredicto APROBADO (docs/trabajo/revision-US-27-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
 1. Menores M1 (estacionId inexistente sin validar), M2 (sin titular/dock), M3 (sin PRESTAMO_NO_EN_CURSO) los cubre US-28; US-27 y US-28 se fusionan juntas.
+
+## Puerta 2 · US-28 · us-28-rechazos-devolucion (2026-12-03)
+Rama: us-28-rechazos-devolucion. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Orden al devolver: petición → NO_ES_TITULAR (422) → PRESTAMO_NO_EN_CURSO (409) → ESTACION_NO_OPERATIVA (409) → ESTACION_LLENA (409).
+2. Validación y finalización en una sola transacción; estación inexistente = ESTACION_NO_OPERATIVA (cubre M1 a M3 de US-27).
+3. US-27 y US-28 se fusionan juntas.
+
+## Puerta 3 · US-28 · us-28-rechazos-devolucion (2026-12-03)
+Rama: us-28-rechazos-devolucion. Veredicto APROBADO (docs/trabajo/revision-US-28-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Menor M1 (404 de préstamo antes que PETICION_INVALIDA, herencia de US-27) sin acción.
+2. US-27 y US-28 se fusionan juntas; al fusionar, cerrar #25 y #26.

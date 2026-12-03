@@ -188,6 +188,12 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     res.status(201).json(r.prestamo);
   });
 
+  const mensajesDevolucion = {
+    NO_ES_TITULAR: 'Solo el titular del préstamo puede devolver el vehículo.',
+    PRESTAMO_NO_EN_CURSO: 'El préstamo no está en curso.',
+    ESTACION_NO_OPERATIVA: 'La estación no existe o no está operativa.',
+    ESTACION_LLENA: 'La estación no tiene docks libres.',
+  } as const;
   const cuerpoDevolucion = z.object({ estacionId: z.string() });
   const idPrestamo = z.string().regex(/^[A-Za-z0-9-]{1,20}$/);
 
@@ -206,12 +212,17 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
       res.status(422).json({ code: 'PETICION_INVALIDA', message: 'Indica la estación de devolución (estacionId).' });
       return;
     }
-    const p = devolverPrestamo(db, id.data, cuerpo.data.estacionId, ahora());
-    if (!p) {
+    const usuario = usuarioActual(req)!;
+    const r = devolverPrestamo(db, id.data, usuario.id, cuerpo.data.estacionId, ahora());
+    if (!r) {
       res.status(404).json({ code: 'PRESTAMO_NO_ENCONTRADO', message: 'El préstamo no existe.' });
       return;
     }
-    res.status(200).json(p);
+    if (!r.ok) {
+      res.status(r.code === 'NO_ES_TITULAR' ? 422 : 409).json({ code: r.code, message: mensajesDevolucion[r.code] });
+      return;
+    }
+    res.status(200).json(r.prestamo);
   });
 
   const manejadorErrores: express.ErrorRequestHandler = (err, _req, res, next) => {
