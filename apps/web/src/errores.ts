@@ -15,6 +15,8 @@ export const MENSAJES: Record<string, string> = {
   PRESTAMO_NO_EN_CURSO: 'El préstamo ya no está en curso.',
   ESTACION_NO_OPERATIVA: 'La estación no está operativa. Elige otra estación.',
   ESTACION_LLENA: 'La estación no tiene docks libres. Elige otra estación.',
+  FECHA_NO_PERMITIDA: 'La fecha de inicio no puede ser anterior a hoy. Elige hoy o una fecha posterior.',
+  BONO_YA_ACTIVO: 'Ya tienes un bono vigente o que se solapa con el nuevo. No puedes contratar otro ahora.',
 };
 
 export const SIN_CONEXION = 'SIN_CONEXION';

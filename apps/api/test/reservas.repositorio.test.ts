@@ -25,7 +25,7 @@ const insertarPrestamo = (id: string, codigo: string, vehiculo: string, usuario:
 describe('esquema de reservas y préstamos', () => {
   it('las tablas existen y están vacías tras la semilla', () => {
     expect(n('reserva')).toBe(0);
-    expect(n('prestamo')).toBe(0);
+    expect(n('prestamo')).toBe(2); // los dos excesos sembrados de u3 (US-36)
   });
 
   it('prestamo.codigo es único', () => {
@@ -38,7 +38,7 @@ describe('esquema de reservas y préstamos', () => {
     insertarPrestamo('PR-1', 'BC-7K3Q', 'B-001', 'u2');
     expect(() => sembrar(db)).not.toThrow();
     expect(n('reserva')).toBe(0);
-    expect(n('prestamo')).toBe(0);
+    expect(n('prestamo')).toBe(2); // solo quedan los dos excesos sembrados de u3
   });
 });
 

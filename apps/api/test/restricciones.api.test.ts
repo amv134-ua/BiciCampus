@@ -24,7 +24,8 @@ beforeEach(() => {
 
 const estado = (id: string) => (db.prepare('SELECT estado FROM vehiculo WHERE id = ?').get(id) as { estado: string }).estado;
 const cuenta = (tabla: 'prestamo' | 'reserva') =>
-  (db.prepare(`SELECT COUNT(*) AS n FROM ${tabla}`).get() as { n: number }).n;
+  // En `prestamo` no se cuentan los excesos sembrados de u3 (PR-S…).
+  (db.prepare(`SELECT COUNT(*) AS n FROM ${tabla}${tabla === 'prestamo' ? " WHERE id NOT LIKE 'PR-S%'" : ''}`).get() as { n: number }).n;
 const reservar = (id: string, u: string) => request(app).post(`/api/vehiculos/${id}/reservar`).set('X-Usuario-Id', u);
 const desbloquear = (id: string, u: string) => request(app).post(`/api/vehiculos/${id}/desbloquear`).set('X-Usuario-Id', u);
 
@@ -99,7 +100,7 @@ describe('R1 y R3 al desbloquear', () => {
   });
 
   it('[US-24] un solo exceso no bloquea (201)', async () => {
-    exceso(2, '2026-11-20T09:00:00.000Z');
+    db.exec("DELETE FROM prestamo WHERE id = 'PR-S001'"); // Dado: u3 con un único exceso (el del 20-nov)
     reloj = nov25;
     const res = await desbloquear('B-001', 'u3');
     expect(res.status).toBe(201);

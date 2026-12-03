@@ -48,6 +48,15 @@ export function sembrar(db: Database.Database): void {
         insV.run(`P-${pad(n)}`, 'PATINETE', id, 'DISPONIBLE', bateriaPatinete(n));
       }
     }
+    // Los dos excesos de u3 (E0): fin a las 10:00 de Madrid (UTC+1) el 2-nov y el 20-nov; inicio
+    // 780 min antes (21:00 de la noche anterior) para respetar el horario 07:00-22:00.
+    const insP = db.prepare(
+      `INSERT INTO prestamo (id, codigo, vehiculo_id, usuario_id, estacion_origen_id, estacion_destino_id, zona_destino_id,
+                             inicio, fin, minutos, estado, excedido, importe_cent, recargo_cent, bono_aplicado)
+       VALUES (?, ?, 'B-010', 'u3', 'ST-01', 'ST-01', NULL, ?, ?, 780, 'FINALIZADO', 1, 600, 500, 'BASICO')`,
+    );
+    insP.run('PR-S001', 'BC-SE01', '2026-11-01T20:00:00.000Z', '2026-11-02T09:00:00.000Z');
+    insP.run('PR-S002', 'BC-SE02', '2026-11-19T20:00:00.000Z', '2026-11-20T09:00:00.000Z');
     insE.run('ST-09', 'Cubos (en obras)', 8, 0);
     const insZ = db.prepare('INSERT INTO zona (id, nombre, tipo) VALUES (?, ?, ?)');
     insZ.run('Z-01', 'Explanada del Ágora', 'LIBRE');

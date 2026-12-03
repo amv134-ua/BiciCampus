@@ -6,7 +6,17 @@ export const USUARIOS_DEMO = [
   { id: 'u5', nombre: 'Joan Martí', rol: 'GESTOR' },
 ] as const;
 
-export function Cabecera({ usuarioId, onCambiar }: { usuarioId: string; onCambiar: (id: string) => void }) {
+export function Cabecera({
+  usuarioId,
+  onCambiar,
+  viendoCuenta = false,
+  onAlternarCuenta,
+}: {
+  usuarioId: string;
+  onCambiar: (id: string) => void;
+  viendoCuenta?: boolean;
+  onAlternarCuenta?: () => void;
+}) {
   return (
     <header className="cabecera">
       <h1>BiciCampus</h1>
@@ -20,6 +30,11 @@ export function Cabecera({ usuarioId, onCambiar }: { usuarioId: string; onCambia
           ))}
         </select>
       </div>
+      {onAlternarCuenta && (
+        <button type="button" onClick={onAlternarCuenta}>
+          {viendoCuenta ? 'Volver a estaciones' : 'Mi cuenta'}
+        </button>
+      )}
     </header>
   );
 }

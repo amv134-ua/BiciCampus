@@ -43,6 +43,7 @@ export interface Prestamo {
   vehiculoId: string;
   usuarioId: string;
   estacionOrigenId: string;
+  estacionDestinoId?: string | null;
   inicio: string;
   fin: string | null;
   minutos: number | null;
@@ -51,6 +52,30 @@ export interface Prestamo {
   recargoCent?: number | null;
   totalCent?: number | null;
   bonoAplicado?: 'BASICO' | 'PLUS' | null;
+}
+
+export type TipoBonoContratable = 'BONO_BASICO' | 'BONO_PLUS';
+
+export interface BonoCuenta {
+  id: string;
+  tipo: 'BASICO' | 'PLUS';
+  desde: string;
+  hasta: string;
+}
+
+export interface Cuenta {
+  bono: BonoCuenta | null;
+  prestamoEnCurso: Prestamo | null;
+  pagadoHoyCent: number;
+  topeDiarioCent: number;
+  recargosHoyCent: number;
+  bloqueadoHasta: string | null;
+  excesos30Dias: number;
+  historial: Prestamo[];
+}
+
+export interface BonoContratado extends BonoCuenta {
+  usuarioId: string;
 }
 
 export interface Filtros {
@@ -115,6 +140,12 @@ export function crearApi(fetchFn: FetchFn, usuarioId: string) {
     desbloquear: (id: string) =>
       pedir<Prestamo>(`/api/vehiculos/${encodeURIComponent(id)}/desbloquear`, { method: 'POST' }),
     prestamoEnCurso: async () => (await pedir<{ prestamo: Prestamo | null }>('/api/prestamos/en-curso')).prestamo,
+    cuenta: () => pedir<Cuenta>(`/api/usuarios/${encodeURIComponent(usuarioId)}/cuenta`),
+    contratarBono: (tipo: TipoBonoContratable, desde: string) =>
+      pedir<BonoContratado>(`/api/usuarios/${encodeURIComponent(usuarioId)}/bonos`, {
+        method: 'POST',
+        body: JSON.stringify({ tipo, desde }),
+      }),
     devolver: (id: string, estacionId: string) =>
       pedir<Prestamo>(`/api/prestamos/${encodeURIComponent(id)}/devolver`, {
         method: 'POST',

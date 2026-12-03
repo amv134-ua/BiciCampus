@@ -33,6 +33,24 @@ describe('semilla', () => {
     ]);
   });
 
+  it('[US-36] la semilla incluye los dos préstamos excedidos de u3 y se repite sin duplicar', () => {
+    const db = new Database(':memory:');
+    sembrar(db);
+    sembrar(db);
+    const comun = { usuario_id: 'u3', minutos: 780, estado: 'FINALIZADO', excedido: 1, importe_cent: 600, recargo_cent: 500, bono_aplicado: 'BASICO' };
+    expect(
+      db
+        .prepare(
+          `SELECT id, codigo, usuario_id, inicio, fin, minutos, estado, excedido, importe_cent, recargo_cent, bono_aplicado
+           FROM prestamo ORDER BY id`,
+        )
+        .all(),
+    ).toEqual([
+      { id: 'PR-S001', codigo: 'BC-SE01', inicio: '2026-11-01T20:00:00.000Z', fin: '2026-11-02T09:00:00.000Z', ...comun },
+      { id: 'PR-S002', codigo: 'BC-SE02', inicio: '2026-11-19T20:00:00.000Z', fin: '2026-11-20T09:00:00.000Z', ...comun },
+    ]);
+  });
+
   it('[US-1] la semilla es repetible con el mismo resultado', () => {
     const db = new Database(':memory:');
     sembrar(db);

@@ -27,7 +27,8 @@ beforeEach(() => {
 
 const estado = (id: string) => (db.prepare('SELECT estado FROM vehiculo WHERE id = ?').get(id) as { estado: string }).estado;
 const cuenta = (tabla: 'prestamo' | 'reserva') =>
-  (db.prepare(`SELECT COUNT(*) AS n FROM ${tabla}`).get() as { n: number }).n;
+  // En `prestamo` no se cuentan los excesos sembrados de u3 (PR-S…).
+  (db.prepare(`SELECT COUNT(*) AS n FROM ${tabla}${tabla === 'prestamo' ? " WHERE id NOT LIKE 'PR-S%'" : ''}`).get() as { n: number }).n;
 const desbloquear = (id: string, u: string) => request(app).post(`/api/vehiculos/${id}/desbloquear`).set('X-Usuario-Id', u);
 const reservar = (id: string, u: string) => request(app).post(`/api/vehiculos/${id}/reservar`).set('X-Usuario-Id', u);
 

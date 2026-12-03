@@ -5,9 +5,10 @@ import { vehiculosPresentes, type Estacion, type VehiculoConBateria, type Vehicu
 import { bateriaTrasViaje, validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
-import { HORAS_EXCESO_EN_CURSO, usuarioBloqueado } from './domain/bloqueo.js';
+import { HORAS_EXCESO_EN_CURSO, contarExcesos30Dias, finBloqueo, usuarioBloqueado } from './domain/bloqueo.js';
+import { hastaDeBono, validarContratacion, type RechazoContratacion } from './domain/bonos.js';
 import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
-import { calcularTarifa, diaMadrid, type Bono } from './domain/tarifas.js';
+import { calcularTarifa, diaMadrid, bonoVigente, type Bono, type TipoBono } from './domain/tarifas.js';
 import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
@@ -384,4 +385,98 @@ export function devolverPrestamo(
     return { ok: true, prestamo: p };
   });
   return tx();
+}
+
+/** Suma de `recargo_cent` de los préstamos FINALIZADOS del usuario cuyo `fin` cae en el día `dia` (Europe/Madrid). */
+export function recargosPagadosEnElDia(db: Database.Database, usuarioId: string, dia: string): number {
+  const filas = db
+    .prepare("SELECT fin, recargo_cent AS recargoCent FROM prestamo WHERE usuario_id = ? AND estado = 'FINALIZADO' AND fin IS NOT NULL")
+    .all(usuarioId) as { fin: string; recargoCent: number | null }[];
+  return filas.filter((f) => diaMadrid(new Date(f.fin)) === dia).reduce((t, f) => t + (f.recargoCent ?? 0), 0);
+}
+
+export interface BonoContratado {
+  id: string;
+  usuarioId: string;
+  tipo: TipoBono;
+  desde: string;
+  hasta: string;
+}
+
+export type ResultadoContratacion = { ok: true; bono: BonoContratado } | { ok: false; code: RechazoContratacion };
+
+/**
+ * Contrata un bono de 30 días: valida (R6, R7) y da de alta en una transacción, con id `BN-NNN`
+ * siguiente al máximo. Si se rechaza, no escribe nada.
+ */
+export function contratarBono(
+  db: Database.Database,
+  usuarioId: string,
+  tipo: TipoBono,
+  desde: string,
+  ahora: Date,
+): ResultadoContratacion {
+  const tx = db.transaction((): ResultadoContratacion => {
+    const v = validarContratacion({ desde, hoy: diaMadrid(ahora), bonos: bonosDelUsuario(db, usuarioId) });
+    if (!v.ok) return { ok: false, code: v.code };
+    const ids = (db.prepare('SELECT id FROM bono').all() as { id: string }[]).map((f) => f.id);
+    const max = ids.reduce((m, id) => {
+      const n = /^BN-(\d+)$/.exec(id);
+      return n ? Math.max(m, Number(n[1])) : m;
+    }, 0);
+    const bono: BonoContratado = { id: `BN-${String(max + 1).padStart(3, '0')}`, usuarioId, tipo, desde, hasta: hastaDeBono(desde) };
+    db.prepare('INSERT INTO bono (id, usuario_id, tipo, desde, hasta) VALUES (?, ?, ?, ?, ?)').run(
+      bono.id,
+      bono.usuarioId,
+      bono.tipo,
+      bono.desde,
+      bono.hasta,
+    );
+    return { ok: true, bono };
+  });
+  return tx();
+}
+
+export interface Cuenta {
+  bono: { id: string; tipo: TipoBono; desde: string; hasta: string } | null;
+  prestamoEnCurso: Prestamo | null;
+  pagadoHoyCent: number;
+  topeDiarioCent: number;
+  recargosHoyCent: number;
+  bloqueadoHasta: string | null;
+  excesos30Dias: number;
+  historial: Prestamo[];
+}
+
+const TOPE_DIARIO_CENT = 600;
+const MAX_HISTORIAL = 20;
+
+/** Compone «Mi cuenta» del usuario en el instante `ahora`. */
+export function cuentaDelUsuario(db: Database.Database, usuarioId: string, ahora: Date): Cuenta {
+  const hoy = diaMadrid(ahora);
+  const bonos = db
+    .prepare('SELECT id, tipo, desde, hasta FROM bono WHERE usuario_id = ?')
+    .all(usuarioId) as { id: string; tipo: TipoBono; desde: string; hasta: string }[];
+  const vigente = bonoVigente(bonos, ahora);
+  const bono = vigente ? bonos.find((b) => b.tipo === vigente.tipo && b.desde === vigente.desde && b.hasta === vigente.hasta)! : null;
+  const excesos = instantesDeExceso(db, usuarioId);
+  const fin = finBloqueo(excesos, ahora);
+  const filas = db
+    .prepare(
+      `SELECT id, codigo, vehiculo_id AS vehiculoId, usuario_id AS usuarioId, estacion_origen_id AS estacionOrigenId,
+              estacion_destino_id AS estacionDestinoId, zona_destino_id AS zonaDestinoId, inicio, fin, minutos, estado, excedido,
+              importe_cent AS importeCent, recargo_cent AS recargoCent, bono_aplicado AS bonoAplicado
+       FROM prestamo WHERE usuario_id = ? AND estado = 'FINALIZADO' ORDER BY fin DESC, id DESC LIMIT ?`,
+    )
+    .all(usuarioId, MAX_HISTORIAL) as FilaPrestamo[];
+  return {
+    bono,
+    prestamoEnCurso: prestamoEnCursoDelUsuario(db, usuarioId) ?? null,
+    pagadoHoyCent: importePagadoEnElDia(db, usuarioId, hoy),
+    topeDiarioCent: TOPE_DIARIO_CENT,
+    recargosHoyCent: recargosPagadosEnElDia(db, usuarioId, hoy),
+    bloqueadoHasta: fin ? fin.toISOString() : null,
+    excesos30Dias: contarExcesos30Dias(excesos, ahora),
+    historial: filas.map(aPrestamo),
+  };
 }
