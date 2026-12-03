@@ -1,7 +1,8 @@
 import { randomInt } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { finalizarPrestamo, nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
-import type { Estacion, VehiculoConBateria, VehiculoEnEstacion } from './domain/estaciones.js';
+import { vehiculosPresentes, type Estacion, type VehiculoConBateria, type VehiculoEnEstacion } from './domain/estaciones.js';
+import { validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
 import { HORAS_EXCESO_EN_CURSO, usuarioBloqueado } from './domain/bloqueo.js';
@@ -270,25 +271,38 @@ export function prestamoPorId(db: Database.Database, id: string): Prestamo | und
   return f ? { ...f, excedido: f.excedido === 1 } : undefined;
 }
 
+export type ResultadoDevolucion =
+  | { ok: true; prestamo: Prestamo }
+  | { ok: false; code: CodigoRechazoDevolucion };
+
 /**
- * Finaliza el préstamo en la estación y deja el vehículo DISPONIBLE allí, en una transacción.
+ * Valida (titular, en curso, estación operativa, dock libre) y finaliza el préstamo dejando el
+ * vehículo DISPONIBLE en la estación, todo en una transacción. Si se rechaza, no escribe nada.
  * Devuelve undefined si el préstamo no existe.
  */
 export function devolverPrestamo(
   db: Database.Database,
   prestamoId: string,
+  usuarioId: string,
   estacionId: string,
   ahora: Date,
-): Prestamo | undefined {
-  const tx = db.transaction((): Prestamo | undefined => {
+): ResultadoDevolucion | undefined {
+  const tx = db.transaction((): ResultadoDevolucion | undefined => {
     const actual = prestamoPorId(db, prestamoId);
     if (!actual) return undefined;
+    const fila = db.prepare('SELECT id, nombre, capacidad, activa FROM estacion WHERE id = ?').get(estacionId) as
+      | { id: string; nombre: string; capacidad: number; activa: number }
+      | undefined;
+    const estacion: Estacion | undefined = fila ? { ...fila, activa: fila.activa === 1 } : undefined;
+    const presentes = estacion ? vehiculosPresentes(estacion.id, vehiculosDeEstacion(db, estacion.id)).length : 0;
+    const v = validarDevolucion({ prestamo: actual, usuarioId, estacion, presentes });
+    if (!v.ok) return { ok: false, code: v.code };
     const p = finalizarPrestamo(actual, estacionId, ahora);
     db.prepare(
       'UPDATE prestamo SET estado = ?, fin = ?, minutos = ?, estacion_destino_id = ?, zona_destino_id = ? WHERE id = ?',
     ).run(p.estado, p.fin, p.minutos, p.estacionDestinoId, p.zonaDestinoId, p.id);
     db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?").run(estacionId, p.vehiculoId);
-    return p;
+    return { ok: true, prestamo: p };
   });
   return tx();
 }
