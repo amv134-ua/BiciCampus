@@ -24,6 +24,7 @@
 - [US-28] Rechazar la devolución en estación no válida (#26) · change us-28-rechazos-devolucion
 - [US-29] Descontar la batería de un patinete al devolverlo (#27) · change us-29-bateria-al-devolver
 - [US-30] Marcar los préstamos excedidos (#28) · change us-30-excedidos
+- [US-10] Impedir reservar un vehículo fuera de estación (#10) · change us-10-impedir-reservar-fuera-de-estacion
 
 ## E3 · Tarifas, bonos y penalizaciones
 

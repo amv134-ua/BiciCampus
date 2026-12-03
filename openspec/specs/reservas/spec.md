@@ -45,6 +45,12 @@ El vehículo SHALL estar `DISPONIBLE`. En cualquier otro estado (`RESERVADO`, `E
 - **THEN** recibe el error `VEHICULO_NO_DISPONIBLE`
 - **AND** B-060 sigue `AVERIADO`
 
+#### Scenario: US-10 CA1 · Reservar un vehículo fuera de estación (C4)
+- **GIVEN** que el reloj está fijado en el martes 1-dic-2026 a las 09:55 (Europe/Madrid), el estado semilla de E1 y que P-017 está `FUERA_DE_ESTACION` en la zona Z-01
+- **WHEN** u2 reserva P-017
+- **THEN** recibe el error `VEHICULO_NO_DISPONIBLE`
+- **AND** P-017 sigue `FUERA_DE_ESTACION` en Z-01 y no se crea ninguna reserva
+
 ### Requirement: Batería mínima al reservar un patinete
 Un patinete SHALL tener batería mayor o igual que 20 % para reservarse. Con menos, reservar MUST responder `BATERIA_INSUFICIENTE` con HTTP 409 y el patinete MUST NOT cambiar. Una bici no tiene batería y no se somete a esta regla.
 
