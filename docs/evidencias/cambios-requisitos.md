@@ -69,7 +69,7 @@ Las PR se fusionaron el 3-dic en este orden: #67 (US-7), #69 (US-8), #70 (US-9),
 | Quién lo analizó | `analista-requisitos`: `docs/trabajo/historias-CR2.md` (borrador con 16 dudas abiertas; tras la Puerta 1, el mismo agente retocó el documento: sin `PENDIENTE:`, «Decisiones aprobadas» y W11 como «Modifica US-49») |
 | Puerta 1 | Aprobada expresamente por el usuario el 3-dic-2026 («aprobado con estas 16 respuestas»); sección «Puerta 1 · CR2» de `.claude/memory/decisiones.md` |
 | Planificación | `planificador`: issues **#78 a #87** creados (US-12 a US-21; todos `historia`, `prioridad:media`, talla y `cr2`) y **#62** (US-49) editado con un comentario de Impacto |
-| Estado | **Parcial**: 4 de las 10 historias nuevas entregadas (US-12, US-13, US-14 y US-15); US-16 a US-21 y el cambio sobre US-49 (W11) quedan pendientes |
+| Estado | **Parcial**: 7 de las 10 historias nuevas entregadas (US-12 a US-17 y US-21); US-18 a US-20 y el cambio sobre US-49 (W11) quedan pendientes |
 
 ### Historias afectadas
 
@@ -79,12 +79,12 @@ Las PR se fusionaron el 3-dic en este orden: #67 (US-7), #69 (US-8), #70 (US-9),
 | US-13 Generar tareas de retirada | Nueva | #79 | Entregada: PR #90 (change agrupado con US-15) |
 | US-14 Ejecutar el proceso de rebalanceo | Nueva | #80 | Entregada: PR #89 |
 | US-15 Generar tareas de recogida y recarga | Nueva | #81 | Entregada: PR #90 |
-| US-16 Consultar la cola de tareas | Nueva | #82 | **Pendiente** |
-| US-17 Tomar una tarea | Nueva | #83 | **Pendiente** |
+| US-16 Consultar la cola de tareas | Nueva | #82 | Entregada: PR de `us-16-cola-tomar-cancelar-tareas` (change agrupado con US-17 y US-21) |
+| US-17 Tomar una tarea | Nueva | #83 | Entregada: PR de `us-16-cola-tomar-cancelar-tareas` (change agrupado con US-17 y US-21) |
 | US-18 Completar una tarea de reposición | Nueva | #84 | **Pendiente** |
 | US-19 Completar una tarea de retirada | Nueva | #85 | **Pendiente** |
 | US-20 Completar tareas de recogida y recarga | Nueva | #86 | **Pendiente** |
-| US-21 Cancelar las tareas pendientes | Nueva | #87 | **Pendiente** |
+| US-21 Cancelar las tareas pendientes | Nueva | #87 | Entregada: PR de `us-16-cola-tomar-cancelar-tareas` (change agrupado con US-17 y US-21) |
 | US-49 Panel de flota (W11: KPI «Tareas abiertas» y «Tiempo medio de resolución») | Modifica | #62 | **Pendiente** (CA9 a CA14 redactados en `historias-CR2.md`) |
 | US-1 a US-11 | Sin cambio | | |
 | (ninguna) | Retira | | |
@@ -98,8 +98,9 @@ Las PR #88, #89 y #90 se apoyaban una en otra (la #89 partía de la rama de la #
 | `us-12-generar-tareas-reposicion` | US-12 | #88 | Nace la capacidad `tareas` (ADDED): proceso de rebalanceo y `REPONER` |
 | `us-14-ejecutar-rebalanceo` | US-14 | #89 | MODIFIED «Ejecutar el proceso» y ADDED «Idempotencia» (horario y W5) |
 | `us-13-tareas-retirar-recoger-recargar` | US-13 y US-15 | #90 | ADDED `RETIRAR`, `RECOGER` y `RECARGAR`; MODIFIED los dos requisitos anteriores |
+| `us-16-cola-tomar-cancelar-tareas` | US-16, US-17 y US-21 | (esta PR) | ADDED cola, tomar y cancelar obsoletas; MODIFIED «Ejecutar el proceso de rebalanceo» (`tareasCanceladas` real); ADDED 2 requisitos a `interfaz-web` |
 
-Los tres están archivados (`openspec/changes/archive/2026-12-03-…`) y la spec vigente `tareas` ya está en `main`.
+Los tres primeros están archivados y en `main`; `us-16-cola-tomar-cancelar-tareas` está archivado en su rama (`openspec/changes/archive/2026-12-03-us-16-cola-tomar-cancelar-tareas/`), pendiente de fusión. Un cambio de una línea en el helper `abrirCola` de `apps/web/src/ColaOperario.test.tsx` (ruta por defecto `GET /api/tareas` → `[]`) no altera ninguna aserción.
 
 ### Tests actualizados
 
@@ -117,4 +118,4 @@ Coste medido con `node .claude/hooks/budget.js report` el 3-dic-2026 a las 13:53
 
 ### Pendiente para completar CR2
 
-US-16 a US-21 y el cambio de W11 sobre US-49 no se han construido por falta de presupuesto: con el 88 % gastado se decidió parar y dejar el cierre documentado (decisión del usuario, 3-dic-2026). Siguen en los issues #82 a #87 y #62, con sus escenarios en `docs/trabajo/historias-CR2.md`.
+US-18 a US-20 y el cambio de W11 sobre US-49 no se han construido por falta de presupuesto: con el 88 % gastado se decidió parar y dejar el cierre documentado (decisión del usuario, 3-dic-2026). Siguen en los issues #84 a #86 y #62, con sus escenarios en `docs/trabajo/historias-CR2.md`.

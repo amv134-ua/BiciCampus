@@ -61,3 +61,6 @@
 - [US-14] Ejecutar el proceso de rebalanceo (#80) · change us-14-ejecutar-rebalanceo
 - [US-13] Generar tareas de retirada de vehículos (#79) · change us-13-tareas-retirar-recoger-recargar
 - [US-15] Generar tareas de recogida y de recarga (#81) · change us-13-tareas-retirar-recoger-recargar
+- [US-16] Consultar la cola de tareas por urgencia (#82) · change us-16-cola-tomar-cancelar-tareas
+- [US-17] Tomar una tarea (#83) · change us-16-cola-tomar-cancelar-tareas
+- [US-21] Cancelar las tareas pendientes que ya no hacen falta (#87) · change us-16-cola-tomar-cancelar-tareas
