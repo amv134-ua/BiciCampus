@@ -380,3 +380,12 @@ Rama: us-36-bonos-y-cuenta. Aprobado por el usuario («Aprobado, con dos ajustes
 3. Ajuste 1: los excesos sembrados de u3 mantienen `fin` a las 10:00 del 2-nov y del 20-nov, pero cada préstamo empieza a las 21:00 de la noche anterior (780 min), porque un inicio a las 05:40 contradice E2 R1 (solo se desbloquea de 07:00 a 22:00). Con el `BASICO` de u3 el importe sigue siendo 600 (tope) más 500 de recargo.
 4. Ajuste 2: en el formulario «Contratar bono», «Fecha de inicio» viene rellenada con la fecha de hoy.
 5. La tarea 4.3 (prueba manual) la hace el usuario por la mañana: el implementador no la marca y queda para la Puerta 3 y la PR.
+
+## Puerta 2 · US-36 · us-36-bonos-y-cuenta · enmienda tras la revisión v1 (2026-12-03)
+Rama: us-36-bonos-y-cuenta. Pedida expresamente por el usuario tras la verificación manual en navegador («No apruebo todavía: una corrección pequeña»).
+1. Verificación manual 4.3 hecha por el usuario: OK «Mi cuenta» con u1, u2 y u3, contratar bono (`FECHA_NO_PERMITIDA` y `BONO_YA_ACTIVO`) y vista a 360 px. La tarea 4.3 se da por hecha salvo los tres puntos siguientes.
+2. Hallazgos menores H1 a H4 de `docs/trabajo/revision-US-36-v1.md` aceptados por el usuario como menores.
+3. Corrección 1: todas las fechas de la pantalla (bono, bloqueo, historial) en formato español dd/mm/aaaa, no AAAA-MM-DD (el campo «Fecha de inicio» del formulario sigue en `AAAA-MM-DD`, el formato de la API).
+4. Corrección 2: el aviso de un exceso dice «Llevas 1 exceso de uso en los últimos 30 días. Al segundo: 7 días bloqueada.» (US-38 CA4 y el wireframe).
+5. Corrección 3: con el historial vacío se muestra «Aún no has hecho ningún viaje».
+6. Cambio de spec (`interfaz-web` del change), design y tasks (4.4 a 4.6) + código + tests. Es la vuelta 2 de corrección implementador↔revisor de este change; no habrá una tercera.
