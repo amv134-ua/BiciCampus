@@ -514,6 +514,16 @@ Rama: us-46-cola-del-operario. Aprobado por el usuario («Aprobado. Acepto la fo
 5. Escenarios añadidos, aceptados: `[US-46] CA10` y `CA11`, `[US-47] CA9`, `[US-48] CA8` y `CA9` y los `UI`. Las historias no cambian.
 6. La tarea 3.4 (prueba manual con u4) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
 
+## Puerta 2 · US-10 · us-10-impedir-reservar-fuera-de-estacion (2026-12-03)
+Rama: us-10-impedir-reservar-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Sin código de producción: R2 ya rechaza FUERA_DE_ESTACION con VEHICULO_NO_DISPONIBLE (409) al reservar y al desbloquear.
+2. MODIFIED reservas y prestamos conservando todos los escenarios y añadiendo US-10 CA1 (reservar) y US-10 CA2 (desbloquear).
+3. Tests de API [US-10] CA1 y CA2 en apps/api/test/fuera-de-estacion.api.test.ts; el vehículo no cambia y no se crea reserva ni préstamo.
+
+## Puerta 3 · US-10 · us-10-impedir-reservar-fuera-de-estacion (2026-12-03)
+Rama: us-10-impedir-reservar-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-10-v1.md (APROBADO, vuelta 1).
+1. Menores H1 (prefijo del commit de Puerta 2) y H2 (build completo no ejecutado por el revisor) aceptados sin cambios.
+
 ## Puerta 2 · US-11 · us-11-limitar-devoluciones-libres (2026-12-03)
 Rama: us-11-limitar-devoluciones-libres (parte de us-9-recoger-fuera-de-estacion). Aprobado por el usuario ("aprobado, sigue con el implementador").
 1. Límite de 3 devoluciones libres aceptadas en ventana móvil de 168 h (cuenta si fin > ahora−168h); la cuarta responde DEVOLUCION_LIBRE_BLOQUEADA (409), sin cambiar préstamo ni vehículo.
