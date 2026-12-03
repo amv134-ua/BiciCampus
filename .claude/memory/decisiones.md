@@ -488,3 +488,9 @@ Rama: us-46-cola-del-operario. Veredicto APROBADO (docs/trabajo/revision-US-46-v
 2. Tarea 3.4 (prueba manual con u4) hecha por el usuario el 3-dic-2026 con `npm run dev`: cola de u4 con B-060; la leve detrás de la grave; tomar y resolver B-060 la deja `DISPONIBLE` en Acceso Camino de Vera; resolver la `BATERIA` de P-019 la pone al 100 %; el salto desde otra pestaña da `TRANSICION_INVALIDA` a la vista; u1 y u5 no ven el botón; a 360 px sin desbordamiento. Se marca la 3.4 en `tasks.md` como hecha por una persona y debe constar en la PR.
 3. La PR usa `Closes #59`, `Closes #60` y `Closes #61` (un `closes` por issue) solo si el entregador no ve cambios de requisitos pendientes (comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
 4. Con este change se completan las historias de E4 (US-40 a US-52): changes A (#66), C (#68) y B.
+
+## Cierre · E4 (2026-12-03)
+Pedido expresamente por el usuario («haz el cierre de E4 ahora, sin pedirme revisión»).
+1. E4 completa: US-40 a US-52 entregadas en tres changes, A `us-40-reportar-incidencias` (PR #66), C `us-49-panel-de-flota` (PR #68) y B `us-46-cola-del-operario` (PR #71), todas fusionadas en `main`. Se hizo C antes que B porque CR2 (W11) necesita el panel.
+2. `docs/evidencias/coste.md` creado con el dato medido de `node .claude/hooks/budget.js report` bajo «Andrés» (27.77 $ de 50 $, 23 sesiones, a las 12:37 del 3-dic-2026). Las secciones de Ivan y Alfredo quedan «pendiente de medir»; no se estima ninguna cifra de nadie.
+3. Lecciones de E4 anotadas en `.claude/memory/lecciones.md`.
