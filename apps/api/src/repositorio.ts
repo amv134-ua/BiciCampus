@@ -287,6 +287,17 @@ export function prestamoPorId(db: Database.Database, id: string): Prestamo | und
   return f ? { ...f, excedido: f.excedido === 1 } : undefined;
 }
 
+export function prestamoEnCursoDelUsuario(db: Database.Database, usuarioId: string): Prestamo | undefined {
+  const f = db
+    .prepare(
+      `SELECT id, codigo, vehiculo_id AS vehiculoId, usuario_id AS usuarioId, estacion_origen_id AS estacionOrigenId,
+              estacion_destino_id AS estacionDestinoId, zona_destino_id AS zonaDestinoId, inicio, fin, minutos, estado, excedido
+       FROM prestamo WHERE usuario_id = ? AND estado = 'EN_CURSO' ORDER BY inicio DESC LIMIT 1`,
+    )
+    .get(usuarioId) as (Omit<Prestamo, 'excedido'> & { excedido: number }) | undefined;
+  return f ? { ...f, excedido: f.excedido === 1 } : undefined;
+}
+
 export type ResultadoDevolucion =
   | { ok: true; prestamo: Prestamo }
   | { ok: false; code: CodigoRechazoDevolucion };
