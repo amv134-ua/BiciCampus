@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ErrorApi, type Api, type Incidencia } from './api';
 import { AvisoError, type ErrorMostrado } from './AvisoError';
+import { SeccionTareas } from './SeccionTareas';
 
 const TIPOS: Record<string, string> = {
   FRENOS: 'Frenos',
@@ -57,6 +58,8 @@ export function ColaOperario({ api }: { api: Api }) {
   return (
     <section className="cola-operario" aria-labelledby="titulo-cola">
       <h2 id="titulo-cola">Cola del operario</h2>
+      <SeccionTareas api={api} />
+      <h3>Incidencias</h3>
       <AvisoError error={error} />
       {!cola && !error && <p role="status">Cargando la cola…</p>}
       {cola && cola.length === 0 && <p>No hay incidencias abiertas</p>}

@@ -23,6 +23,9 @@ export const MENSAJES: Record<string, string> = {
   LIMITE_INCIDENCIAS: 'Has alcanzado el máximo de 5 incidencias por día. Vuelve a intentarlo mañana.',
   TRANSICION_INVALIDA: 'Ese cambio de estado no está permitido: la incidencia debe pasar de ABIERTA a EN_REPARACION y de ahí a RESUELTA. Recarga la cola.',
   INCIDENCIA_NO_ENCONTRADA: 'La incidencia no existe. Recarga la cola.',
+  TAREA_NO_PENDIENTE: 'La tarea ya no está pendiente: otra persona la ha tomado o ha cambiado. Recarga la cola.',
+  CUPO_OPERARIO: 'Ya tienes 3 tareas asignadas, que es el máximo. Termina alguna antes de tomar otra.',
+  TAREA_NO_ENCONTRADA: 'La tarea no existe. Recarga la cola.',
 };
 
 export const SIN_CONEXION = 'SIN_CONEXION';

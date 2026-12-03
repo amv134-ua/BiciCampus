@@ -39,6 +39,7 @@ async function abrirCola(rutas: Record<string, Respuesta[] | Respuesta>, usuario
     llamadas.push({ clave, cuerpo: init?.body as string | undefined });
     if (clave === 'GET /api/estaciones') return json([]);
     if (clave === 'GET /api/prestamos/en-curso') return json({ prestamo: null });
+    if (clave === 'GET /api/tareas' && rutas[clave] === undefined) return json([]);
     const r = rutas[clave];
     if (r === undefined) throw new TypeError(`ruta no simulada: ${clave}`);
     if (Array.isArray(r)) {

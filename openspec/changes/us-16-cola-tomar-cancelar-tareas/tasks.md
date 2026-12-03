@@ -15,10 +15,10 @@
 
 ## 4. Interfaz (US-16, US-17)
 
-- [ ] 4.1 En `apps/web/src/api.ts` añadir el tipo `Tarea`, `api.tareas()` y `api.tomarTarea(id)`; en `errores.ts` añadir los mensajes de `TAREA_NO_PENDIENTE`, `CUPO_OPERARIO` y `TAREA_NO_ENCONTRADA`; verificar con `errores.test.tsx` (`[US-17] UI Cada código de tareas tiene mensaje propio`).
-- [ ] 4.2 Crear `apps/web/src/SeccionTareas.tsx` (una fila por tarea abierta con prioridad, tipo en castellano, destino, cantidad y estado, «No hay tareas abiertas», `AvisoError`, botón «Tomar» en las `PENDIENTE`) e incluirla antes de las incidencias en `ColaOperario.tsx`; verificar con `apps/web/src/SeccionTareas.test.tsx` (`[US-16] UI …`, `[US-17] UI …`) y que `ColaOperario.test.tsx` (`[US-46] UI …`, `[US-47] UI …`, `[US-48] UI …`) sigue en verde.
+- [x] 4.1 En `apps/web/src/api.ts` añadir el tipo `Tarea`, `api.tareas()` y `api.tomarTarea(id)`; en `errores.ts` añadir los mensajes de `TAREA_NO_PENDIENTE`, `CUPO_OPERARIO` y `TAREA_NO_ENCONTRADA`; verificar con `errores.test.tsx` (`[US-17] UI Cada código de tareas tiene mensaje propio`).
+- [x] 4.2 Crear `apps/web/src/SeccionTareas.tsx` (una fila por tarea abierta con prioridad, tipo en castellano, destino, cantidad y estado, «No hay tareas abiertas», `AvisoError`, botón «Tomar» en las `PENDIENTE`) e incluirla antes de las incidencias en `ColaOperario.tsx`; verificar con `apps/web/src/SeccionTareas.test.tsx` (`[US-16] UI …`, `[US-17] UI …`) y que `ColaOperario.test.tsx` (`[US-46] UI …`, `[US-47] UI …`, `[US-48] UI …`) sigue en verde.
 - [ ] 4.3 Comprobar a mano en `npm run dev` con u4: ejecutar `POST /api/rebalanceo/ejecutar` con u4 (con `curl` contra localhost y la cabecera `X-Usuario-Id`, dentro de 07:00–22:00), ver las tareas en «Cola del operario» por urgencia, tomar una, tomar hasta recibir `CUPO_OPERARIO` a la vista, y la vista a 360 px sin desbordamiento. La hace una persona; el implementador no marca esta casilla y el resultado se anota en la PR.
 
 ## 5. Cierre del change
 
-- [ ] 5.1 Ejecutar `npm test` y `npm run build` en la raíz y verificar que ambos terminan en verde.
+- [x] 5.1 Ejecutar `npm test` y `npm run build` en la raíz y verificar que ambos terminan en verde.
