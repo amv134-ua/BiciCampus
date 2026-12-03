@@ -638,6 +638,15 @@ Pedido expresamente por el usuario («b, haz el cierre de CR2») tras ver el pre
 4. Lecciones del CR2: contrastar enums y nulabilidad del esquema con el diccionario de la épica (el estado `ASIGNADA` salió como `EN_CURSO` en US-12 y la revisión v1 no lo vio); al añadir un tipo de tarea que cambia el recuento con la semilla, hacer grep de TODAS las aserciones sobre `listarTareas` y `tareasCreadas`; un `SPEC-DESVIADA` del implementador es mejor que inventar.
 5. Trailer de commit: los commits del `entregador` llevan `Co-Authored-By: Claude Haiku 5.5` en lugar de Sonnet 5.5 (el agente corre como Haiku); no se reescribieron commits subidos.
 
+## Puerta 2 · US-18 · us-18-completar-tareas (2026-12-03)
+Rama: us-18-completar-tareas (sale de us-16-cola-tomar-cancelar-tareas, PR #92). Aprobado por el usuario («aprobado»).
+1. Change `us-18-completar-tareas` (`openspec/changes/us-18-completar-tareas/`): change B1 de CR2, agrupa US-18 (#84), US-19 (#85) y US-20 (#86), historia principal US-18. Añade requisitos a las capacidades `tareas` e `interfaz-web` (solo ADDED). Sin cambios de esquema, semilla ni dependencias. W11 sobre US-49 (#62) queda para otro change.
+2. API: `POST /api/tareas/:id/completar` (solo `OPERARIO`), cuerpo por tipo: `REPONER` `{ origenId, vehiculoIds }`, `RETIRAR` `{ destinoId, vehiculoIds }`, `RECOGER` `{ estacionId }`, `RECARGAR` sin cuerpo. Responde 200 con la tarea `HECHA` y `hechaEn` del reloj. Orden: rol → `TAREA_NO_ENCONTRADA` (404) → `TAREA_NO_ASIGNADA` (409) → `NO_ES_TITULAR` (422) → `PETICION_INVALIDA` → `VEHICULOS_INSUFICIENTES` → `VEHICULO_NO_DISPONIBLE` → `ESTACION_LLENA`. Una transacción; un rechazo deja tarea y vehículos intactos. `RECOGER` reutiliza `recogerVehiculo` de CR1.
+3. Supuestos aceptados: ruta `completar`; `TAREA_NO_ASIGNADA` antes que `NO_ES_TITULAR`; destino inexistente o inactivo en `RETIRAR` = `ESTACION_NO_OPERATIVA` (`[US-19] CA7`); escenarios añadidos `[US-18] CA13` a `CA15` y `[US-20] CA7`; `RECARGAR` ignora el cuerpo; completar no depende del horario.
+4. Interfaz: botón «Completar» solo en las `ASIGNADA` al usuario elegido, con formulario en la fila (selectores de estación y ids de vehículo separados por comas).
+5. La tarea 4.3 (prueba manual con u4) se resuelve en la Puerta 3: el implementador no la marca.
+6. Nota de orden: esta sección se insertó antes de «Puerta 2 · US-16» para no chocar con el texto que añade la PR #92 al final del fichero.
+
 ## Puerta 2 · US-16 · us-16-cola-tomar-cancelar-tareas (2026-12-03)
 Rama: us-16-cola-tomar-cancelar-tareas. Aprobado por el usuario («aprobado»).
 1. Change `us-16-cola-tomar-cancelar-tareas` (`openspec/changes/us-16-cola-tomar-cancelar-tareas/`): un solo change que agrupa US-16 (#82), US-17 (#83) y US-21 (#87), historia principal US-16. Modifica la capacidad `tareas` (MODIFIED «Ejecutar el proceso de rebalanceo», con `tareasCanceladas` real; ADDED cola, tomar y cancelar) y añade requisitos a `interfaz-web`. Sin cambios de esquema, semilla ni dependencias.
