@@ -47,7 +47,24 @@ export function crearEsquema(db: Database.Database): void {
       fin TEXT,
       minutos INTEGER,
       estado TEXT NOT NULL CHECK (estado IN ('EN_CURSO','FINALIZADO')),
-      excedido INTEGER NOT NULL DEFAULT 0
+      excedido INTEGER NOT NULL DEFAULT 0,
+      importe_cent INTEGER,
+      recargo_cent INTEGER,
+      bono_aplicado TEXT CHECK (bono_aplicado IN ('BASICO','PLUS'))
+    );
+    CREATE TABLE IF NOT EXISTS bono (
+      id TEXT PRIMARY KEY,
+      usuario_id TEXT NOT NULL REFERENCES usuario(id),
+      tipo TEXT NOT NULL CHECK (tipo IN ('BASICO','PLUS')),
+      desde TEXT NOT NULL,
+      hasta TEXT NOT NULL
     );
   `);
+  // Bases de datos anteriores a E3: añade las columnas de importe si faltan.
+  const columnas = (db.prepare('PRAGMA table_info(prestamo)').all() as { name: string }[]).map((c) => c.name);
+  if (!columnas.includes('importe_cent')) db.exec('ALTER TABLE prestamo ADD COLUMN importe_cent INTEGER');
+  if (!columnas.includes('recargo_cent')) db.exec('ALTER TABLE prestamo ADD COLUMN recargo_cent INTEGER');
+  if (!columnas.includes('bono_aplicado')) {
+    db.exec("ALTER TABLE prestamo ADD COLUMN bono_aplicado TEXT CHECK (bono_aplicado IN ('BASICO','PLUS'))");
+  }
 }

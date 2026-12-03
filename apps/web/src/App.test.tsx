@@ -347,6 +347,42 @@ describe('préstamo en curso', () => {
     expect(screen.queryByText(/Tu préstamo/)).not.toBeInTheDocument();
   });
 
+  async function devolverConRespuesta(respuesta: object) {
+    const s = servidor({
+      ...conPrestamo,
+      'POST /api/prestamos/PR-1/devolver': () => {
+        s.tabla['GET /api/prestamos/en-curso'] = () => json({ prestamo: null });
+        return json({ ...PRESTAMO, estado: 'FINALIZADO', minutos: 31, ...respuesta });
+      },
+    });
+    const user = userEvent.setup();
+    render(<App fetchFn={s.fetchFn} ahora={AHORA_PRESTAMO} />);
+    await screen.findByText('Tu préstamo BC-7K3Q');
+    await within(screen.getByLabelText('Devolver en')).findByRole('option', { name: 'ETSA' });
+    await user.click(screen.getByRole('button', { name: 'Devolver' }));
+    await screen.findByRole('region', { name: 'Importe de tu viaje' });
+    return within(screen.getByRole('region', { name: 'Importe de tu viaje' }));
+  }
+
+  it('[US-31] UI Se muestra el importe al devolver', async () => {
+    const resumen = await devolverConRespuesta({ importeCent: 50, recargoCent: 0, totalCent: 50, bonoAplicado: null });
+    expect(resumen.getByText('Importe').nextSibling).toHaveTextContent('0,50 €');
+    expect(resumen.queryByText('Recargo')).not.toBeInTheDocument();
+    expect(resumen.queryByText(/bono/i)).not.toBeInTheDocument();
+  });
+
+  it('[US-35] UI Se muestra el recargo y el total', async () => {
+    const resumen = await devolverConRespuesta({ importeCent: 600, recargoCent: 500, totalCent: 1100, bonoAplicado: null });
+    expect(resumen.getByText('Importe').nextSibling).toHaveTextContent('6,00 €');
+    expect(resumen.getByText('Recargo').nextSibling).toHaveTextContent('5,00 €');
+    expect(resumen.getByText('Total').nextSibling).toHaveTextContent('11,00 €');
+  });
+
+  it('[US-32] UI Se indica el bono aplicado', async () => {
+    const resumen = await devolverConRespuesta({ importeCent: 100, recargoCent: 0, totalCent: 100, bonoAplicado: 'PLUS' });
+    expect(resumen.getByText(/Se ha aplicado el bono Plus/)).toBeInTheDocument();
+  });
+
   it('[US-23] UI Cambiar de usuario recarga el préstamo', async () => {
     const s = servidor({
       'GET /api/prestamos/en-curso': (init) => {

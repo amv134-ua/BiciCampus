@@ -47,6 +47,10 @@ export interface Prestamo {
   fin: string | null;
   minutos: number | null;
   estado: string;
+  importeCent?: number | null;
+  recargoCent?: number | null;
+  totalCent?: number | null;
+  bonoAplicado?: 'BASICO' | 'PLUS' | null;
 }
 
 export interface Filtros {

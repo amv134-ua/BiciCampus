@@ -219,3 +219,24 @@ button:disabled {
     flex-wrap: wrap;
   }
 }
+
+.resumen-devolucion {
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  color: #0d4a22;
+  background: #d4f0dc;
+  border-radius: 0.5rem;
+}
+
+.resumen-devolucion dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.resumen-devolucion dd {
+  margin: 0;
+  font-weight: bold;
+}

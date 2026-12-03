@@ -23,6 +23,16 @@ describe('semilla', () => {
       .toEqual([{ bateria: 100 }, { bateria: 40 }, { bateria: 20 }, { bateria: 19 }, { bateria: 10 }, { bateria: 5 }]);
   });
 
+  it('[US-32] la semilla incluye el PLUS de u2 y el BASICO de u3 y se repite sin duplicar', () => {
+    const db = new Database(':memory:');
+    sembrar(db);
+    sembrar(db);
+    expect(db.prepare('SELECT usuario_id, tipo, desde, hasta FROM bono ORDER BY usuario_id').all()).toEqual([
+      { usuario_id: 'u2', tipo: 'PLUS', desde: '2026-11-15', hasta: '2026-12-14' },
+      { usuario_id: 'u3', tipo: 'BASICO', desde: '2026-11-01', hasta: '2026-11-30' },
+    ]);
+  });
+
   it('[US-1] la semilla es repetible con el mismo resultado', () => {
     const db = new Database(':memory:');
     sembrar(db);

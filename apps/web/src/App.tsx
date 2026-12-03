@@ -15,6 +15,7 @@ import { Cabecera } from './Cabecera';
 import { FichaEstacion } from './FichaEstacion';
 import { ListaEstaciones } from './ListaEstaciones';
 import { PanelPrestamo } from './PanelPrestamo';
+import { ResumenDevolucion } from './ResumenDevolucion';
 
 const hora = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
@@ -45,6 +46,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
   const [error, setError] = useState<ErrorMostrado | null>(null);
   const [errorBusqueda, setErrorBusqueda] = useState<ErrorMostrado | null>(null);
   const [estado, setEstado] = useState<string | null>(null);
+  const [devuelto, setDevuelto] = useState<Prestamo | null>(null);
 
   // Carga inicial y al cambiar de usuario.
   useEffect(() => {
@@ -133,9 +135,11 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
   async function devolver(prestamoId: string, estacionId: string) {
     setError(null);
     setEstado(null);
+    setDevuelto(null);
     try {
       const fin = await api.devolver(prestamoId, estacionId);
       setPrestamo(null);
+      setDevuelto(fin);
       setEstado(`Devuelto en ${fin.minutos ?? 0} minutos`);
       await recargar();
     } catch (e) {
@@ -152,6 +156,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
         onCambiar={(id) => {
           setUsuarioId(id);
           setPrestamo(null);
+          setDevuelto(null);
         }}
       />
       <main>
@@ -161,6 +166,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
             {estado}
           </p>
         )}
+        {devuelto && <ResumenDevolucion prestamo={devuelto} />}
         {prestamo && (
           <PanelPrestamo prestamo={prestamo} estaciones={estaciones} ahora={ahora} onDevolver={devolver} />
         )}

@@ -7,6 +7,7 @@ import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domai
 import type { Usuario } from './domain/usuarios.js';
 import { HORAS_EXCESO_EN_CURSO, usuarioBloqueado } from './domain/bloqueo.js';
 import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
+import { calcularTarifa, diaMadrid, type Bono } from './domain/tarifas.js';
 import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
@@ -276,26 +277,49 @@ export function crearReserva(db: Database.Database, datos: Omit<Reserva, 'id'>):
   return tx(datos);
 }
 
+type FilaPrestamo = Omit<Prestamo, 'excedido' | 'totalCent'> & { excedido: number };
+
+/** Fila de BD a `Prestamo`: `excedido` booleano y `totalCent` calculado (nulo si no hay importes). */
+function aPrestamo(f: FilaPrestamo): Prestamo {
+  const total = f.importeCent === null || f.recargoCent === null ? null : f.importeCent + f.recargoCent;
+  return { ...f, excedido: f.excedido === 1, totalCent: total };
+}
+
+/** Bonos del usuario (todas sus vigencias). */
+export function bonosDelUsuario(db: Database.Database, usuarioId: string): Bono[] {
+  return db.prepare('SELECT tipo, desde, hasta FROM bono WHERE usuario_id = ?').all(usuarioId) as Bono[];
+}
+
+/** Suma de `importe_cent` de los préstamos FINALIZADOS del usuario cuyo `fin` cae en el día `dia` (Europe/Madrid). */
+export function importePagadoEnElDia(db: Database.Database, usuarioId: string, dia: string): number {
+  const filas = db
+    .prepare("SELECT fin, importe_cent AS importeCent FROM prestamo WHERE usuario_id = ? AND estado = 'FINALIZADO' AND fin IS NOT NULL")
+    .all(usuarioId) as { fin: string; importeCent: number | null }[];
+  return filas.filter((f) => diaMadrid(new Date(f.fin)) === dia).reduce((t, f) => t + (f.importeCent ?? 0), 0);
+}
+
 export function prestamoPorId(db: Database.Database, id: string): Prestamo | undefined {
   const f = db
     .prepare(
       `SELECT id, codigo, vehiculo_id AS vehiculoId, usuario_id AS usuarioId, estacion_origen_id AS estacionOrigenId,
-              estacion_destino_id AS estacionDestinoId, zona_destino_id AS zonaDestinoId, inicio, fin, minutos, estado, excedido
+              estacion_destino_id AS estacionDestinoId, zona_destino_id AS zonaDestinoId, inicio, fin, minutos, estado, excedido,
+              importe_cent AS importeCent, recargo_cent AS recargoCent, bono_aplicado AS bonoAplicado
        FROM prestamo WHERE id = ?`,
     )
-    .get(id) as (Omit<Prestamo, 'excedido'> & { excedido: number }) | undefined;
-  return f ? { ...f, excedido: f.excedido === 1 } : undefined;
+    .get(id) as FilaPrestamo | undefined;
+  return f ? aPrestamo(f) : undefined;
 }
 
 export function prestamoEnCursoDelUsuario(db: Database.Database, usuarioId: string): Prestamo | undefined {
   const f = db
     .prepare(
       `SELECT id, codigo, vehiculo_id AS vehiculoId, usuario_id AS usuarioId, estacion_origen_id AS estacionOrigenId,
-              estacion_destino_id AS estacionDestinoId, zona_destino_id AS zonaDestinoId, inicio, fin, minutos, estado, excedido
+              estacion_destino_id AS estacionDestinoId, zona_destino_id AS zonaDestinoId, inicio, fin, minutos, estado, excedido,
+              importe_cent AS importeCent, recargo_cent AS recargoCent, bono_aplicado AS bonoAplicado
        FROM prestamo WHERE usuario_id = ? AND estado = 'EN_CURSO' ORDER BY inicio DESC LIMIT 1`,
     )
-    .get(usuarioId) as (Omit<Prestamo, 'excedido'> & { excedido: number }) | undefined;
-  return f ? { ...f, excedido: f.excedido === 1 } : undefined;
+    .get(usuarioId) as FilaPrestamo | undefined;
+  return f ? aPrestamo(f) : undefined;
 }
 
 export type ResultadoDevolucion =
@@ -324,12 +348,33 @@ export function devolverPrestamo(
     const presentes = estacion ? vehiculosPresentes(estacion.id, vehiculosDeEstacion(db, estacion.id)).length : 0;
     const v = validarDevolucion({ prestamo: actual, usuarioId, estacion, presentes });
     if (!v.ok) return { ok: false, code: v.code };
-    const p = finalizarPrestamo(actual, estacionId, ahora);
+    const finalizado = finalizarPrestamo(actual, estacionId, ahora);
+    const veh = vehiculoPorId(db, finalizado.vehiculoId);
+    const tarifa = calcularTarifa({
+      tipo: veh?.tipo ?? 'BICI',
+      minutos: finalizado.minutos ?? 0,
+      excedido: finalizado.excedido,
+      inicio: new Date(finalizado.inicio),
+      bonos: bonosDelUsuario(db, finalizado.usuarioId),
+      yaPagadoHoyCent: importePagadoEnElDia(db, finalizado.usuarioId, diaMadrid(ahora)),
+    });
+    const p: Prestamo = { ...finalizado, ...tarifa };
     db.prepare(
-      'UPDATE prestamo SET estado = ?, fin = ?, minutos = ?, estacion_destino_id = ?, zona_destino_id = ?, excedido = ? WHERE id = ?',
-    ).run(p.estado, p.fin, p.minutos, p.estacionDestinoId, p.zonaDestinoId, p.excedido ? 1 : 0, p.id);
+      `UPDATE prestamo SET estado = ?, fin = ?, minutos = ?, estacion_destino_id = ?, zona_destino_id = ?, excedido = ?,
+              importe_cent = ?, recargo_cent = ?, bono_aplicado = ? WHERE id = ?`,
+    ).run(
+      p.estado,
+      p.fin,
+      p.minutos,
+      p.estacionDestinoId,
+      p.zonaDestinoId,
+      p.excedido ? 1 : 0,
+      p.importeCent,
+      p.recargoCent,
+      p.bonoAplicado,
+      p.id,
+    );
     db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?").run(estacionId, p.vehiculoId);
-    const veh = vehiculoPorId(db, p.vehiculoId);
     if (veh && veh.tipo === 'PATINETE' && veh.bateria !== null) {
       db.prepare('UPDATE vehiculo SET bateria = ? WHERE id = ?').run(
         bateriaTrasViaje(veh.tipo, veh.bateria, p.minutos ?? 0),
