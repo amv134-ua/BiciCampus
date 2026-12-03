@@ -15,6 +15,7 @@ import {
   crearReserva,
   crearZona,
   instantesDeExceso,
+  marcarExcedidos,
   usuarioTieneReservaOPrestamo,
   vehiculoPorId,
   todasLasZonas,
@@ -129,7 +130,8 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
       res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el GESTOR puede ejecutar el mantenimiento.' });
       return;
     }
-    res.status(200).json({ reservasCaducadas: caducarReservas(db, ahora()), prestamosExcedidos: 0 });
+    const t = ahora();
+    res.status(200).json({ reservasCaducadas: caducarReservas(db, t), prestamosExcedidos: marcarExcedidos(db, t) });
   });
 
   /**

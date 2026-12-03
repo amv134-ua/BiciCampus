@@ -278,3 +278,12 @@ Rama: us-29-bateria-al-devolver. Aprobado por el usuario ("aprobado, sigue con e
 ## Puerta 3 · US-29 · us-29-bateria-al-devolver (2026-12-03)
 Rama: us-29-bateria-al-devolver. Veredicto APROBADO (docs/trabajo/revision-US-29-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
 1. Menor M1 (sin test de que un rechazo deje la batería intacta) anotado en lecciones; no bloquea.
+
+## Puerta 2 · US-30 · us-30-excedidos (2026-12-03)
+Rama: us-30-excedidos. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Excedido = minutos > 240 (redondeo hacia arriba) al devolver y en el mantenimiento; 240 exactos no es excedido.
+2. Una sola regla pura esExcedido; el mantenimiento cuenta en prestamosExcedidos los marcados en esa ejecución (idempotente).
+
+## Puerta 3 · US-30 · us-30-excedidos (2026-12-03)
+Rama: us-30-excedidos. Veredicto APROBADO (docs/trabajo/revision-US-30-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Sin hallazgos; con US-30 se completan las historias de E2 (US-22 a US-30).

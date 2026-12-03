@@ -47,11 +47,22 @@ export function siguienteIdPrestamo(ids: string[]): string {
   return `PR-${String(max + 1).padStart(4, '0')}`;
 }
 
+/** Minutos de uso desde `inicio` hasta `ahora`, redondeados hacia arriba. */
+export function minutosDeUso(inicio: string, ahora: Date): number {
+  return Math.ceil((ahora.getTime() - new Date(inicio).getTime()) / 60_000);
+}
+
+/** Un préstamo es excedido si dura más de 4 horas (240 minutos). */
+export function esExcedido(minutos: number): boolean {
+  return minutos > 240;
+}
+
 /** Préstamo finalizado en una estación: `fin` = `ahora`, minutos redondeados hacia arriba. */
 export function finalizarPrestamo(prestamo: Prestamo, estacionId: string, ahora: Date): Prestamo {
-  const minutos = Math.ceil((ahora.getTime() - new Date(prestamo.inicio).getTime()) / 60_000);
+  const minutos = minutosDeUso(prestamo.inicio, ahora);
   return {
     ...prestamo,
+    excedido: esExcedido(minutos),
     estado: 'FINALIZADO',
     fin: ahora.toISOString(),
     estacionDestinoId: estacionId,
