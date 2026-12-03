@@ -2,16 +2,16 @@
 
 ## 1. Dominio de completar (US-18, US-19, US-20)
 
-- [ ] 1.1 Añadir en `apps/api/src/domain/rebalanceo.ts` las funciones puras `validarCompletarTarea` (existe → `ASIGNADA` → titular) y `validarMovimiento` (ids repetidos, origen o destino igual a la estación de la tarea, lista vacía, vehículos `DISPONIBLE` en la estación de origen, docks del destino), con su test `apps/api/test/completar-tareas.domain.test.ts` (`[US-18] CA1`, `CA2`, `CA4` a `CA11`; `[US-19] CA1`, `CA2`, `CA6`; borde de docks exactos); verificar con `npx vitest run apps/api/test/completar-tareas.domain.test.ts` desde `apps/api`.
+- [x] 1.1 Añadir en `apps/api/src/domain/rebalanceo.ts` las funciones puras `validarCompletarTarea` (existe → `ASIGNADA` → titular) y `validarMovimiento` (ids repetidos, origen o destino igual a la estación de la tarea, lista vacía, vehículos `DISPONIBLE` en la estación de origen, docks del destino), con su test `apps/api/test/completar-tareas.domain.test.ts` (`[US-18] CA1`, `CA2`, `CA4` a `CA11`; `[US-19] CA1`, `CA2`, `CA6`; borde de docks exactos); verificar con `npx vitest run apps/api/test/completar-tareas.domain.test.ts` desde `apps/api`.
 
 ## 2. API: completar REPONER y RETIRAR (US-18, US-19)
 
-- [ ] 2.1 Añadir en `repositorio.ts` `completarTarea(db, id, usuario, cuerpo, ahora)` (una transacción: relee, valida, mueve los vehículos y marca la tarea `HECHA` con `hecha_en`) para `REPONER` y `RETIRAR`, y en `app.ts` la ruta `POST /api/tareas/:id/completar` solo para `OPERARIO` (rol → id con `zod` → tarea → `ASIGNADA` → titular → cuerpo con `zod` por tipo → vehículos → docks) con los códigos y estados HTTP de la spec; verificar con `apps/api/test/completar-reponer-retirar.api.test.ts` (`[US-18] CA1` a `CA15`, `[US-19] CA1` a `CA7`; que un rechazo deja tarea y vehículos intactos; un segundo operario creado en el «Dado»).
+- [x] 2.1 Añadir en `repositorio.ts` `completarTarea(db, id, usuario, cuerpo, ahora)` (una transacción: relee, valida, mueve los vehículos y marca la tarea `HECHA` con `hecha_en`) para `REPONER` y `RETIRAR`, y en `app.ts` la ruta `POST /api/tareas/:id/completar` solo para `OPERARIO` (rol → id con `zod` → tarea → `ASIGNADA` → titular → cuerpo con `zod` por tipo → vehículos → docks) con los códigos y estados HTTP de la spec; verificar con `apps/api/test/completar-reponer-retirar.api.test.ts` (`[US-18] CA1` a `CA15`, `[US-19] CA1` a `CA7`; que un rechazo deja tarea y vehículos intactos; un segundo operario creado en el «Dado»).
 
 ## 3. API: completar RECOGER y RECARGAR (US-20)
 
-- [ ] 3.1 Ampliar `completarTarea` para `RECOGER` (reutiliza `recogerVehiculo` con rol `OPERARIO`, sin duplicar `validarRecogida`) y `RECARGAR` (batería a 100 si el patinete está `DISPONIBLE` con estación); verificar con `apps/api/test/completar-recoger-recargar.api.test.ts` (`[US-20] CA1` a `CA7`, incluido el hilo de P-017 con la ficha de ST-02 mostrando `reservable` y la marca, y que `npm test` de `recogida.api.test.ts` sigue en verde).
-- [ ] 3.2 Comprobar con `npm test` en `apps/api` que `[US-16]`, `[US-17]` y `[US-21]` y las pruebas de recogida de CR1 siguen en verde sin cambiar sus aserciones; si alguna cambia, anotarlo para la Puerta 3.
+- [x] 3.1 Ampliar `completarTarea` para `RECOGER` (reutiliza `recogerVehiculo` con rol `OPERARIO`, sin duplicar `validarRecogida`) y `RECARGAR` (batería a 100 si el patinete está `DISPONIBLE` con estación); verificar con `apps/api/test/completar-recoger-recargar.api.test.ts` (`[US-20] CA1` a `CA7`, incluido el hilo de P-017 con la ficha de ST-02 mostrando `reservable` y la marca, y que `npm test` de `recogida.api.test.ts` sigue en verde).
+- [x] 3.2 Comprobar con `npm test` en `apps/api` que `[US-16]`, `[US-17]` y `[US-21]` y las pruebas de recogida de CR1 siguen en verde sin cambiar sus aserciones; si alguna cambia, anotarlo para la Puerta 3.
 
 ## 4. Interfaz (US-18, US-19, US-20)
 

@@ -14,6 +14,7 @@ import {
   ejecutarRebalanceo,
   listarColaTareas,
   tomarTarea,
+  completarTarea,
   cambiarEstadoIncidencia,
   colaDeIncidencias,
   incidenciaPorId,
@@ -384,6 +385,39 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
         CUPO_OPERARIO: 'Ya tienes 3 tareas asignadas: es el máximo.',
       } as const;
       res.status(r.code === 'TAREA_NO_ENCONTRADA' ? 404 : 409).json({ code: r.code, message: mensajes[r.code] });
+      return;
+    }
+    res.status(200).json(r.tarea);
+  });
+
+  // Completar (US-18, US-19, US-20): rol → id → tarea → ASIGNADA → titular → cuerpo → vehículos → docks.
+  const mensajesCompletar = {
+    TAREA_NO_ENCONTRADA: 'La tarea no existe.',
+    TAREA_NO_ASIGNADA: 'La tarea no está asignada: tómala antes de completarla.',
+    NO_ES_TITULAR: 'Solo el operario al que está asignada la tarea puede completarla.',
+    PETICION_INVALIDA: 'Los datos para completar la tarea no son válidos.',
+    VEHICULOS_INSUFICIENTES: 'Indica al menos un vehículo.',
+    VEHICULO_NO_DISPONIBLE: 'Algún vehículo no está disponible donde corresponde.',
+    ESTACION_NO_OPERATIVA: 'La estación no existe o no está operativa.',
+    ESTACION_LLENA: 'La estación no tiene docks libres para todos los vehículos.',
+  } as const;
+  const estadoCompletar = {
+    TAREA_NO_ENCONTRADA: 404,
+    TAREA_NO_ASIGNADA: 409,
+    NO_ES_TITULAR: 422,
+    PETICION_INVALIDA: 422,
+    VEHICULOS_INSUFICIENTES: 422,
+    VEHICULO_NO_DISPONIBLE: 409,
+    ESTACION_NO_OPERATIVA: 409,
+    ESTACION_LLENA: 409,
+  } as const;
+  app.post('/api/tareas/:id/completar', exigirOperarioTareas, express.json(), (req, res) => {
+    const id = idTarea.safeParse(req.params.id);
+    const r = id.success
+      ? completarTarea(db, id.data, usuarioActual(req)!.id, req.body, ahora())
+      : ({ ok: false, code: 'TAREA_NO_ENCONTRADA' } as const);
+    if (!r.ok) {
+      res.status(estadoCompletar[r.code]).json({ code: r.code, message: mensajesCompletar[r.code] });
       return;
     }
     res.status(200).json(r.tarea);

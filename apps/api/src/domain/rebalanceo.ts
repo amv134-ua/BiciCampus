@@ -114,6 +114,67 @@ export function validarToma(tarea: { estado: string } | undefined | null, asigna
   return { ok: true };
 }
 
+export type CodigoCompletarTarea = 'TAREA_NO_ENCONTRADA' | 'TAREA_NO_ASIGNADA' | 'NO_ES_TITULAR';
+
+/** Completar una tarea (US-18): existe → ASIGNADA → titular. */
+export function validarCompletarTarea(
+  tarea: { estado: string; asignadaA: string | null } | undefined | null,
+  usuarioId: string,
+): { ok: true } | { ok: false; code: CodigoCompletarTarea } {
+  if (!tarea) return { ok: false, code: 'TAREA_NO_ENCONTRADA' };
+  if (tarea.estado !== 'ASIGNADA') return { ok: false, code: 'TAREA_NO_ASIGNADA' };
+  if (tarea.asignadaA !== usuarioId) return { ok: false, code: 'NO_ES_TITULAR' };
+  return { ok: true };
+}
+
+export type CodigoMovimiento =
+  | 'PETICION_INVALIDA'
+  | 'VEHICULOS_INSUFICIENTES'
+  | 'VEHICULO_NO_DISPONIBLE'
+  | 'ESTACION_NO_OPERATIVA'
+  | 'ESTACION_LLENA';
+
+export interface EntradaMovimiento {
+  tipo: 'REPONER' | 'RETIRAR';
+  /** Estación de la tarea. */
+  estacionTareaId: string;
+  /** El origen (REPONER) o el destino (RETIRAR) indicado en el cuerpo. */
+  otraEstacionId: string;
+  vehiculoIds: string[];
+  /** Los vehículos encontrados por id (los que no existen no aparecen). */
+  vehiculos: { id: string; estado: string; estacionId: string | null }[];
+  /** Estación que recibe los vehículos; undefined si no existe. */
+  destino: { capacidad: number; activa: boolean } | undefined;
+  /** Vehículos presentes (ocupan dock) en el destino. */
+  presentesDestino: number;
+}
+
+/** Mover vehículos (US-18, US-19): petición → lista vacía → vehículos → destino operativo → docks. */
+export function validarMovimiento(e: EntradaMovimiento): { ok: true } | { ok: false; code: CodigoMovimiento } {
+  if (new Set(e.vehiculoIds).size !== e.vehiculoIds.length || e.otraEstacionId === e.estacionTareaId) {
+    return { ok: false, code: 'PETICION_INVALIDA' };
+  }
+  if (e.vehiculoIds.length === 0) return { ok: false, code: 'VEHICULOS_INSUFICIENTES' };
+  const origenId = e.tipo === 'REPONER' ? e.otraEstacionId : e.estacionTareaId;
+  for (const id of e.vehiculoIds) {
+    const v = e.vehiculos.find((x) => x.id === id);
+    if (!v || v.estado !== 'DISPONIBLE' || v.estacionId !== origenId) return { ok: false, code: 'VEHICULO_NO_DISPONIBLE' };
+  }
+  if (!e.destino || (e.tipo === 'RETIRAR' && !e.destino.activa)) return { ok: false, code: 'ESTACION_NO_OPERATIVA' };
+  if (e.presentesDestino + e.vehiculoIds.length > e.destino.capacidad) return { ok: false, code: 'ESTACION_LLENA' };
+  return { ok: true };
+}
+
+/** RECARGAR (US-20): el patinete debe estar DISPONIBLE en una estación. */
+export function validarRecarga(
+  vehiculo: { tipo: string; estado: string; estacionId: string | null } | undefined,
+): { ok: true } | { ok: false; code: 'VEHICULO_NO_DISPONIBLE' } {
+  if (!vehiculo || vehiculo.tipo !== 'PATINETE' || vehiculo.estado !== 'DISPONIBLE' || vehiculo.estacionId === null) {
+    return { ok: false, code: 'VEHICULO_NO_DISPONIBLE' };
+  }
+  return { ok: true };
+}
+
 export interface ContextoVigencia {
   /** Datos de la estación de la tarea (REPONER y RETIRAR). */
   estacion?: { capacidad: number; reservables: number; docksLibres: number };
