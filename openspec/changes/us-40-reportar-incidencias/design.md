@@ -25,6 +25,8 @@ E2 y E3 están archivados: reservar, desbloquear y devolver (`devolverPrestamo`,
 9. **Interfaz:** botón «Reportar incidencia» en `TarjetaVehiculo` (ficha y búsqueda) que despliega un formulario con `label` en «Tipo de incidencia» y «Descripción». `api.ts` gana `reportarIncidencia`; los errores usan `AvisoError` (scroll y foco, decisión 4 de «Interfaz»); `errores.ts` añade `DESCRIPCION_INVALIDA`, `TIPO_NO_APLICABLE`, `INCIDENCIA_DUPLICADA` y `LIMITE_INCIDENCIAS`. La descripción no se valida en el cliente (como el filtro de batería, decisión 1 de la Puerta 2 de `ui-e1-e2`). «Desbloquear» pasa a deshabilitarse solo con `AVERIADO` (`US-42`: «Reservar» ya se deshabilita por `reservable`). Tras guardar se recargan los datos visibles (la ficha muestra el vehículo averiado).
 10. **Escenarios añadidos a los de las historias** (no cambian ningún Gherkin aprobado): `[US-40] CA10` (orden descripción antes que tipo), `[US-40] CA11` (semilla), `[US-42] CA9` (fuera de estación) y `[US-43] CA9` (resolver estando en uso). Las historias quedan intactas en `docs/trabajo/historias-E4.md`.
 
+11. **Enmienda tras la revisión v1 (Puerta 2, enmienda del 2026-12-03):** el formulario de reportar se extrae a un componente reutilizable que usan `TarjetaVehiculo` y `PanelPrestamo`; en el panel actúa sobre `prestamo.vehiculoId`, con la misma llamada, confirmación y aviso de error a la vista. Motivo: con un préstamo en curso el vehículo es `EN_USO` sin estación y no sale en ninguna ficha, así que sin botón en el panel no se puede reportar una avería en marcha (R5/R7). Además se arregla un fallo de JSX en `FichaEstacion.tsx`: el salto de línea entre `{patinetes(...)}` y «disponibles» se come el espacio («patinetesdisponibles»); se escribe el espacio explícito. Sin cambios en la API ni en las demás capacidades.
+
 ## Risks / Trade-offs
 
 - [Reconstruir `reserva` en una base existente] → una sola transacción, solo si falta `CANCELADA`, con test sobre una base creada con el esquema antiguo.
@@ -32,3 +34,4 @@ E2 y E3 están archivados: reservar, desbloquear y devolver (`devolverPrestamo`,
 - [`AVERIADO` sin estación (fuera de estación)] → no es alcanzable hoy (la devolución libre, US-7, aún no existe); se documenta y queda para el change B.
 - [Incidencia de otro usuario con avería grave antes del viaje] → imposible por R2 de E2 (un `AVERIADO` no se desbloquea); `creada_en >= inicio` basta.
 - [Cuenta de 5 al día con zona horaria] → se usa `diaMadrid`, igual que el tope de tarifas; test en el cambio de día (CA3).
+- [Formulario duplicado en dos pantallas] → un solo componente con el id del vehículo como parámetro; los tests de `TarjetaVehiculo` siguen valiendo.

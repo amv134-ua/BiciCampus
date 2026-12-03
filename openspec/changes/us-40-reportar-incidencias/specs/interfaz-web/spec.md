@@ -45,3 +45,25 @@ La interfaz SHALL tener un mensaje en castellano, distinto del código, para cad
 - **GIVEN** cada uno de los cuatro códigos de este requisito
 - **WHEN** la interfaz traduce el error
 - **THEN** el mensaje es en castellano y distinto del código
+
+### Requirement: Reportar una incidencia desde el panel «Tu préstamo»
+El panel «Tu préstamo» SHALL ofrecer un botón «Reportar incidencia» que abre el mismo formulario del requisito «Reportar una incidencia desde un vehículo», aplicado al vehículo del préstamo en curso (`vehiculoId`), con la misma confirmación, los mismos errores a la vista y la recarga de datos al guardar. Es la vía para avisar de una avería mientras el vehículo está `EN_USO`, cuando ya no aparece en la ficha de ninguna estación.
+
+#### Scenario: [US-40] UI Reportar desde el panel Tu préstamo
+- **GIVEN** que u1 tiene un préstamo en curso sobre B-006 y la API responde 201 con estado `ABIERTA`
+- **WHEN** u1 pulsa «Reportar incidencia» en el panel «Tu préstamo», elige `FRENOS`, escribe «Freno trasero sin respuesta» y pulsa «Guardar incidencia»
+- **THEN** la interfaz llama a `POST /api/vehiculos/B-006/incidencias` y muestra «Incidencia registrada: queda ABIERTA»
+
+#### Scenario: [US-41] UI Error al reportar desde el panel Tu préstamo
+- **GIVEN** que u1 tiene un préstamo en curso y la API responde `DESCRIPCION_INVALIDA`
+- **WHEN** u1 envía el formulario del panel con «mal»
+- **THEN** se muestra `DESCRIPCION_INVALIDA` con un mensaje en castellano, a la vista con el foco
+
+### Requirement: Espacio entre el recuento de patinetes y «disponibles» en la ficha
+El resumen de la ficha de estación SHALL separar con un espacio el recuento de patinetes del texto «disponibles» (p. ej. «3 patinetes disponibles», nunca «3 patinetesdisponibles»).
+
+#### Scenario: [US-2] UI Espacio entre patinetes y disponibles
+- **GIVEN** que la ficha de una estación tiene 3 patinetes disponibles
+- **WHEN** se muestra la ficha
+- **THEN** el texto contiene «patinetes disponibles» y no contiene «patinetesdisponibles»
+

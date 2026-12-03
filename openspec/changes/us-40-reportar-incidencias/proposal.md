@@ -11,7 +11,7 @@ Hoy un vehículo con los frenos rotos sigue apareciendo «disponible» y nadie p
 - Avería grave: el vehículo pasa a `AVERIADO`; si estaba `RESERVADO`, su reserva pasa al estado nuevo `CANCELADA`; si estaba `EN_USO`, el préstamo sigue y **al devolverlo** queda `AVERIADO`. Una avería leve no cambia nada.
 - Devolución: si el titular reportó una incidencia `GRAVE` sobre ese vehículo durante su préstamo, el viaje se registra con `importeCent` 0 y `recargoCent` 0 (R7). `excedido` sigue la regla de E2 sin excepciones.
 - La semilla incluye la incidencia de E4: `FRENOS`, `GRAVE`, `ABIERTA` sobre B-060, de u2, el 29-nov-2026, «Freno trasero sin respuesta».
-- Interfaz: «Reportar incidencia» en cada vehículo (desplegable de tipo y descripción), confirmación y errores con su `code`; los vehículos `AVERIADO` muestran «Desbloquear» deshabilitado (además del «Reservar» que ya lo está).
+- Interfaz: «Reportar incidencia» en cada vehículo y en el panel «Tu préstamo» (el vehículo en uso no sale en ninguna ficha) (desplegable de tipo y descripción), confirmación y errores con su `code`; los vehículos `AVERIADO` muestran «Desbloquear» deshabilitado (además del «Reservar» que ya lo está).
 
 ## Capabilities
 
