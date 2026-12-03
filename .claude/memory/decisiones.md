@@ -637,3 +637,11 @@ Pedido expresamente por el usuario («b, haz el cierre de CR2») tras ver el pre
 3. Evidencias: `docs/evidencias/cambios-requisitos.md` (sección CR2 completa, con historias, changes, tests actualizados e incidentes) y `docs/evidencias/coste.md` (dato medido de Ivan, sin repartir por CR).
 4. Lecciones del CR2: contrastar enums y nulabilidad del esquema con el diccionario de la épica (el estado `ASIGNADA` salió como `EN_CURSO` en US-12 y la revisión v1 no lo vio); al añadir un tipo de tarea que cambia el recuento con la semilla, hacer grep de TODAS las aserciones sobre `listarTareas` y `tareasCreadas`; un `SPEC-DESVIADA` del implementador es mejor que inventar.
 5. Trailer de commit: los commits del `entregador` llevan `Co-Authored-By: Claude Haiku 5.5` en lugar de Sonnet 5.5 (el agente corre como Haiku); no se reescribieron commits subidos.
+
+## Puerta 2 · US-16 · us-16-cola-tomar-cancelar-tareas (2026-12-03)
+Rama: us-16-cola-tomar-cancelar-tareas. Aprobado por el usuario («aprobado»).
+1. Change `us-16-cola-tomar-cancelar-tareas` (`openspec/changes/us-16-cola-tomar-cancelar-tareas/`): un solo change que agrupa US-16 (#82), US-17 (#83) y US-21 (#87), historia principal US-16. Modifica la capacidad `tareas` (MODIFIED «Ejecutar el proceso de rebalanceo», con `tareasCanceladas` real; ADDED cola, tomar y cancelar) y añade requisitos a `interfaz-web`. Sin cambios de esquema, semilla ni dependencias.
+2. API: `GET /api/tareas?estado` (array sin envoltorio, solo `OPERARIO`, rol antes que filtro, `FILTRO_INVALIDO` 422) y `POST /api/tareas/:id/tomar` (rol → `TAREA_NO_ENCONTRADA` 404 → `TAREA_NO_PENDIENTE` 409 → `CUPO_OPERARIO` 409, en una transacción). El proceso de rebalanceo cancela primero las `PENDIENTE` obsoletas.
+3. Supuestos aceptados: `RECARGAR` obsoleta también se cancela (`[US-21] CA7`); una `PENDIENTE` de una estación inactiva no se evalúa ni se cancela (`[US-21] CA9`); escenarios añadidos `[US-16] CA10` y `CA11` y `[US-21] CA8`.
+4. Fuera de alcance: completar tareas (US-18 a US-20), W11 sobre US-49 (#62) y un botón en la interfaz para ejecutar el rebalanceo.
+5. La tarea 4.3 (prueba manual con u4) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
