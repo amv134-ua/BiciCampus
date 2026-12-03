@@ -47,8 +47,8 @@ describe('Rebalanceo: horario e idempotencia (API)', () => {
     insertarTarea('TA-0001', 'ASIGNADA', 'u4');
     const res = await ejecutar('u4');
     expect(res.status).toBe(200);
-    expect(res.body.tareasCreadas).toBe(0);
-    expect(listarTareas(db).filter((t) => t.estacionId === 'ST-07')).toHaveLength(1);
+    expect(res.body.tareasCreadas).toBe(2);
+    expect(listarTareas(db).filter((t) => t.tipo === 'REPONER' && t.estacionId === 'ST-07')).toHaveLength(1);
   });
 
   it('[US-14] CA3 ejecución a las 23:00: 200 con 0 y 0, sin tareas', async () => {
@@ -75,7 +75,7 @@ describe('Rebalanceo: horario e idempotencia (API)', () => {
   it('[US-14] CA6 a las 07:00 en punto el proceso se ejecuta', async () => {
     ahora = a(7, 0);
     await ejecutar('u4');
-    expect(listarTareas(db)).toMatchObject([{ tipo: 'REPONER', estacionId: 'ST-07', estado: 'PENDIENTE' }]);
+    expect(listarTareas(db).filter((t) => t.tipo === 'REPONER')).toMatchObject([{ tipo: 'REPONER', estacionId: 'ST-07', estado: 'PENDIENTE' }]);
   });
 
   it('[US-14] CA7 a las 22:00 en punto el proceso no se ejecuta', async () => {
@@ -94,17 +94,17 @@ describe('Rebalanceo: horario e idempotencia (API)', () => {
     expect(listarTareas(db)).toEqual([]);
   });
 
-  it('[US-14] CA9 un GESTOR puede ejecutar el proceso: 200 con tareasCreadas 1 (hoy solo REPONER) y 0 canceladas', async () => {
+  it('[US-14] CA9 un GESTOR puede ejecutar el proceso: 200 con tareasCreadas 3 (REPONER y 2 RECARGAR) y 0 canceladas', async () => {
     const res = await ejecutar('u5');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ tareasCreadas: 1, tareasCanceladas: 0 });
+    expect(res.body).toEqual({ tareasCreadas: 3, tareasCanceladas: 0 });
   });
 
   it('[US-14] CA10 una tarea HECHA no impide crear otra REPONER PENDIENTE', async () => {
     insertarTarea('TA-0001', 'HECHA', 'u4');
     const res = await ejecutar('u4');
-    expect(res.body.tareasCreadas).toBe(1);
-    const st07 = listarTareas(db).filter((t) => t.estacionId === 'ST-07');
+    expect(res.body.tareasCreadas).toBe(3);
+    const st07 = listarTareas(db).filter((t) => t.tipo === 'REPONER' && t.estacionId === 'ST-07');
     expect(st07.map((t) => t.estado).sort()).toEqual(['HECHA', 'PENDIENTE']);
   });
 });
