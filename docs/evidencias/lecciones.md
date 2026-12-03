@@ -1,5 +1,32 @@
 # Lecciones
 
+## Lecciones del sistema de agentes
+
+Una línea por lección de `.claude/memory/lecciones.md`, con el formato «qué pasó → qué cambiamos en el sistema». Las fechas son de 2026-12-03 salvo que se indique.
+
+- El revisor se bloqueó por árbol sucio y por falta de `vuelta_revision` → `/ciclo` commitea las decisiones de cada puerta antes de lanzar al revisor y pasa siempre `vuelta_revision`.
+- El implementador instaló dependencias sin pedir autorización, aunque su regla lo exigía → sin cambio en el sistema: queda registrado como incumplimiento de la regla del implementador; en el arreglo de `npm run dev` se descartó `concurrently` por ser una dependencia nueva sin autorización.
+- Un merge de `main` en la rama de historia no lleva `[US-n]` (US-1, `9d89d3e`) → la trazabilidad busca el commit de implementación, no el de merge.
+- US-23: el implementador cumplió el criterio pero no la decisión de diseño de atomicidad hasta que el revisor la señaló (H1, v1 RECHAZADO) → las decisiones de la Puerta 2 pasan al checklist del implementador, no solo los criterios Gherkin.
+- US-25: el orden de validación ya estaba implementado desde US-22 a US-24 y la historia solo añadió tests → sin cambio en el sistema: la historia se entregó solo con requisitos y tests de orden, y la lección queda anotada.
+- US-30: el valor provisional de excedidos (US-26) se sustituyó sin romper tests → las dependencias diferidas entre historias se anotan en la Puerta 3 de la historia anterior.
+- Se creyó que la decisión 4 de la Puerta 2 de US-23 no estaba aplicada y era falso → antes de abrir un change correctivo se comprueban spec y tests y se ejecutan, no solo las decisiones.
+- `/ciclo` bloqueó la lectura de `.claude/hints/` (regla 6) → el guardarraíl funcionó; la consulta se repitió sin esa ruta.
+- En `ui-e1-e2` el aviso de error quedaba fuera de pantalla y solo lo vio una persona → regla 4 de «Interfaz» (todo aviso visible, con scroll y foco) y verificación manual en navegador antes de la Puerta 3.
+- Se apuntó el pendiente para el «4-dic» siendo 3-dic → se comprueba la fecha actual antes de escribir fechas límite.
+- `npm run dev` no levantaba la web y los procesos hijos seguían tras parar la tarea → `scripts/dev.mjs` (API y web a la vez, Ctrl+C las para; PR #41).
+- Ningún agente comprobó los requisitos no funcionales de E0 (arranque con `npm install && npm run dev`) → el checklist del revisor debe incluirlos y probar el arranque real. Con un clon limpio la base arrancaba vacía: la API siembra si no hay estaciones (PR #73).
+- US-40: con un préstamo en curso no había forma de reportar una avería (el vehículo `EN_USO` no sale en ninguna ficha) → enmienda de la Puerta 2 y, al diseñar una pantalla, se comprueba desde dónde llega el usuario al dato en cada estado.
+- `Closes #a #b #c` solo cierra el primer issue → un `closes` por issue en las PR.
+- El entregador se paró con casillas manuales sin marcar (US-36, US-40) → se decide antes quién hace las pruebas manuales y se marcan con su resultado antes de lanzarlo.
+- En JSX un salto de línea se come el espacio («patinetesdisponibles») → test del texto de la pantalla.
+- `CREATE TABLE IF NOT EXISTS` no actualiza un `CHECK` existente → cambiar un enum exige migración en `crearEsquema` con test sobre la base antigua.
+- Los casos que la épica deja sin escenario (decisión 13 de E4) se resolvieron en la Puerta 2 con la opción más simple marcada en el `design.md` → el design marca los casos abiertos y la persona decide, en vez de inventarlos en el código.
+- Un `npm run dev` olvidado deja ocupados los puertos 3001 y 5173 → se paran antes de entregar o de pedir otra prueba.
+- Un comando de shell largo con comillas y varios ficheros falló entero → los ficheros largos se escriben con `Write`, uno por llamada.
+
+## Mejoras pendientes (hallazgos menores aceptados)
+
 ## Mejoras pendientes (hallazgos menores aceptados)
 
 - **US-6 · M1 (menor, no bloqueante).** El manejador de errores de `apps/api/src/app.ts` solo traduce `entity.parse.failed` a `422 PETICION_INVALIDA`. Otros errores del analizador de cuerpo (p. ej. cuerpo demasiado grande o codificación no soportada) salen con la respuesta por defecto de Express. Está fuera del alcance de la spec de `zonas`. Aceptado por una persona en la Puerta 3 de US-6 (`.claude/memory/decisiones.md`). Mejora futura: generalizar el manejador a cualquier error con `type` de body-parser. Origen: `docs/trabajo/revision-US-6-v1.md`.
