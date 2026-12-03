@@ -638,6 +638,15 @@ Pedido expresamente por el usuario («b, haz el cierre de CR2») tras ver el pre
 4. Lecciones del CR2: contrastar enums y nulabilidad del esquema con el diccionario de la épica (el estado `ASIGNADA` salió como `EN_CURSO` en US-12 y la revisión v1 no lo vio); al añadir un tipo de tarea que cambia el recuento con la semilla, hacer grep de TODAS las aserciones sobre `listarTareas` y `tareasCreadas`; un `SPEC-DESVIADA` del implementador es mejor que inventar.
 5. Trailer de commit: los commits del `entregador` llevan `Co-Authored-By: Claude Haiku 5.5` en lugar de Sonnet 5.5 (el agente corre como Haiku); no se reescribieron commits subidos.
 
+## Puerta 2 · US-49 · us-49-cr2-kpi-tareas (2026-12-03)
+Rama: us-49-cr2-kpi-tareas (sale de main). Aprobado por el usuario («aprobado»).
+1. Change `us-49-cr2-kpi-tareas` (`openspec/changes/us-49-cr2-kpi-tareas/`): W11 de CR2 sobre US-49 (issue #62, ya cerrado; escenarios CA9 a CA14 de `docs/trabajo/historias-CR2.md`). Capacidad `panel`: requisito MODIFIED «Forma de la respuesta del panel» y ADDED «Tareas abiertas» y «Tiempo medio de resolución»; `interfaz-web`: ADDED con los indicadores. Sin cambios de esquema, semilla ni dependencias; no depende de US-18.
+2. Campos nuevos de `GET /api/panel`: `tareasAbiertas` (PENDIENTE + ASIGNADA) y `tiempoMedioResolucionMin` (media de `hechaEn − creadaEn` de las HECHA con `hechaEn` estrictamente posterior a ahora − 168 h; minutos enteros, mitad hacia arriba, aritmética entera sobre la media de las duraciones; 0 sin tareas). Los campos existentes no cambian.
+3. Cambio aceptado en un test existente: la aserción de `[US-49] CA1` en `panel.api.test.ts` (lista `CAMPOS` y `toEqual`) incluye los dos campos nuevos con valor 0. Debe constar en la Puerta 3 y en la PR.
+4. Escenario añadido `[US-49] CA15` (las tareas que no están HECHA no cuentan); los de pantalla se nombran `[US-49] UI …` (el `CA14` de la historia).
+5. La PR usa `Refs #62` (el issue ya está cerrado). `tipo_pr: cr` + `CR2`.
+6. La tarea 3.2 (prueba manual con u5) la resuelve el usuario en la Puerta 3: el implementador no la marca. Si la PR de US-18 no está en `main`, solo se prueba «Tareas abiertas».
+
 ## Puerta 2 · US-18 · us-18-completar-tareas (2026-12-03)
 Rama: us-18-completar-tareas (sale de us-16-cola-tomar-cancelar-tareas, PR #92). Aprobado por el usuario («aprobado»).
 1. Change `us-18-completar-tareas` (`openspec/changes/us-18-completar-tareas/`): change B1 de CR2, agrupa US-18 (#84), US-19 (#85) y US-20 (#86), historia principal US-18. Añade requisitos a las capacidades `tareas` e `interfaz-web` (solo ADDED). Sin cambios de esquema, semilla ni dependencias. W11 sobre US-49 (#62) queda para otro change.
@@ -664,3 +673,9 @@ Rama: us-16-cola-tomar-cancelar-tareas. Veredicto APROBADO (docs/trabajo/revisio
 ## Puerta 3 · US-16 · us-16-cola-tomar-cancelar-tareas · aclaración (2026-12-03)
 1. El entregador se paró (`BLOQUEADO`, 7 de 8 tareas) por la casilla 4.3 sin marcar. El usuario comunicó expresamente el resultado de la prueba manual: «hecha y pasa»; probado en navegador. Resultado: el rebalanceo crea 3 `RECARGAR` y una `REPONER` `MEDIA` de cantidad 4 en ST-07; la cola sale ordenada; tomar 3 tareas y la cuarta da `CUPO_OPERARIO` a la vista y sigue `PENDIENTE`; 360 px sin desbordamiento.
 2. Se marca la 4.3 en `tasks.md` con ese resultado y su origen, y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-16 en lo relativo a la casilla.
+
+## Puerta 3 · US-18 · us-18-completar-tareas (2026-12-03)
+Rama: us-18-completar-tareas. Veredicto APROBADO (docs/trabajo/revision-US-18-v1.md, vuelta 1) aceptado por el usuario («aprobado»).
+1. Hallazgos menores aceptados como no bloqueantes: MENOR-1 (rama `!e.destino` casi inalcanzable en `validarMovimiento`) y MENOR-2 (el mensaje de `NO_ES_TITULAR` en `errores.ts` es ahora genérico: «el préstamo o la tarea»). Cambio del helper `abrir` de `SeccionTareas.test.tsx` (`GET /api/estaciones` con 4 estaciones y parámetro `usuario`) aceptado: no borra ni debilita ninguna aserción.
+2. Tarea 4.3 (prueba manual con u4) hecha por Andrés el 3-dic-2026 con `npm run dev` y pasa: completar una `REPONER` con bicis de otra estación, el error sale a la vista, una `RECARGAR` deja la batería al 100 % y a 360 px no hay desbordamiento. Se marca la 4.3 en `tasks.md` con ese resultado y se archiva sin excepción.
+3. La PR usa `Closes #84`, `Closes #85` y `Closes #86` (un `closes` por issue). `tipo_pr: cr` + `CR2`. No se fusiona: solo con «mergea» expreso del usuario.

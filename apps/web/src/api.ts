@@ -103,6 +103,11 @@ export interface Tarea {
   hechaEn: string | null;
 }
 
+export type CuerpoCompletar =
+  | { origenId: string; vehiculoIds: string[] }
+  | { destinoId: string; vehiculoIds: string[] }
+  | { estacionId: string };
+
 export interface Filtros {
   tipo?: string;
   estacionId?: string;
@@ -185,6 +190,11 @@ export function crearApi(fetchFn: FetchFn, usuarioId: string) {
     incidencias: () => pedir<Incidencia[]>('/api/incidencias'),
     tareas: () => pedir<Tarea[]>('/api/tareas'),
     tomarTarea: (id: string) => pedir<Tarea>(`/api/tareas/${encodeURIComponent(id)}/tomar`, { method: 'POST' }),
+    completarTarea: (id: string, cuerpo?: CuerpoCompletar) =>
+      pedir<Tarea>(`/api/tareas/${encodeURIComponent(id)}/completar`, {
+        method: 'POST',
+        ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
+      }),
     cambiarEstadoIncidencia: (id: string, estado: 'EN_REPARACION' | 'RESUELTA') =>
       pedir<Incidencia>(`/api/incidencias/${encodeURIComponent(id)}`, {
         method: 'PATCH',

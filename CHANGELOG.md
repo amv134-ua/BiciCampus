@@ -64,3 +64,6 @@
 - [US-16] Consultar la cola de tareas por urgencia (#82) · change us-16-cola-tomar-cancelar-tareas
 - [US-17] Tomar una tarea (#83) · change us-16-cola-tomar-cancelar-tareas
 - [US-21] Cancelar las tareas pendientes que ya no hacen falta (#87) · change us-16-cola-tomar-cancelar-tareas
+- [US-18] Completar una tarea de reposición (#84) · change us-18-completar-tareas
+- [US-19] Completar una tarea de retirada (#85) · change us-18-completar-tareas
+- [US-20] Completar tareas de recogida y de recarga (#86) · change us-18-completar-tareas

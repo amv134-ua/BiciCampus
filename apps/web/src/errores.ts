@@ -11,7 +11,7 @@ export const MENSAJES: Record<string, string> = {
   PRESTAMO_ACTIVO: 'Ya tienes un préstamo en curso. Devuélvelo antes de coger otro vehículo.',
   BATERIA_INSUFICIENTE: 'El patinete tiene menos del 20 % de batería. Elige otro vehículo.',
   RESERVA_CADUCADA: 'Tu reserva ha caducado. Reserva de nuevo el vehículo.',
-  NO_ES_TITULAR: 'Solo el titular del préstamo puede devolver el vehículo.',
+  NO_ES_TITULAR: 'Solo el titular puede hacerlo: el préstamo o la tarea pertenecen a otra persona.',
   PRESTAMO_NO_EN_CURSO: 'El préstamo ya no está en curso.',
   ESTACION_NO_OPERATIVA: 'La estación no está operativa. Elige otra estación.',
   ESTACION_LLENA: 'La estación no tiene docks libres. Elige otra estación.',
@@ -26,6 +26,8 @@ export const MENSAJES: Record<string, string> = {
   TAREA_NO_PENDIENTE: 'La tarea ya no está pendiente: otra persona la ha tomado o ha cambiado. Recarga la cola.',
   CUPO_OPERARIO: 'Ya tienes 3 tareas asignadas, que es el máximo. Termina alguna antes de tomar otra.',
   TAREA_NO_ENCONTRADA: 'La tarea no existe. Recarga la cola.',
+  TAREA_NO_ASIGNADA: 'La tarea no está asignada: tómala antes de completarla. Recarga la cola.',
+  VEHICULOS_INSUFICIENTES: 'Indica al menos un vehículo para completar la tarea.',
 };
 
 export const SIN_CONEXION = 'SIN_CONEXION';

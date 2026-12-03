@@ -45,6 +45,20 @@ describe('errores', () => {
     expect(textos.size).toBe(3);
   });
 
+  it('[US-18] UI Cada código de completar tiene mensaje propio', () => {
+    const textos = new Set<string>();
+    const codigos = ['TAREA_NO_ASIGNADA', 'NO_ES_TITULAR', 'VEHICULOS_INSUFICIENTES', 'VEHICULO_NO_DISPONIBLE', 'ESTACION_LLENA', 'PETICION_INVALIDA'];
+    for (const c of codigos) {
+      const m = mensajeDeError(c, 'de la API');
+      expect(MENSAJES[c], c).toBeDefined();
+      expect(m).not.toBe(c);
+      expect(m).not.toBe('de la API');
+      expect(m.length).toBeGreaterThan(10);
+      textos.add(m);
+    }
+    expect(textos.size).toBe(codigos.length);
+  });
+
   it('[US-47] UI Cada código de la cola tiene mensaje propio', () => {
     for (const c of ['TRANSICION_INVALIDA', 'INCIDENCIA_NO_ENCONTRADA']) {
       const m = mensajeDeError(c, 'de la API');
