@@ -2,9 +2,9 @@
 
 ## 1. Bloqueo y semilla de u3 (US-36)
 
-- [ ] 1.1 Añadir `finBloqueo` y `contarExcesos30Dias` en `apps/api/src/domain/bloqueo.ts` (coherentes con `usuarioBloqueado`) y tests de dominio `[US-36] CA1` a `CA6` y de recuento de 30 días, con 30 días exactos incluidos; verificar con `npx vitest run apps/api/test/bloqueo.domain.test.ts`.
-- [ ] 1.2 Sembrar en `db/seed.ts` los dos préstamos excedidos de u3 (ids `PR-S001`/`PR-S002`, `fin` el 2-nov y el 20-nov a las 10:00 Europe/Madrid, `inicio` a las 21:00 de la noche anterior, 780 minutos, `importeCent` 600, `recargoCent` 500, bono `BASICO`) y ampliar `seed.test.ts`; verificar con `npx vitest run apps/api/test/seed.test.ts` y que el resto de tests siguen en verde.
-- [ ] 1.3 Test de API `apps/api/test/bloqueo.api.test.ts` con los escenarios `[US-36] CA1` a `CA6` de la spec `prestamos` (desbloquear con el reloj inyectado); verificar que pasan.
+- [x] 1.1 Añadir `finBloqueo` y `contarExcesos30Dias` en `apps/api/src/domain/bloqueo.ts` (coherentes con `usuarioBloqueado`) y tests de dominio `[US-36] CA1` a `CA6` y de recuento de 30 días, con 30 días exactos incluidos; verificar con `npx vitest run apps/api/test/bloqueo.domain.test.ts`.
+- [x] 1.2 Sembrar en `db/seed.ts` los dos préstamos excedidos de u3 (ids `PR-S001`/`PR-S002`, `fin` el 2-nov y el 20-nov a las 10:00 Europe/Madrid, `inicio` a las 21:00 de la noche anterior, 780 minutos, `importeCent` 600, `recargoCent` 500, bono `BASICO`) y ampliar `seed.test.ts`; verificar con `npx vitest run apps/api/test/seed.test.ts` y que el resto de tests siguen en verde.
+- [x] 1.3 Test de API `apps/api/test/bloqueo.api.test.ts` con los escenarios `[US-36] CA1` a `CA6` de la spec `prestamos` (desbloquear con el reloj inyectado); verificar que pasan.
 
 ## 2. Contratar bono (US-37)
 

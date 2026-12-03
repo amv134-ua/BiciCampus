@@ -17,7 +17,8 @@ beforeEach(() => {
 });
 
 const estado = (id: string) => (db.prepare('SELECT estado FROM vehiculo WHERE id = ?').get(id) as { estado: string }).estado;
-const nPrestamos = () => (db.prepare('SELECT COUNT(*) AS n FROM prestamo').get() as { n: number }).n;
+// Cuenta los préstamos creados por el test, sin los excesos sembrados de u3 (PR-S…).
+const nPrestamos = () => (db.prepare("SELECT COUNT(*) AS n FROM prestamo WHERE id NOT LIKE 'PR-S%'").get() as { n: number }).n;
 const desbloquear = (id: string, usuario?: string) => {
   const r = request(app).post(`/api/vehiculos/${id}/desbloquear`);
   return usuario ? r.set('X-Usuario-Id', usuario) : r;
@@ -50,7 +51,7 @@ describe('POST /api/vehiculos/:id/desbloquear', () => {
     expect(estado('B-001')).toBe('EN_USO');
     const v = db.prepare("SELECT estacion_id AS e FROM vehiculo WHERE id = 'B-001'").get() as { e: string | null };
     expect(v.e).toBeNull();
-    const p = db.prepare('SELECT estado, estacion_origen_id AS o, inicio FROM prestamo').get();
+    const p = db.prepare("SELECT estado, estacion_origen_id AS o, inicio FROM prestamo WHERE id = 'PR-0001'").get();
     expect(p).toEqual({ estado: 'EN_CURSO', o: 'ST-01', inicio: '2026-12-01T08:10:00.000Z' });
   });
 

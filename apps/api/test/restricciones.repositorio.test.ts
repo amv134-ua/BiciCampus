@@ -8,6 +8,8 @@ let db: Database.Database;
 beforeEach(() => {
   db = new Database(':memory:');
   sembrar(db);
+  // Dado: u3 sin los excesos sembrados (US-36), para comprobar cada caso por separado.
+  db.exec("DELETE FROM prestamo WHERE id LIKE 'PR-S%'");
 });
 
 const insertar = (id: string, inicio: string, fin: string | null, excedido: number) =>

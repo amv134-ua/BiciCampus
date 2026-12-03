@@ -12,7 +12,8 @@ beforeEach(() => {
   sembrar(db);
 });
 
-const n = () => (db.prepare('SELECT COUNT(*) AS n FROM prestamo').get() as { n: number }).n;
+// Cuenta los préstamos creados por el test, sin los excesos sembrados de u3 (PR-S…).
+const n = () => (db.prepare("SELECT COUNT(*) AS n FROM prestamo WHERE id NOT LIKE 'PR-S%'").get() as { n: number }).n;
 const datos = (vehiculo: string, estacion: string, usuario: string) => {
   const { codigo: _c, ...resto } = nuevoPrestamo({ id: vehiculo, estacionId: estacion }, usuario, AHORA, 'x');
   return resto;
