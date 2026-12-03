@@ -421,3 +421,10 @@ Aprobada expresamente por el usuario el 3-dic-2026: «Aprobado con la agrupació
 15. Disponibilidad con denominador 0: 0,0 %; la API devuelve el número y la pantalla lo formatea con coma.
 16. Pantallas por rol: «Panel de flota» solo para GESTOR y «Cola del operario» solo para OPERARIO, en rutas distintas.
 17. Agrupación para programar, 3 changes: (A) reportar, US-40 a US-45; (B) cola del operario, US-46 a US-48; (C) panel de flota, US-49 a US-52. Por indicación del usuario, tras la planificación no se empieza ningún change.
+
+## Pruebas manuales pendientes cerradas (2026-12-03)
+Pedido expresamente por el usuario; no pasa por las puertas.
+1. Tarea 8.2 de `ui-e1-e2` (PR #40): reservar, desbloquear, recargar y devolver con u1 usando la API real, hecha por una persona hoy: OK. Cierra el pendiente de la Puerta 2 (enmienda) y de la Puerta 3 de US-1 · `ui-e1-e2`.
+2. Tarea 4.2 de `us-31-tarifas` (PR #51): devolución con importe en la API real: bici 0 €, patinete con importe y bono Plus de u2 al 50 %, hecha por una persona hoy: OK. Cierra el pendiente de la Puerta 3 de US-31.
+3. `npm run dev` arranca API y web, y Ctrl+C las para (confirmado en un terminal interactivo): cierra el pendiente del arreglo de la PR #41.
+4. Se quita el `PENDIENTE` de ambas en `docs/evidencias/trazabilidad.md`; comentario con el resultado en las PR #40 y #51.
