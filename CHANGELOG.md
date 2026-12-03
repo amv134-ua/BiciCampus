@@ -32,3 +32,7 @@
 - [US-33] Aplicar el bono vigente al inicio del préstamo (#44) · change us-31-tarifas
 - [US-34] Limitar el cobro al tope diario (#45) · change us-31-tarifas
 - [US-35] Aplicar el recargo por exceso de uso (#46) · change us-31-tarifas
+- [US-36] Bloquear al usuario por excesos reiterados (#47) · change us-36-bonos-y-cuenta
+- [US-37] Contratar un bono (#48) · change us-36-bonos-y-cuenta
+- [US-38] Consultar el bloqueo y los cargos del día en Mi cuenta (#49) · change us-36-bonos-y-cuenta
+- [US-39] Consultar bono, viaje en curso e historial en Mi cuenta (#50) · change us-36-bonos-y-cuenta
