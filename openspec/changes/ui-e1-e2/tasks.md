@@ -35,6 +35,12 @@
 - [x] 8.1 Crear `estilos.css` (una columna por defecto, `@media (min-width: …)` para pantallas anchas, botones de al menos 44 px de alto, foco visible, semáforo con texto, paleta con contraste de al menos 4,5:1), cargarlo desde `main.tsx` y montar `App` con el cliente real. Verificar con `npm run build -w apps/web` y con `[US-1] UI Todos los controles tienen nombre accesible`, `[US-1] UI El contraste de la paleta cumple AA` (calcula la relación de contraste de los pares de color de la hoja de estilos) y `[US-1] UI La hoja de estilos se adapta a pantallas estrechas` (comprueba `meta viewport`, `@media` y la altura mínima de los botones).
 - [ ] 8.2 Ejecutar `npm test` y `npm run build` en la raíz y verificar que ambos terminan en verde, con los tests de la API intactos; arrancar `npm run seed` y `npm run dev` y comprobar a mano el flujo u1: ver estaciones → buscar → reservar → desbloquear → recargar la página → devolver. Repetir con una ventana de 360 px de ancho y comprobar que no hay desbordamiento horizontal (escenario `[US-1] UI Sin desbordamiento horizontal en móvil`, verificación manual: jsdom no calcula el diseño).
 
+## 9. Correcciones tras la verificación manual (enmienda de la Puerta 2)
+
+- [ ] 9.1 Llevar el aviso de error a la vista: cuando `AvisoError` aparece o cambia, hacer `scrollIntoView` y darle el foco (`tabIndex={-1}` + `focus()`), sin cambiar su texto ni su `role="alert"`. Verificar con `[US-23] UI El aviso de error queda a la vista` y `[US-23] UI Un segundo error también queda a la vista` (el test sustituye `Element.prototype.scrollIntoView` por `vi.fn()`, comprueba que se llama y que `document.activeElement` es el aviso) y con que los 33 tests anteriores siguen en verde.
+- [ ] 9.2 Singular correcto en los recuentos de la lista y de la ficha («1 bici», «1 patinete», «0 patinetes», «10 bicis»), con una función única de pluralización. Verificar con `[US-1] UI Singular con una sola unidad` (CPI con 1 bici y 1 patinete) y con que los tests de «Cada estación muestra su disponibilidad» siguen en verde.
+- [ ] 9.3 Ejecutar `npm test` y `npm run build` en la raíz y verificar que ambos terminan en verde. La tarea 8.2 NO se marca aquí: la prueba de reservar, desbloquear y devolver con la API real queda pendiente para el 4-dic-2026 después de las 07:00.
+
 ## Workflow follow-up
 
 - Revisión independiente, Puerta 3, archivado del change (`openspec archive ui-e1-e2 --yes`) y PR con `Refs #1 #2 #3 #4 #5 #20 #21 #22 #23 #24 #25 #26 #27 #28`.

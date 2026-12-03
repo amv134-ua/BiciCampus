@@ -19,7 +19,12 @@ La interfaz SHALL mostrar en todas las pantallas una cabecera con el título «B
 - **THEN** la petición lleva `X-Usuario-Id: u2`
 
 ### Requirement: Lista de estaciones
-La interfaz SHALL mostrar, con `GET /api/estaciones`, una fila por estación en el orden recibido con su nombre, las bicis y los patinetes disponibles, los docks libres y el semáforo (`NORMAL`, `VACIA` o `LLENA`) como texto además de color, y un botón «Ver».
+La interfaz SHALL mostrar, con `GET /api/estaciones`, una fila por estación en el orden recibido con su nombre, las bicis y los patinetes disponibles, los docks libres y el semáforo (`NORMAL`, `VACIA` o `LLENA`) como texto además de color, y un botón «Ver». Los recuentos SHALL usar el singular con una unidad («1 bici», «1 patinete») y el plural en los demás casos («0 patinetes», «10 bicis»), en toda la interfaz.
+
+#### Scenario: [US-1] UI Singular con una sola unidad
+- **GIVEN** que la API devuelve CPI con 1 bici y 1 patinete disponibles
+- **WHEN** se muestra la lista
+- **THEN** la fila de CPI muestra «1 bici» y «1 patinete», y no «1 bicis» ni «1 patinetes»
 
 #### Scenario: [US-1] UI Cada estación muestra su disponibilidad
 - **GIVEN** que la API devuelve Ágora con 10 bicis, 4 patinetes, 2 docks libres y semáforo `NORMAL`
@@ -133,6 +138,19 @@ Cuando una operación de la API responde con `{ code, message }`, la interfaz SH
 - **GIVEN** que la petición falla sin respuesta de la API
 - **WHEN** se pulsa «Reservar (10 min)»
 - **THEN** se muestra un aviso de que no se pudo contactar con el servidor
+
+### Requirement: El aviso de error queda a la vista
+Cuando aparece un aviso de error, la interfaz SHALL desplazar la página hasta él y darle el foco del teclado, aunque la acción se haya pulsado en una parte baja de la página. Un aviso que ya está en pantalla y se reemplaza por otro SHALL conservar este comportamiento.
+
+#### Scenario: [US-23] UI El aviso de error queda a la vista
+- **GIVEN** un vehículo de la parte baja de la lista y que la API responde 409 `BATERIA_INSUFICIENTE` al desbloquearlo
+- **WHEN** se pulsa «Desbloquear» en ese vehículo
+- **THEN** se hace scroll hasta el aviso (`scrollIntoView`) y el aviso recibe el foco (`document.activeElement`)
+
+#### Scenario: [US-23] UI Un segundo error también queda a la vista
+- **GIVEN** que ya se muestra un aviso de error y la API responde otro error a la siguiente acción
+- **WHEN** se pulsa otra acción que falla
+- **THEN** el aviso nuevo se muestra, se hace scroll hasta él y recibe el foco
 
 ### Requirement: Catálogo de mensajes de E1 y E2
 La interfaz SHALL tener un mensaje en castellano, distinto del código, para cada código de error de E1 y E2: `FILTRO_INVALIDO`, `ESTACION_NO_ENCONTRADA`, `ROL_NO_AUTORIZADO`, `VEHICULO_NO_ENCONTRADO`, `PRESTAMO_NO_ENCONTRADO`, `PETICION_INVALIDA`, `FUERA_DE_SERVICIO`, `VEHICULO_NO_DISPONIBLE`, `USUARIO_BLOQUEADO`, `PRESTAMO_ACTIVO`, `BATERIA_INSUFICIENTE`, `RESERVA_CADUCADA`, `NO_ES_TITULAR`, `PRESTAMO_NO_EN_CURSO`, `ESTACION_NO_OPERATIVA` y `ESTACION_LLENA`.

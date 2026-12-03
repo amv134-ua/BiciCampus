@@ -50,3 +50,9 @@ Todos los errores de negocio son `{ code, message }`. Ver `proposal.md` para la 
 - [Catálogo de mensajes duplicado respecto a la API] → solo se usa por código; si la API añade uno nuevo, se muestra su `message` (escenario de código desconocido).
 - [El contador con `setInterval` hace los tests frágiles] → `ahora` inyectable y `vi.useFakeTimers()` solo en el test del contador.
 - [Sin recuperar la reserva vigente tras recargar] → aceptado y documentado arriba; no se inventa un endpoint.
+- [Reservar, desbloquear y devolver no se han probado con la API real: la verificación manual del 3-dic-2026 fue fuera del horario 07:00–22:00 y la API responde `FUERA_DE_SERVICIO`, correcto según E2 R1] → pendiente documentado: se prueba el 4-dic-2026 después de las 07:00 (la tarea 8.2 sigue sin marcar hasta entonces) y debe constar en la Puerta 3 y en la PR. Los flujos con éxito solo están cubiertos por tests con `fetch` simulado.
+- [Aviso de error fuera de pantalla] → se pinta en un único sitio (arriba) y se lleva a la vista con `scrollIntoView` y foco (`tabIndex={-1}` + `focus()`) cada vez que aparece o cambia; alternativa descartada: un aviso por vehículo (duplica el componente y el estado). `scrollIntoView` no existe en jsdom y el test lo sustituye por un `vi.fn()`.
+
+## Enmienda tras la revisión v2 (2026-12-03)
+
+Tras la verificación manual se añaden, a petición del usuario (Puerta 2, enmienda): el requisito «El aviso de error queda a la vista» y el singular correcto de los recuentos («1 bici», «1 patinete»). Los escenarios nuevos son `[US-23] UI El aviso de error queda a la vista`, `[US-23] UI Un segundo error también queda a la vista` y `[US-1] UI Singular con una sola unidad`.
