@@ -389,3 +389,10 @@ Rama: us-36-bonos-y-cuenta. Pedida expresamente por el usuario tras la verificac
 4. Corrección 2: el aviso de un exceso dice «Llevas 1 exceso de uso en los últimos 30 días. Al segundo: 7 días bloqueada.» (US-38 CA4 y el wireframe).
 5. Corrección 3: con el historial vacío se muestra «Aún no has hecho ningún viaje».
 6. Cambio de spec (`interfaz-web` del change), design y tasks (4.4 a 4.6) + código + tests. Es la vuelta 2 de corrección implementador↔revisor de este change; no habrá una tercera.
+
+## Puerta 3 · US-36 · us-36-bonos-y-cuenta (2026-12-03)
+Rama: us-36-bonos-y-cuenta. Veredicto APROBADO (docs/trabajo/revision-US-36-v2.md, vuelta 2; la vuelta 1 es docs/trabajo/revision-US-36-v1.md, también APROBADO) aceptado por el usuario («Aprobado»).
+1. Hallazgos menores aceptados por el usuario: M1 (línea larga del historial en `MiCuenta.tsx`) y H1 a H4 de la v1 (excesos duplicados en `restricciones.api.test.ts`, «Fecha de fin» como `type="text"`, botón «Volver a estaciones» fuera de la spec, mensaje de `NO_ES_TITULAR` que habla de préstamos). Mejoras futuras, sin bloquear.
+2. Tarea 4.3 (prueba manual) hecha por el usuario el 3-dic-2026 con u1, u2 y u3, contratar bono (`FECHA_NO_PERMITIDA` y `BONO_YA_ACTIVO`) y 360 px; los tres fallos que encontró (fechas dd/mm/aaaa, aviso «Al segundo: 7 días bloqueada», historial vacío) están corregidos y revisados en la v2. La casilla 4.3 sigue sin marcar en `tasks.md`; debe constar en la PR que la hizo una persona.
+3. La PR usa `Closes #47 #48 #49 #50` solo si el entregador no ve cambios de requisitos pendientes sobre esas historias (comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
+4. Con este change se completan las historias de E3 (US-31 a US-39).
