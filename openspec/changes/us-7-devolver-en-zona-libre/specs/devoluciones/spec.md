@@ -55,9 +55,14 @@ Una petición sin cabecera `X-Usuario-Id` o con un usuario desconocido SHALL res
 - **WHEN** se devuelve ese préstamo sin cabecera `X-Usuario-Id`
 - **THEN** la respuesta es 422 con `code` `ROL_NO_AUTORIZADO` y el préstamo sigue `EN_CURSO`
 
-#### Scenario: Cuerpo sin estación ni zona
+#### Scenario: Cuerpo sin estación
 - **GIVEN** que u1 tiene B-001 en curso
 - **WHEN** u1 devuelve el préstamo con un cuerpo vacío
+- **THEN** la respuesta es 422 con `code` `PETICION_INVALIDA` y B-001 sigue `EN_USO`
+
+#### Scenario: Cuerpo con estación y zona a la vez
+- **GIVEN** que u1 tiene B-001 en curso
+- **WHEN** u1 devuelve el préstamo indicando a la vez `estacionId` ST-02 y `zonaId` Z-01
 - **THEN** la respuesta es 422 con `code` `PETICION_INVALIDA` y B-001 sigue `EN_USO`
 
 ### Requirement: Orden de validación al devolver
