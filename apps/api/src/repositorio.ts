@@ -44,12 +44,15 @@ import {
 } from './domain/incidencias.js';
 import {
   calcularDisponibilidad as calcularDisponibilidadFlota,
+  contarTareasAbiertas,
   contarViajesHoy,
   desgloseIncidencias,
   ingresosHoyCent,
+  tiempoMedioResolucionMin,
   topSalidas,
   type IncidenciaPanel,
   type PrestamoPanel,
+  type TareaPanel,
   type VehiculoPanel,
 } from './domain/panel.js';
 import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
@@ -742,6 +745,8 @@ export interface DatosPanel {
   ingresosHoyCent: number;
   incidenciasAbiertas: { total: number; graves: number; leves: number };
   topEstaciones: { estacionId: string; nombre: string; salidas: number }[];
+  tareasAbiertas: number;
+  tiempoMedioResolucionMin: number;
 }
 
 /** Indicadores del panel de flota en el instante `ahora`, leídos en una sola transacción. */
@@ -755,6 +760,7 @@ export function datosDelPanel(db: Database.Database, ahora: Date): DatosPanel {
       )
       .all() as PrestamoPanel[];
     const incidencias = db.prepare('SELECT estado, gravedad FROM incidencia').all() as IncidenciaPanel[];
+    const tareas = db.prepare('SELECT estado, creada_en AS creadaEn, hecha_en AS hechaEn FROM tarea').all() as TareaPanel[];
     const nombres = new Map(
       (db.prepare('SELECT id, nombre FROM estacion').all() as { id: string; nombre: string }[]).map((e) => [e.id, e.nombre]),
     );
@@ -768,6 +774,8 @@ export function datosDelPanel(db: Database.Database, ahora: Date): DatosPanel {
       ingresosHoyCent: ingresosHoyCent(prestamos, hoy),
       incidenciasAbiertas: desgloseIncidencias(incidencias),
       topEstaciones: topSalidas(prestamos, ahora).map((s) => ({ ...s, nombre: nombres.get(s.estacionId) ?? s.estacionId })),
+      tareasAbiertas: contarTareasAbiertas(tareas),
+      tiempoMedioResolucionMin: tiempoMedioResolucionMin(tareas, ahora),
     };
   });
   return tx();

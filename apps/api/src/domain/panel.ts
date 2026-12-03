@@ -31,7 +31,39 @@ export interface SalidasEstacion {
   salidas: number;
 }
 
+export interface TareaPanel {
+  estado: string;
+  creadaEn: string;
+  hechaEn: string | null;
+}
+
 const SIETE_DIAS_MS = 7 * 24 * 60 * 60 * 1000;
+const MINUTO_MS = 60 * 1000;
+
+/** Tareas PENDIENTE o ASIGNADA, de cualquier fecha. */
+export function contarTareasAbiertas(tareas: readonly TareaPanel[]): number {
+  return tareas.filter((t) => t.estado === 'PENDIENTE' || t.estado === 'ASIGNADA').length;
+}
+
+/**
+ * Media de hechaEn − creadaEn de las tareas HECHA con hechaEn estrictamente posterior a ahora − 168 h,
+ * en minutos enteros (mitad hacia arriba, aritmética entera sobre la media). 0 si no hay ninguna.
+ */
+export function tiempoMedioResolucionMin(tareas: readonly TareaPanel[], ahora: Date): number {
+  const desde = ahora.getTime() - SIETE_DIAS_MS;
+  let suma = 0;
+  let n = 0;
+  for (const t of tareas) {
+    if (t.estado !== 'HECHA' || t.hechaEn === null) continue;
+    const fin = new Date(t.hechaEn).getTime();
+    if (fin > desde) {
+      suma += fin - new Date(t.creadaEn).getTime();
+      n++;
+    }
+  }
+  if (n === 0) return 0;
+  return Math.floor((2 * suma + n * MINUTO_MS) / (2 * n * MINUTO_MS));
+}
 
 /** Disponibles ÷ operativos (total menos AVERIADO), en % con un decimal (mitad hacia arriba); 0 si no hay operativos. */
 export function calcularDisponibilidad(vehiculos: readonly VehiculoPanel[]): Disponibilidad {
