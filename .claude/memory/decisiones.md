@@ -452,3 +452,6 @@ Rama: us-40-reportar-incidencias. Veredicto APROBADO (docs/trabajo/revision-US-4
 2. Pruebas manuales: la 4.4 la hizo el usuario con `npm run dev` (casos 1 a 5 OK; el caso 6 falló y se corrigió en la enmienda). El usuario no ha comunicado el resultado de repetir el caso 6 (tarea 4.7) tras la corrección; las casillas 4.4 y 4.7 siguen sin marcar y debe constar en la PR que esa repetición queda pendiente de una persona.
 3. La PR usa `Closes #53 #54 #55 #56 #57 #58` solo si el entregador no ve cambios de requisitos pendientes sobre esas historias (comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
 4. Con este change se completa el change A de E4 (US-40 a US-45). Siguiente, por indicación del usuario: change C (panel, US-49 a US-52) antes que el B, porque CR2 necesita el panel.
+
+## Puerta 3 · US-40 · us-40-reportar-incidencias · aclaración (2026-12-03)
+1. El entregador se paró (`BLOQUEADO`, 13 de 15 tareas) por las casillas 4.4 y 4.7 sin marcar. El usuario eligió hacer la prueba: la repitió con `npm run dev` y comunicó «hecha la prueba, todo OK». Se marcan 4.4 y 4.7 en `tasks.md` como hechas por una persona el 3-dic-2026 y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-40 en lo relativo a las casillas.
