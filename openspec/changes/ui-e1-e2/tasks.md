@@ -2,7 +2,7 @@
 
 ## 1. Preparación de Vitest en apps/web
 
-- [ ] 1.1 Añadir a `apps/web/package.json` las devDependencies `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event` y `@testing-library/jest-dom`, el script `"test": "vitest run"`, y la sección `test` (`environment: 'jsdom'`, `setupFiles`) en `vite.config.ts` con `defineConfig` de `vitest/config`. Verificar con `npm install` y `npm test -w apps/web` ejecutando un test mínimo de render de `<h1>BiciCampus</h1>`.
+- [x] 1.1 Añadir a `apps/web/package.json` las devDependencies `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event` y `@testing-library/jest-dom`, el script `"test": "vitest run"`, y la sección `test` (`environment: 'jsdom'`, `setupFiles`) en `vite.config.ts` con `defineConfig` de `vitest/config`. Verificar con `npm install` y `npm test -w apps/web` ejecutando un test mínimo de render de `<h1>BiciCampus</h1>`.
 
 ## 2. Cliente de la API y errores
 
