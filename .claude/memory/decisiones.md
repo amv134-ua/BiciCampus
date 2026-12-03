@@ -396,3 +396,6 @@ Rama: us-36-bonos-y-cuenta. Veredicto APROBADO (docs/trabajo/revision-US-36-v2.m
 2. Tarea 4.3 (prueba manual) hecha por el usuario el 3-dic-2026 con u1, u2 y u3, contratar bono (`FECHA_NO_PERMITIDA` y `BONO_YA_ACTIVO`) y 360 px; los tres fallos que encontró (fechas dd/mm/aaaa, aviso «Al segundo: 7 días bloqueada», historial vacío) están corregidos y revisados en la v2. La casilla 4.3 sigue sin marcar en `tasks.md`; debe constar en la PR que la hizo una persona.
 3. La PR usa `Closes #47 #48 #49 #50` solo si el entregador no ve cambios de requisitos pendientes sobre esas historias (comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
 4. Con este change se completan las historias de E3 (US-31 a US-39).
+
+## Puerta 3 · US-36 · us-36-bonos-y-cuenta · aclaración (2026-12-03)
+1. El entregador se paró (`BLOQUEADO`, 13 de 14 tareas) por la casilla 4.3 sin marcar. El usuario eligió expresamente marcarla: la prueba manual la hizo una persona el 3-dic-2026 y sus tres hallazgos ya estaban corregidos y revisados (v2). Se marca la 4.3 en `tasks.md` y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-36 en lo relativo a la casilla.
