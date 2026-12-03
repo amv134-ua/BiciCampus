@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import { describe, expect, it } from 'vitest';
 import { sembrar } from '../src/db/seed.js';
+import { crearEsquema } from '../src/db/schema.js';
 
 const count = (db: Database.Database, sql: string) => (db.prepare(sql).get() as { n: number }).n;
 
@@ -57,5 +58,55 @@ describe('semilla', () => {
     sembrar(db);
     expect(count(db, 'SELECT COUNT(*) n FROM vehiculo')).toBe(80);
     expect(count(db, 'SELECT COUNT(*) n FROM estacion')).toBe(9);
+  });
+
+  it('[US-40] CA11 la semilla incluye la incidencia de B-060 y se repite sin duplicar', () => {
+    const db = new Database(':memory:');
+    sembrar(db);
+    sembrar(db);
+    expect(
+      db.prepare('SELECT id, vehiculo_id, usuario_id, tipo, gravedad, estado, descripcion, creada_en, resuelta_en FROM incidencia').all(),
+    ).toEqual([
+      {
+        id: 'INC-0001',
+        vehiculo_id: 'B-060',
+        usuario_id: 'u2',
+        tipo: 'FRENOS',
+        gravedad: 'GRAVE',
+        estado: 'ABIERTA',
+        descripcion: 'Freno trasero sin respuesta',
+        creada_en: '2026-11-29T09:00:00.000Z',
+        resuelta_en: null,
+      },
+    ]);
+  });
+
+  it('[US-42] una base con el esquema antiguo de reserva admite CANCELADA tras crearEsquema y conserva sus datos', () => {
+    const db = new Database(':memory:');
+    db.pragma('foreign_keys = ON');
+    db.exec(`
+      CREATE TABLE usuario (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, rol TEXT NOT NULL);
+      CREATE TABLE vehiculo (id TEXT PRIMARY KEY, tipo TEXT NOT NULL, estacion_id TEXT, estado TEXT NOT NULL, bateria INTEGER, zona_id TEXT);
+      CREATE TABLE reserva (
+        id TEXT PRIMARY KEY,
+        vehiculo_id TEXT NOT NULL REFERENCES vehiculo(id),
+        usuario_id TEXT NOT NULL REFERENCES usuario(id),
+        creada_en TEXT NOT NULL,
+        expira_en TEXT NOT NULL,
+        estado TEXT NOT NULL CHECK (estado IN ('ACTIVA','CONSUMIDA','CADUCADA'))
+      );
+      INSERT INTO usuario VALUES ('u1', 'Laia', 'USUARIO');
+      INSERT INTO vehiculo VALUES ('B-001', 'BICI', NULL, 'DISPONIBLE', NULL, NULL);
+      INSERT INTO reserva VALUES ('RES-0001', 'B-001', 'u1', 'a', 'b', 'ACTIVA');
+    `);
+    expect(() => db.prepare("UPDATE reserva SET estado = 'CANCELADA'").run()).toThrow();
+    crearEsquema(db);
+    db.prepare("INSERT INTO reserva VALUES ('RES-0002', 'B-001', 'u1', 'a', 'b', 'CANCELADA')").run();
+    expect(db.prepare('SELECT id, estado FROM reserva ORDER BY id').all()).toEqual([
+      { id: 'RES-0001', estado: 'ACTIVA' },
+      { id: 'RES-0002', estado: 'CANCELADA' },
+    ]);
+    crearEsquema(db);
+    expect(count(db, 'SELECT COUNT(*) n FROM reserva')).toBe(2);
   });
 });

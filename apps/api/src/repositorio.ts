@@ -9,6 +9,15 @@ import { HORAS_EXCESO_EN_CURSO, contarExcesos30Dias, finBloqueo, usuarioBloquead
 import { hastaDeBono, validarContratacion, type RechazoContratacion } from './domain/bonos.js';
 import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
 import { calcularTarifa, diaMadrid, bonoVigente, type Bono, type TipoBono } from './domain/tarifas.js';
+import {
+  estadoAlDevolver,
+  esTipoIncidencia,
+  siguienteIdIncidencia,
+  sinCobroPorAveria,
+  validarReporte,
+  type CodigoRechazoReporte,
+  type Incidencia,
+} from './domain/incidencias.js';
 import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
@@ -323,6 +332,84 @@ export function prestamoEnCursoDelUsuario(db: Database.Database, usuarioId: stri
   return f ? aPrestamo(f) : undefined;
 }
 
+/** Todas las incidencias de un vehículo (de cualquier usuario y estado). */
+export function incidenciasDelVehiculo(db: Database.Database, vehiculoId: string): Incidencia[] {
+  return db
+    .prepare(
+      `SELECT id, vehiculo_id AS vehiculoId, usuario_id AS usuarioId, tipo, gravedad, descripcion, estado,
+              creada_en AS creadaEn, resuelta_en AS resueltaEn
+       FROM incidencia WHERE vehiculo_id = ?`,
+    )
+    .all(vehiculoId) as Incidencia[];
+}
+
+export type ResultadoReporte = { ok: true; incidencia: Incidencia } | { ok: false; code: CodigoRechazoReporte };
+
+/**
+ * Alta atómica de una incidencia: relee el vehículo, valida (petición, descripción, tipo, duplicada,
+ * límite diario en Europe/Madrid), inserta y aplica R5/R6 en una transacción. Un rechazo no escribe nada.
+ * Devuelve undefined si el vehículo no existe.
+ */
+export function reportarIncidencia(
+  db: Database.Database,
+  vehiculoId: string,
+  usuarioId: string,
+  cuerpo: unknown,
+  ahora: Date,
+): ResultadoReporte | undefined {
+  const tx = db.transaction((): ResultadoReporte | undefined => {
+    const vehiculo = vehiculoPorId(db, vehiculoId);
+    if (!vehiculo) return undefined;
+    const tipo = typeof cuerpo === 'object' && cuerpo !== null ? (cuerpo as { tipo?: unknown }).tipo : undefined;
+    const duplicada =
+      esTipoIncidencia(tipo) &&
+      db
+        .prepare(
+          "SELECT 1 FROM incidencia WHERE usuario_id = ? AND vehiculo_id = ? AND tipo = ? AND estado IN ('ABIERTA','EN_REPARACION') LIMIT 1",
+        )
+        .get(usuarioId, vehiculoId, tipo) !== undefined;
+    const hoy = diaMadrid(ahora);
+    const reportadasHoy = (
+      db.prepare('SELECT creada_en AS creadaEn FROM incidencia WHERE usuario_id = ?').all(usuarioId) as { creadaEn: string }[]
+    ).filter((f) => diaMadrid(new Date(f.creadaEn)) === hoy).length;
+    const v = validarReporte({ cuerpo, vehiculoTipo: vehiculo.tipo, duplicada, reportadasHoy });
+    if (!v.ok) return { ok: false, code: v.code };
+    const ids = (db.prepare('SELECT id FROM incidencia').all() as { id: string }[]).map((f) => f.id);
+    const incidencia: Incidencia = {
+      id: siguienteIdIncidencia(ids),
+      vehiculoId,
+      usuarioId,
+      tipo: v.tipo,
+      gravedad: v.gravedad,
+      descripcion: v.descripcion,
+      estado: 'ABIERTA',
+      creadaEn: ahora.toISOString(),
+      resueltaEn: null,
+    };
+    db.prepare(
+      `INSERT INTO incidencia (id, vehiculo_id, usuario_id, tipo, gravedad, estado, descripcion, creada_en, resuelta_en)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`,
+    ).run(
+      incidencia.id,
+      vehiculoId,
+      usuarioId,
+      incidencia.tipo,
+      incidencia.gravedad,
+      incidencia.estado,
+      incidencia.descripcion,
+      incidencia.creadaEn,
+    );
+    if (v.gravedad === 'GRAVE' && vehiculo.estado !== 'EN_USO' && vehiculo.estado !== 'AVERIADO') {
+      if (vehiculo.estado === 'RESERVADO') {
+        db.prepare("UPDATE reserva SET estado = 'CANCELADA' WHERE vehiculo_id = ? AND estado = 'ACTIVA'").run(vehiculoId);
+      }
+      db.prepare("UPDATE vehiculo SET estado = 'AVERIADO' WHERE id = ?").run(vehiculoId);
+    }
+    return { ok: true, incidencia };
+  });
+  return tx();
+}
+
 export type ResultadoDevolucion =
   | { ok: true; prestamo: Prestamo }
   | { ok: false; code: CodigoRechazoDevolucion };
@@ -358,6 +445,7 @@ export function devolverPrestamo(
       inicio: new Date(finalizado.inicio),
       bonos: bonosDelUsuario(db, finalizado.usuarioId),
       yaPagadoHoyCent: importePagadoEnElDia(db, finalizado.usuarioId, diaMadrid(ahora)),
+      sinCobro: sinCobroPorAveria(finalizado, incidenciasDelVehiculo(db, finalizado.vehiculoId)),
     });
     const p: Prestamo = { ...finalizado, ...tarifa };
     db.prepare(
@@ -375,7 +463,11 @@ export function devolverPrestamo(
       p.bonoAplicado,
       p.id,
     );
-    db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?").run(estacionId, p.vehiculoId);
+    db.prepare('UPDATE vehiculo SET estado = ?, estacion_id = ? WHERE id = ?').run(
+      estadoAlDevolver(incidenciasDelVehiculo(db, p.vehiculoId)),
+      estacionId,
+      p.vehiculoId,
+    );
     if (veh && veh.tipo === 'PATINETE' && veh.bateria !== null) {
       db.prepare('UPDATE vehiculo SET bateria = ? WHERE id = ?').run(
         bateriaTrasViaje(veh.tipo, veh.bateria, p.minutos ?? 0),

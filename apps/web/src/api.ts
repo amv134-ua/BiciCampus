@@ -78,6 +78,18 @@ export interface BonoContratado extends BonoCuenta {
   usuarioId: string;
 }
 
+export interface Incidencia {
+  id: string;
+  vehiculoId: string;
+  usuarioId: string;
+  tipo: string;
+  gravedad: string;
+  descripcion: string;
+  estado: string;
+  creadaEn: string;
+  resueltaEn: string | null;
+}
+
 export interface Filtros {
   tipo?: string;
   estacionId?: string;
@@ -139,6 +151,11 @@ export function crearApi(fetchFn: FetchFn, usuarioId: string) {
       pedir<Reserva>(`/api/vehiculos/${encodeURIComponent(id)}/reservar`, { method: 'POST' }),
     desbloquear: (id: string) =>
       pedir<Prestamo>(`/api/vehiculos/${encodeURIComponent(id)}/desbloquear`, { method: 'POST' }),
+    reportarIncidencia: (id: string, tipo: string, descripcion: string) =>
+      pedir<Incidencia>(`/api/vehiculos/${encodeURIComponent(id)}/incidencias`, {
+        method: 'POST',
+        body: JSON.stringify({ tipo, descripcion }),
+      }),
     prestamoEnCurso: async () => (await pedir<{ prestamo: Prestamo | null }>('/api/prestamos/en-curso')).prestamo,
     cuenta: () => pedir<Cuenta>(`/api/usuarios/${encodeURIComponent(usuarioId)}/cuenta`),
     contratarBono: (tipo: TipoBonoContratable, desde: string) =>

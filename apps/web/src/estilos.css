@@ -287,3 +287,25 @@ button:disabled {
   padding: 0.5rem 0;
   border-top: 1px solid #c5cbd2;
 }
+
+/* Formulario de reportar incidencia dentro de la tarjeta del vehículo. */
+.form-incidencia {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.form-incidencia label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+textarea {
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  color: #1a1a1a;
+}

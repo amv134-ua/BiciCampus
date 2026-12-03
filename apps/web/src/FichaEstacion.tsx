@@ -6,7 +6,7 @@ export function FichaEstacion({ ficha, acciones }: { ficha: Ficha; acciones: Acc
   return (
     <div className="ficha">
       <p>
-        Ficha de {ficha.nombre}: {bicis(ficha.bicisDisponibles)} y {patinetes(ficha.patinetesDisponibles)}
+        Ficha de {ficha.nombre}: {bicis(ficha.bicisDisponibles)} y {patinetes(ficha.patinetesDisponibles)}{' '}
         disponibles, {ficha.docksLibres} docks libres de {ficha.capacidad}.
       </p>
       <ul className="lista">

@@ -36,3 +36,12 @@
 - [US-37] Contratar un bono (#48) · change us-36-bonos-y-cuenta
 - [US-38] Consultar el bloqueo y los cargos del día en Mi cuenta (#49) · change us-36-bonos-y-cuenta
 - [US-39] Consultar bono, viaje en curso e historial en Mi cuenta (#50) · change us-36-bonos-y-cuenta
+
+## E4 · Incidencias, mantenimiento y panel de flota
+
+- [US-40] Reportar una incidencia sobre un vehículo (#53) · change us-40-reportar-incidencias
+- [US-41] Validar la descripción de una incidencia (#54) · change us-40-reportar-incidencias
+- [US-42] Cambiar el estado del vehículo según la gravedad (#55) · change us-40-reportar-incidencias
+- [US-43] No cobrar el viaje con avería grave del titular (#56) · change us-40-reportar-incidencias
+- [US-44] Impedir incidencias duplicadas (#57) · change us-40-reportar-incidencias
+- [US-45] Limitar las incidencias por usuario y día (#58) · change us-40-reportar-incidencias
