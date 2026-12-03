@@ -7,8 +7,11 @@ import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
 import { nuevaReserva, validarReserva } from './domain/reservas.js';
 import { usuarioBloqueado } from './domain/bloqueo.js';
+import { esFechaReal, normalizarTipo } from './domain/bonos.js';
 import {
   caducarReservas,
+  contratarBono,
+  cuentaDelUsuario,
   desbloquearVehiculo,
   devolverPrestamo,
   prestamoPorId,
@@ -235,6 +238,47 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
       return;
     }
     res.status(200).json(r.prestamo);
+  });
+
+  // «Mi cuenta» y bonos: solo el titular (R8). Sin usuario identificado, ROL_NO_AUTORIZADO.
+  const exigirTitular: express.RequestHandler = (req, res, next) => {
+    const usuario = usuarioActual(req);
+    if (!usuario) {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Indica un usuario válido en la cabecera X-Usuario-Id.' });
+      return;
+    }
+    if (usuario.id !== req.params.id) {
+      res.status(422).json({ code: 'NO_ES_TITULAR', message: 'Solo el titular puede acceder a su cuenta y sus bonos.' });
+      return;
+    }
+    next();
+  };
+
+  const cuerpoBono = z.object({
+    tipo: z.string().refine((t) => normalizarTipo(t) !== null),
+    desde: z.string().refine(esFechaReal),
+  });
+  const mensajesBono = {
+    FECHA_NO_PERMITIDA: 'El bono no puede empezar en una fecha anterior a hoy.',
+    BONO_YA_ACTIVO: 'Ya tienes un bono vigente o que se solapa con el nuevo.',
+  } as const;
+
+  app.post('/api/usuarios/:id/bonos', exigirTitular, express.json(), (req, res) => {
+    const cuerpo = cuerpoBono.safeParse(req.body);
+    if (!cuerpo.success) {
+      res.status(422).json({ code: 'PETICION_INVALIDA', message: 'Indica tipo (BONO_BASICO o BONO_PLUS) y desde (YYYY-MM-DD).' });
+      return;
+    }
+    const r = contratarBono(db, usuarioActual(req)!.id, normalizarTipo(cuerpo.data.tipo)!, cuerpo.data.desde, ahora());
+    if (!r.ok) {
+      res.status(r.code === 'FECHA_NO_PERMITIDA' ? 422 : 409).json({ code: r.code, message: mensajesBono[r.code] });
+      return;
+    }
+    res.status(201).json(r.bono);
+  });
+
+  app.get('/api/usuarios/:id/cuenta', exigirTitular, (req, res) => {
+    res.status(200).json(cuentaDelUsuario(db, usuarioActual(req)!.id, ahora()));
   });
 
   const manejadorErrores: express.ErrorRequestHandler = (err, _req, res, next) => {

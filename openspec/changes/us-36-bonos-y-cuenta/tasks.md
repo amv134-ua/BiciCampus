@@ -8,13 +8,13 @@
 
 ## 2. Contratar bono (US-37)
 
-- [ ] 2.1 Crear `apps/api/src/domain/bonos.ts` (`normalizarTipo`, `hastaDeBono`, `validarContratacion` con R7 «vigente o solapado») y su test de dominio `[US-37] …`; verificar con `npx vitest run apps/api/test/bonos.domain.test.ts`.
-- [ ] 2.2 Añadir en `repositorio.ts` el alta de bono (validación y alta en una transacción, id `BN-NNN`) y la ruta `POST /api/usuarios/:id/bonos` en `app.ts` con `zod` y el orden `NO_ES_TITULAR` → `PETICION_INVALIDA` → `FECHA_NO_PERMITIDA` → `BONO_YA_ACTIVO`; verificar con `apps/api/test/bonos.api.test.ts` (`[US-37] CA1` a `CA11`, 422/409 exactos y que un rechazo no guarda nada).
+- [x] 2.1 Crear `apps/api/src/domain/bonos.ts` (`normalizarTipo`, `hastaDeBono`, `validarContratacion` con R7 «vigente o solapado») y su test de dominio `[US-37] …`; verificar con `npx vitest run apps/api/test/bonos.domain.test.ts`.
+- [x] 2.2 Añadir en `repositorio.ts` el alta de bono (validación y alta en una transacción, id `BN-NNN`) y la ruta `POST /api/usuarios/:id/bonos` en `app.ts` con `zod` y el orden `NO_ES_TITULAR` → `PETICION_INVALIDA` → `FECHA_NO_PERMITIDA` → `BONO_YA_ACTIVO`; verificar con `apps/api/test/bonos.api.test.ts` (`[US-37] CA1` a `CA11`, 422/409 exactos y que un rechazo no guarda nada).
 
 ## 3. Mi cuenta en la API (US-38, US-39)
 
-- [ ] 3.1 Añadir en `repositorio.ts` la composición de la cuenta (bono vigente, préstamo en curso, `pagadoHoyCent`, `recargosHoyCent`, `bloqueadoHasta`, `excesos30Dias`, historial de 20) y la ruta `GET /api/usuarios/:id/cuenta` (solo el titular); verificar con `apps/api/test/cuenta.api.test.ts` (`[US-38] CA1` a `CA7`, `[US-39] CA1` a `CA8`).
-- [ ] 3.2 Comprobar que la cuenta de otro usuario y la petición sin usuario devuelven `NO_ES_TITULAR` y `ROL_NO_AUTORIZADO` (422) y no filtran datos; verificar con tests `[US-38] CA5`.
+- [x] 3.1 Añadir en `repositorio.ts` la composición de la cuenta (bono vigente, préstamo en curso, `pagadoHoyCent`, `recargosHoyCent`, `bloqueadoHasta`, `excesos30Dias`, historial de 20) y la ruta `GET /api/usuarios/:id/cuenta` (solo el titular); verificar con `apps/api/test/cuenta.api.test.ts` (`[US-38] CA1` a `CA7`, `[US-39] CA1` a `CA8`).
+- [x] 3.2 Comprobar que la cuenta de otro usuario y la petición sin usuario devuelven `NO_ES_TITULAR` y `ROL_NO_AUTORIZADO` (422) y no filtran datos; verificar con tests `[US-38] CA5`.
 
 ## 4. Interfaz (US-37, US-38, US-39)
 
