@@ -14,6 +14,10 @@
 ## E2 · Préstamo y devolución (motor de reglas)
 
 - [US-6] Crear una zona de devolución (#6) · change us-6-crear-zona
+- [US-7] Devolver un patinete en una zona libre (#7) · change us-7-devolver-en-zona-libre
+- [US-8] Rechazar la devolución libre no permitida (#8) · change us-8-rechazos-devolucion-libre
+- [US-9] Recoger un vehículo fuera de estación (#9) · change us-9-recoger-fuera-de-estacion
+- [US-11] Limitar las devoluciones libres por usuario (#12) · change us-11-limitar-devoluciones-libres
 - [US-22] Reservar un vehículo (#20) · change us-22-reservar-vehiculo
 - [US-23] Desbloquear un vehículo (#21) · change us-23-desbloquear-vehiculo
 - [US-23] Desbloquear un vehículo (#21) · change e2-prestamo-en-curso

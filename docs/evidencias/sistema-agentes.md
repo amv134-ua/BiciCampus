@@ -382,3 +382,28 @@ Fichero que produce un paso y lee el siguiente. Su formato es un contrato entre 
 - La app no lleva IA. Solo cuenta lo que esté en `main` el jueves a las 17:30.
 
 Explicación del diagrama `sistema-agentes.drawio` del equipo. Las reglas y los datos de E1 son los de la wiki del evento; las respuestas de los agentes del ejemplo son ilustrativas.
+
+## Cómo evolucionó el sistema
+
+Cambios hechos al sistema desde el 2-dic-2026 a las 18:13, ordenados por fecha. Cada punto indica de dónde sale (commit o sección de `.claude/memory/decisiones.md`).
+
+**2-dic, tarde**
+
+- **Los cuatro agentes que faltaban y `/ciclo`.** Tras el `planificador` (18:10) se añadieron el comando `/ciclo` y las decisiones de diseño (18:25), el `implementador` (18:32), el `revisor-independiente` (18:37) y el `entregador` (18:40); la rama de Alfredo se unió a `main` a las 18:46.
+- **El veredicto del revisor lo guarda `/ciclo`.** El revisor no tiene `Write`; `/ciclo` guarda `docs/trabajo/revision-US-<n>-v<k>.md`, versionado y sin sobrescribir (sección «Diseño de /ciclo»). El `Bash` del revisor queda limitado por instrucción; un hook que lo restrinja es mejora futura.
+- **Una sola fuente de diseño.** Se usa solo la v2 del diagrama (`sistema-agentes-v2.drawio`); la v1 queda descartada.
+- **Los cambios de requisitos entran por el mismo camino.** Commit `f2a8ada` (19:46): agentes y `/ciclo` admiten `Modifica` / `Nueva` / `Retira`, ramas `us-<n>-cr<k>-<slug>`, `tipo_pr: cr` y la regla de no modificar una spec que aún no existe.
+- **Registro de las puertas en `decisiones.md`.** Commit `bcff8b7` (19:57): al aprobar una persona la Puerta 1, 2 o 3, `/ciclo` escribe la sección `## Puerta <N> · <US-n> · <change> (<fecha>)`, la commitea y la sube a `main`, y trae `main` a la rama. La sección nombra el change: una historia con dos changes tiene dos aprobaciones distintas. Cada agente exige la sección de la puerta que le toca (`planificador`: Puerta 1; `implementador` y `revisor-independiente`: Puerta 2; `entregador`: Puerta 3) y se bloquea si no consta; nunca la escriben ellos.
+- **`vuelta_revision` y tope de 2 vueltas.** `/ciclo` pasa siempre al implementador y al revisor la ruta del change, `US-<n>`, la rama y `vuelta_revision` (1 o 2; en la 2.ª, además la revisión anterior); sin alguno de los cuatro no los lanza. Tras la 2.ª vuelta se para y decide una persona. Se vio en la práctica: US-23 (v1 RECHAZADO, v2 APROBADO), US-36 y US-40 (v2 tras una enmienda).
+- **Modo `/ciclo <ID> <US-n>`.** Ejecuta una sola historia sin repetir los pasos 1 a 3, y se para si sus dependencias no están archivadas.
+- **Árbol limpio antes de revisar.** Si el árbol de la rama no está limpio (`git status --short`), `/ciclo` no lanza al revisor: la primera revisión se bloqueó justo por eso.
+
+**3-dic**
+
+- **Agrupar historias en un change.** Hasta E2 cada historia tenía su change. En E3 (`us-31-tarifas` con US-31 a US-35, `us-36-bonos-y-cuenta` con US-36 a US-39) y E4 (tres changes: `us-40-reportar-incidencias` con US-40 a US-45, `us-49-panel-de-flota` con US-49 a US-52 y `us-46-cola-del-operario` con US-46 a US-48) las historias que comparten dominio se agrupan; la Puerta 1 aprueba la agrupación. La PR usa un `closes #n` por issue. El orden de los changes de E4 lo fijó CR2: el panel antes que la cola, porque CR2 W11 modifica el panel.
+- **La decisión «Interfaz».** Sección «Interfaz (2026-12-03)» de `decisiones.md`: cada historia que muestre o pida datos incluye su pantalla en `apps/web` según el wireframe de su épica; cabecera con selector de usuario demo (`X-Usuario-Id`); los errores se muestran con su `code` y un texto en castellano; todo aviso queda visible donde actúa el usuario (regla 4, añadida tras la prueba manual de `ui-e1-e2`). Desde E4, además, cada vista por rol sigue el patrón de la anterior («Panel de flota», «Cola del operario»).
+- **Enmiendas de la Puerta 2.** Cuando la prueba manual o la revisión descubren un fallo de requisito (`ui-e1-e2`, US-36, US-40), la persona enmienda la Puerta 2, se actualizan spec, design y tasks (skill `openspec-update-change`, solo artefactos, sin tocar código) y se lanza la vuelta 2. Queda registrada como «Puerta 2 · … · enmienda tras …».
+- **Pruebas manuales de una persona, antes del entregador.** Las tareas de prueba manual de `tasks.md` solo las marca una persona tras probar con `npm run dev`; el `entregador` exige `completedTasks == totalTasks` y se bloquea si queda una casilla sin marcar (así pasó en US-36 y US-40). El resultado se registra en una sección «Puerta 3 · … · aclaración».
+- **Casos que la épica no fija, marcados para la Puerta 2.** El `design.md` marca cada dato o caso sin escenario (forma de las respuestas, textos, casos como resolver una avería de un vehículo en uso) con la opción más simple, y la persona decide en la Puerta 2 en vez de que se invente en el código (decisión 13 de E4).
+- **Comprobaciones de arranque.** Tras detectar que ningún agente comprobaba el arranque de E0, se arregló `npm run dev` (PR #41) y la API siembra con base vacía (PR #73). Queda como lección que el checklist del revisor incluya los requisitos no funcionales de E0.
+- **Coste por persona.** `docs/evidencias/coste.md` guarda el dato medido con `node .claude/hooks/budget.js report` de cada miembro; las secciones sin medir se marcan como pendientes, no se estiman.

@@ -456,6 +456,17 @@ Rama: us-40-reportar-incidencias. Veredicto APROBADO (docs/trabajo/revision-US-4
 ## Puerta 3 · US-40 · us-40-reportar-incidencias · aclaración (2026-12-03)
 1. El entregador se paró (`BLOQUEADO`, 13 de 15 tareas) por las casillas 4.4 y 4.7 sin marcar. El usuario eligió hacer la prueba: la repitió con `npm run dev` y comunicó «hecha la prueba, todo OK». Se marcan 4.4 y 4.7 en `tasks.md` como hechas por una persona el 3-dic-2026 y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-40 en lo relativo a las casillas.
 
+## Puerta 2 · US-7 · us-7-devolver-en-zona-libre (2026-12-03)
+Rama: us-7-devolver-en-zona-libre. Aprobado por el usuario ("aprobado, sigue con el implementador"), con las dos recomendaciones aceptadas ("la mas recomendable").
+1. US-7 y US-8 se fusionan juntas (hasta US-8 no se valida zona inexistente ni prohibida).
+2. El cuerpo debe llevar exactamente uno de estacionId o zonaId; ambos o ninguno es PETICION_INVALIDA ya en US-7 (los escenarios formales llegan con US-8 CA8 y CA9).
+3. Devolución libre: recargo +100 cent separado, sin bono ni tope; patinete FUERA_DE_ESTACION con zona_id; DEVOLUCION_LIBRE_NO_PERMITIDA 422 para bicis.
+
+## Puerta 3 · US-7 · us-7-devolver-en-zona-libre (2026-12-03)
+Rama: us-7-devolver-en-zona-libre. Veredicto APROBADO (docs/trabajo/revision-US-7-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Menores M1 (destino y tipoVehiculo opcionales en validarDevolucion: hacerlos obligatorios) y M2 (consulta de zona en tabla estacion) se atienden en US-8.
+2. US-7 y US-8 se fusionan juntas.
+
 ## Puerta 2 · US-49 · us-49-panel-de-flota (2026-12-03)
 Rama: us-49-panel-de-flota. Aprobado por el usuario («Aprobado. Acepto la forma de la respuesta, los textos y los escenarios añadidos»).
 1. Change `us-49-panel-de-flota` (`openspec/changes/us-49-panel-de-flota/`): change C de E4 (US-49 a US-52, issues #62 a #65), historia principal US-49, hecho antes que el B porque CR2 (W11) necesita el panel. Capacidad nueva `panel`; requisitos ADDED en `interfaz-web`. Sin cambios de esquema ni de semilla.
@@ -466,12 +477,33 @@ Rama: us-49-panel-de-flota. Aprobado por el usuario («Aprobado. Acepto la forma
 6. Los estados `EN_REPARACION` y `RESUELTA` de las incidencias se preparan en el «Dado» (el `PATCH` es del change B).
 7. La tarea 3.3 (prueba manual con u5) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
 
+## Puerta 2 · US-8 · us-8-rechazos-devolucion-libre (2026-12-03)
+Rama: us-8-rechazos-devolucion-libre. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. ZONA_NO_ENCONTRADA 404 y ZONA_PROHIBIDA 422; orden: petición → NO_ES_TITULAR → PRESTAMO_NO_EN_CURSO → DEVOLUCION_LIBRE_NO_PERMITIDA → ZONA_NO_ENCONTRADA → ZONA_PROHIBIDA (US-11 añade DEVOLUCION_LIBRE_BLOQUEADA).
+2. Se atienden los menores M1 y M2 de US-7 (destino y tipoVehiculo obligatorios; sin consultar estacion con zona); los tests existentes solo ganan campos, sin relajar aserciones.
+3. CA8 y CA9 los cubren los escenarios de petición de US-7; US-8 añade sus tests con su id.
+
+## Puerta 3 · US-8 · us-8-rechazos-devolucion-libre (2026-12-03)
+Rama: us-8-rechazos-devolucion-libre. Veredicto APROBADO (docs/trabajo/revision-US-8-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Menor m1 (tipoVehiculo asumido BICI si el vehículo no existe; inalcanzable por la FK y falla cerrado) sin acción.
+2. M1 y M2 de US-7 atendidos; US-7 y US-8 se fusionan juntas; US-11 añade DEVOLUCION_LIBRE_BLOQUEADA.
+
 ## Puerta 3 · US-49 · us-49-panel-de-flota (2026-12-03)
 Rama: us-49-panel-de-flota. Veredicto APROBADO (docs/trabajo/revision-US-49-v1.md, vuelta 1) aceptado por el usuario («Aprobado»).
 1. Hallazgo menor H1 (con un error de red el aviso sale con el mensaje vacío, igual que las demás vistas) aceptado como no bloqueante; mejora futura.
 2. Tarea 3.3 (prueba manual con u5) hecha por el usuario el 3-dic-2026 con `npm run dev`: panel con la semilla correcto; tras un viaje de u1 suben viajes, ingresos y top; tras una incidencia LEVE de u1 suben las incidencias; u1 y u4 no ven el botón; a 360 px sin desbordamiento. Se marca la 3.3 en `tasks.md` como hecha por una persona y debe constar en la PR.
 3. La PR usa `Closes #62` y `Closes #63` a `#65` (un `closes` por issue) solo si el entregador no ve cambios de requisitos pendientes (CR2 W11 añade KPI al panel pero en un change futuro; comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
 4. Con este change se completa el change C de E4 (US-49 a US-52). Queda el change B (cola del operario, US-46 a US-48).
+
+## Puerta 2 · US-9 · us-9-recoger-fuera-de-estacion (2026-12-03)
+Rama: us-9-recoger-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Capacidad nueva recogida: POST /api/vehiculos/:id/recoger { estacionId }, solo OPERARIO; el vehículo FUERA_DE_ESTACION queda DISPONIBLE en la estación, sin zona y con la batería intacta.
+2. Orden: ROL_NO_AUTORIZADO (422) → PETICION_INVALIDA (422) → VEHICULO_NO_ENCONTRADO (404) → VEHICULO_NO_DISPONIBLE → ESTACION_NO_OPERATIVA → ESTACION_LLENA (409).
+3. Validación y escritura en una sola transacción; un rechazo no cambia el vehículo.
+
+## Puerta 3 · US-9 · us-9-recoger-fuera-de-estacion (2026-12-03)
+Rama: us-9-recoger-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-9-v1.md (APROBADO, vuelta 1).
+1. Menor M1 (zod estricto rechaza claves extra con 422) aceptado sin cambios.
 
 ## Puerta 2 · US-46 · us-46-cola-del-operario (2026-12-03)
 Rama: us-46-cola-del-operario. Aprobado por el usuario («Aprobado. Acepto la forma de las respuestas, los efectos de resolver y los textos»).
@@ -492,6 +524,17 @@ Rama: us-10-impedir-reservar-fuera-de-estacion. Aprobado por el usuario ("aproba
 Rama: us-10-impedir-reservar-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-10-v1.md (APROBADO, vuelta 1).
 1. Menores H1 (prefijo del commit de Puerta 2) y H2 (build completo no ejecutado por el revisor) aceptados sin cambios.
 
+## Puerta 2 · US-11 · us-11-limitar-devoluciones-libres (2026-12-03)
+Rama: us-11-limitar-devoluciones-libres (parte de us-9-recoger-fuera-de-estacion). Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Límite de 3 devoluciones libres aceptadas en ventana móvil de 168 h (cuenta si fin > ahora−168h); la cuarta responde DEVOLUCION_LIBRE_BLOQUEADA (409), sin cambiar préstamo ni vehículo.
+2. Orden: ZONA_PROHIBIDA antes que DEVOLUCION_LIBRE_BLOQUEADA; solo con destino zona. Solo cuentan las devoluciones libres aceptadas.
+3. Conteo en la transacción de devolverPrestamo sobre préstamos FINALIZADO con zona_destino_id; sin cambios de esquema.
+4. MODIFIED devoluciones conservando los escenarios existentes; escenarios US-11 CA1..CA7 y tests [US-11] CAx.
+
+## Puerta 3 · US-11 · us-11-limitar-devoluciones-libres (2026-12-03)
+Rama: us-11-limitar-devoluciones-libres. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-11-v1.md (APROBADO, vuelta 1).
+1. Menor M1 (filtro de la ventana en JS en vez de SQL) aceptado sin cambios.
+
 ## Puerta 3 · US-46 · us-46-cola-del-operario (2026-12-03)
 Rama: us-46-cola-del-operario. Veredicto APROBADO (docs/trabajo/revision-US-46-v1.md, vuelta 1) aceptado por el usuario («Aprobado»).
 1. Hallazgo menor H1 (faltan tests explícitos del orden de validación: USUARIO con `?estado=PENDIENTE` → `ROL_NO_AUTORIZADO`; PATCH con id inexistente y cuerpo inválido → 404) aceptado como no bloqueante; mejora futura.
@@ -504,3 +547,10 @@ Pedido expresamente por el usuario («haz el cierre de E4 ahora, sin pedirme rev
 1. E4 completa: US-40 a US-52 entregadas en tres changes, A `us-40-reportar-incidencias` (PR #66), C `us-49-panel-de-flota` (PR #68) y B `us-46-cola-del-operario` (PR #71), todas fusionadas en `main`. Se hizo C antes que B porque CR2 (W11) necesita el panel.
 2. `docs/evidencias/coste.md` creado con el dato medido de `node .claude/hooks/budget.js report` bajo «Andrés» (27.77 $ de 50 $, 23 sesiones, a las 12:37 del 3-dic-2026). Las secciones de Ivan y Alfredo quedan «pendiente de medir»; no se estima ninguna cifra de nadie.
 3. Lecciones de E4 anotadas en `.claude/memory/lecciones.md`.
+
+## Arreglo fuera de /ciclo · arranque con base limpia (2026-12-03)
+Rama: fix-arranque-limpio. No es una historia y no pasa por las puertas: lo pidió expresamente el usuario.
+1. Con un clon limpio, `npm install && npm run dev` arrancaba con la base vacía (`server.ts` creaba el esquema pero no sembraba) y la web salía sin estaciones ni usuarios. Ahora la API, al arrancar, llama a `sembrarSiVacia(db)` (en `db/seed.ts`): crea el esquema y aplica la semilla solo si no hay estaciones; si la base ya tiene datos no los toca. `npm run seed` sigue borrando y recreando los datos.
+2. Criterio de «vacía»: cero filas en `estacion`. Descartado: sembrar siempre (borraría los datos de quien ya trabaja) y un flag o variable de entorno (más pasos para arrancar).
+3. README: nueva sección «Cómo arrancar BiciCampus» encima del texto del template (arranque, `npm run seed`, usuarios demo u1 a u5 con su rol, puertos 3001 y 5173).
+4. Verificado: borrando `apps/api/data/bicicampus.db` y ejecutando `npm run dev`, respondían la API (8 estaciones activas, cola de incidencias con la semilla) y la web (200); tras reservar P-002, parar y volver a arrancar, la reserva seguía y no se volvió a sembrar. Test `[Arranque]` en `apps/api/test/seed.test.ts`. Tras la prueba se dejó la base local con `npm run seed`.

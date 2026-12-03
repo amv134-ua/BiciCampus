@@ -6,6 +6,8 @@ const st = (o: Partial<Estacion> = {}): Estacion => ({ id: 'ST-05', nombre: 'X',
 const base = {
   prestamo: { usuarioId: 'u1', estado: 'EN_CURSO' as const },
   usuarioId: 'u1',
+  destino: 'ESTACION' as 'ESTACION' | 'ZONA',
+  tipoVehiculo: 'BICI' as 'BICI' | 'PATINETE',
   estacion: st() as Estacion | undefined,
   presentes: 3,
 };
