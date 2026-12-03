@@ -10,6 +10,7 @@ import { usuarioBloqueado } from './domain/bloqueo.js';
 import { esFechaReal, normalizarTipo } from './domain/bonos.js';
 import {
   caducarReservas,
+  ejecutarRebalanceo,
   cambiarEstadoIncidencia,
   colaDeIncidencias,
   incidenciaPorId,
@@ -142,6 +143,15 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     }
     const t = ahora();
     res.status(200).json({ reservasCaducadas: caducarReservas(db, t), prestamosExcedidos: marcarExcedidos(db, t) });
+  });
+
+  app.post('/api/rebalanceo/ejecutar', (req, res) => {
+    const rol = usuarioActual(req)?.rol;
+    if (rol !== 'OPERARIO' && rol !== 'GESTOR') {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el OPERARIO o el GESTOR pueden ejecutar el rebalanceo.' });
+      return;
+    }
+    res.status(200).json(ejecutarRebalanceo(db, ahora()));
   });
 
   // El rol se comprueba antes de calcular nada: sin usuario o con otro rol no se devuelve ningún dato.

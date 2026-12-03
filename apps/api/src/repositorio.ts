@@ -8,6 +8,7 @@ import type { Rol, Usuario } from './domain/usuarios.js';
 import { validarRecogida, type CodigoRechazoRecogida } from './domain/recogida.js';
 import { HORAS_EXCESO_EN_CURSO, contarExcesos30Dias, finBloqueo, usuarioBloqueado } from './domain/bloqueo.js';
 import { hastaDeBono, validarContratacion, type RechazoContratacion } from './domain/bonos.js';
+import { evaluarReposicion, reservablesDe, siguienteIdTarea } from './domain/rebalanceo.js';
 import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
 import { calcularTarifa, diaMadrid, bonoVigente, type Bono, type TipoBono } from './domain/tarifas.js';
 import {
@@ -753,4 +754,52 @@ export function datosDelPanel(db: Database.Database, ahora: Date): DatosPanel {
     };
   });
   return tx();
+}
+
+export interface TareaGuardada {
+  id: string;
+  tipo: 'REPONER' | 'RETIRAR' | 'RECOGER' | 'RECARGAR';
+  estacionId: string | null;
+  vehiculoId: string | null;
+  cantidad: number | null;
+  prioridad: 'ALTA' | 'MEDIA' | 'BAJA';
+  estado: 'PENDIENTE' | 'ASIGNADA' | 'HECHA' | 'CANCELADA';
+  asignadaA: string | null;
+  creadaEn: string;
+  hechaEn: string | null;
+}
+
+export function listarTareas(db: Database.Database): TareaGuardada[] {
+  return db
+    .prepare(
+      `SELECT id, tipo, estacion_id AS estacionId, vehiculo_id AS vehiculoId, cantidad, prioridad, estado,
+              asignada_a AS asignadaA, creada_en AS creadaEn, hecha_en AS hechaEn
+       FROM tarea ORDER BY id`,
+    )
+    .all() as TareaGuardada[];
+}
+
+/** Proceso de rebalanceo (US-12): crea tareas REPONER para las estaciones activas con pocos reservables. */
+export function ejecutarRebalanceo(db: Database.Database, ahora: Date): { tareasCreadas: number; tareasCanceladas: number } {
+  return db.transaction(() => {
+    const estaciones = estacionesActivas(db);
+    const vehiculos = db
+      .prepare('SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculo WHERE estacion_id IS NOT NULL')
+      .all() as VehiculoConBateria[];
+    const ids = (db.prepare('SELECT id FROM tarea').all() as { id: string }[]).map((f) => f.id);
+    const insertar = db.prepare(
+      `INSERT INTO tarea (id, tipo, estacion_id, vehiculo_id, cantidad, prioridad, estado, asignada_a, creada_en, hecha_en)
+       VALUES (?, 'REPONER', ?, NULL, ?, ?, 'PENDIENTE', NULL, ?, NULL)`,
+    );
+    let creadas = 0;
+    for (const e of estaciones) {
+      const evaluacion = evaluarReposicion({ capacidad: e.capacidad, reservables: reservablesDe(e.id, vehiculos) });
+      if (!evaluacion) continue;
+      const id = siguienteIdTarea(ids);
+      ids.push(id);
+      insertar.run(id, e.id, evaluacion.cantidad, evaluacion.prioridad, ahora.toISOString());
+      creadas++;
+    }
+    return { tareasCreadas: creadas, tareasCanceladas: 0 };
+  })();
 }

@@ -2,6 +2,12 @@ import type Database from 'better-sqlite3';
 
 export function crearEsquema(db: Database.Database): void {
   db.pragma('foreign_keys = ON');
+  // Bases locales que crearon `tarea` con el CHECK antiguo (`EN_CURSO` en lugar de `ASIGNADA`): se descarta y se
+  // recrea más abajo. Es seguro porque hasta ahora la tabla solo puede contener tareas PENDIENTE (regenerables).
+  const sqlTarea = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tarea'").get() as
+    | { sql: string }
+    | undefined)?.sql;
+  if (sqlTarea?.includes('EN_CURSO')) db.exec('DROP TABLE tarea');
   db.exec(`
     CREATE TABLE IF NOT EXISTS estacion (
       id TEXT PRIMARY KEY,
@@ -69,6 +75,18 @@ export function crearEsquema(db: Database.Database): void {
       descripcion TEXT NOT NULL,
       creada_en TEXT NOT NULL,
       resuelta_en TEXT
+    );
+    CREATE TABLE IF NOT EXISTS tarea (
+      id TEXT PRIMARY KEY,
+      tipo TEXT NOT NULL CHECK (tipo IN ('REPONER','RETIRAR','RECOGER','RECARGAR')),
+      estacion_id TEXT REFERENCES estacion(id),
+      vehiculo_id TEXT REFERENCES vehiculo(id),
+      cantidad INTEGER,
+      prioridad TEXT NOT NULL CHECK (prioridad IN ('ALTA','MEDIA','BAJA')),
+      estado TEXT NOT NULL CHECK (estado IN ('PENDIENTE','ASIGNADA','HECHA','CANCELADA')),
+      asignada_a TEXT REFERENCES usuario(id),
+      creada_en TEXT NOT NULL,
+      hecha_en TEXT
     );
   `);
   // Bases anteriores a E4: `reserva.estado` no admite CANCELADA; se reconstruye la tabla en una transacción.
