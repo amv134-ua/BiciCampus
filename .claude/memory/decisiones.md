@@ -437,3 +437,11 @@ Rama: us-40-reportar-incidencias. Aprobado por el usuario («Aprobado. Acepto la
 4. Escenarios añadidos, aceptados: `[US-40] CA10` (descripción antes que tipo no aplicable), `[US-40] CA11` (semilla), `[US-42] CA9` (fuera de estación) y `[US-43] CA9` (resolver estando en uso). Las historias no cambian.
 5. Suposiciones aceptadas: con viaje sin cobro `bonoAplicado` conserva el bono vigente; `INC-0001` sembrada a las 09:00 UTC del 29-nov-2026; «Desbloquear» solo se deshabilita con `AVERIADO`; `crearEsquema` reconstruye `reserva` si falta `CANCELADA`.
 6. La tarea 4.4 (prueba manual) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
+
+## Puerta 2 · US-40 · us-40-reportar-incidencias · enmienda tras la revisión v1 (2026-12-03)
+Rama: us-40-reportar-incidencias. Pedida expresamente por el usuario tras la prueba manual 4.4 («No apruebo todavía: una corrección»).
+1. Veredicto `docs/trabajo/revision-US-40-v1.md` (APROBADO, vuelta 1); el usuario acepta los hallazgos menores M1 (límite diario filtrado en JS) y M2 (`siguienteIdIncidencia` lee todos los ids) como no bloqueantes.
+2. Prueba manual 4.4 hecha por el usuario: OK los casos 1 a 5 (PINCHAZO en B-003 la deja `AVERIADO`; LUCES en B-004 sigue `DISPONIBLE`; duplicada, descripción corta y batería en bici dan su error a la vista).
+3. Fallo del caso 6: con un préstamo en curso no hay forma natural de reportar una avería, porque el vehículo ya no sale en la ficha (`EN_USO` sin estación) y el panel «Tu préstamo» no tiene botón. Corrección (spec `interfaz-web` + design + tasks + código + test): añadir «Reportar incidencia» en el panel «Tu préstamo», con el mismo formulario y sobre el vehículo del préstamo.
+4. Corrección menor: el texto de la ficha de estación pega «patinetes» y «disponibles» («patinetesdisponibles»); añadir el espacio que falta, con test.
+5. La casilla 4.4 sigue sin marcar: la persona repetirá el caso 6 (y el de la ficha) en la Puerta 3. Es la vuelta 2 de corrección implementador↔revisor de este change; no habrá una tercera.
