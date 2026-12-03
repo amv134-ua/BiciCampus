@@ -366,3 +366,9 @@ Rama: us-31-tarifas. Aprobado por el usuario («Aprobado. Acepto las 5 decisione
 3. **Nota para US-7 (CR1, Alfredo):** la devolución libre no está hecha y se montará sobre este change. `recargoCent` se deja como **suma de recargos** y la función de cálculo debe ser reutilizable para la devolución en zona, de modo que US-7 solo tenga que sumar 100.
 4. **Nota para el change B (US-36):** E0 dice que u3 tiene dos préstamos excedidos (2-nov y 20-nov) y la semilla no los tiene. Se siembran en el change B, a las 10:00 como en las historias, con sus importes.
 5. La tarea 4.2 (prueba manual de una devolución con importe en `npm run dev`) la hace el usuario por la mañana, después de las 07:00: el implementador no la marca y queda para la Puerta 3 y la PR.
+
+## Puerta 3 · US-31 · us-31-tarifas (2026-12-03)
+Rama: us-31-tarifas. Veredicto APROBADO (docs/trabajo/revision-US-31-v1.md, vuelta 1) aceptado por el usuario («Aprobado»).
+1. M1 aceptado: `otrosRecargosCent` se queda como punto de extensión para US-7 (CR1, Alfredo). M3 aceptado: el tope filtra en JS, sin impacto con el volumen del hackathon. M2 no era hallazgo.
+2. **Pendiente documentado (debe constar en la PR):** la tarea 4.2 (prueba manual de una devolución con importe en `npm run dev`) sigue sin marcar. La hace el usuario **hoy, 3-dic-2026, después de las 07:00**, junto con la 8.2 de `ui-e1-e2`.
+3. La PR usa `Closes #42 #43 #44 #45 #46` solo si el entregador no ve cambios de requisitos pendientes sobre esas historias; si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
