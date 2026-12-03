@@ -331,3 +331,15 @@ Rama: us-1-ui-e1-e2. Veredicto APROBADO (docs/trabajo/revision-US-1-v3.md, vuelt
 2. **Pendiente documentado (debe constar en la PR):** la tarea 8.2 sigue sin marcar. Reservar, desbloquear y devolver con la API real no se han probado (la verificación manual fue fuera del horario 07:00–22:00 y la API responde `FUERA_DE_SERVICIO`, correcto según E2). El usuario lo prueba **hoy, 3-dic-2026, después de las 07:00 y antes del code freeze de las 17:30**. Hasta entonces esos flujos solo están cubiertos por tests con `fetch` simulado. Sí se verificó a mano: selector de usuario, lista de 8 estaciones, buscador, ficha, `FILTRO_INVALIDO` con 150, marca «batería baja» con Reservar deshabilitado (P-018, P-019, P-020) y vista a 360 px sin desbordamiento.
 3. La PR usa `Refs #1 #2 #3 #4 #5 #20 #21 #22 #23 #24 #25 #26 #27 #28` (issues ya cerrados; sin historia nueva); `tipo_pr: historia`.
 4. Esta fue la última vuelta de corrección implementador↔revisor de este change.
+
+## Arreglo fuera de /ciclo · npm run dev (2026-12-03)
+Rama: fix-npm-run-dev (PR #41). No es una historia y no pasa por las puertas: lo pidió expresamente el usuario.
+1. E0 exige que `npm install && npm run dev` arranque todo, pero el script `dev` de la raíz usaba `--workspaces`, que ejecuta en serie: la API no termina y la web no arrancaba. Ahora `npm run dev` ejecuta `scripts/dev.mjs`, que levanta la API (3001) y la web (5173) a la vez; Ctrl+C o la salida de una de las dos paran ambas con sus procesos hijos; funciona en Windows.
+2. Script de Node sin dependencias nuevas. Descartados: `concurrently` (dependencia nueva sin autorización) y `&` o scripts de shell (no valen en Windows). Se añaden `dev:api` y `dev:web`.
+3. Verificado: respondían `http://localhost:3001/api/estaciones` y `http://localhost:5173`, y al morir una de las dos el script paraba la otra y liberaba los puertos. Pendiente de una persona: pulsar Ctrl+C en un terminal interactivo (no se pudo simular) y probar en macOS/Linux.
+
+## Numeración de historias
+
+1. E3 empieza en US-31.
+2. US-12 a US-21 están reservadas para el análisis de CR2 de Ivan.
+3. US-22 a US-30 son E2.
