@@ -372,3 +372,11 @@ Rama: us-31-tarifas. Veredicto APROBADO (docs/trabajo/revision-US-31-v1.md, vuel
 1. M1 aceptado: `otrosRecargosCent` se queda como punto de extensión para US-7 (CR1, Alfredo). M3 aceptado: el tope filtra en JS, sin impacto con el volumen del hackathon. M2 no era hallazgo.
 2. **Pendiente documentado (debe constar en la PR):** la tarea 4.2 (prueba manual de una devolución con importe en `npm run dev`) sigue sin marcar. La hace el usuario **hoy, 3-dic-2026, después de las 07:00**, junto con la 8.2 de `ui-e1-e2`.
 3. La PR usa `Closes #42 #43 #44 #45 #46` solo si el entregador no ve cambios de requisitos pendientes sobre esas historias; si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
+
+## Puerta 2 · US-36 · us-36-bonos-y-cuenta (2026-12-03)
+Rama: us-36-bonos-y-cuenta. Aprobado por el usuario («Aprobado, con dos ajustes»).
+1. Change `us-36-bonos-y-cuenta` (`openspec/changes/us-36-bonos-y-cuenta/`): change B de E3 (US-36 a US-39, issues #47 a #50). Capacidades nuevas `bonos` y `cuenta`; requisitos ADDED en `prestamos` e `interfaz-web`. Historia principal US-36.
+2. Decisiones del design aceptadas: R7 «vigente o solapado» (vigente hoy o rango solapado); orden al contratar `NO_ES_TITULAR` → `PETICION_INVALIDA` → `FECHA_NO_PERMITIDA` (422) → `BONO_YA_ACTIVO` (409), con alta en transacción; forma de `GET /api/usuarios/:id/cuenta` (`bono`, `prestamoEnCurso`, `pagadoHoyCent`, `topeDiarioCent`, `recargosHoyCent`, `bloqueadoHasta`, `excesos30Dias`, `historial` de 20); ids `PR-S001`/`PR-S002` en la semilla.
+3. Ajuste 1: los excesos sembrados de u3 mantienen `fin` a las 10:00 del 2-nov y del 20-nov, pero cada préstamo empieza a las 21:00 de la noche anterior (780 min), porque un inicio a las 05:40 contradice E2 R1 (solo se desbloquea de 07:00 a 22:00). Con el `BASICO` de u3 el importe sigue siendo 600 (tope) más 500 de recargo.
+4. Ajuste 2: en el formulario «Contratar bono», «Fecha de inicio» viene rellenada con la fecha de hoy.
+5. La tarea 4.3 (prueba manual) la hace el usuario por la mañana: el implementador no la marca y queda para la Puerta 3 y la PR.
