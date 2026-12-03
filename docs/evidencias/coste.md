@@ -46,7 +46,7 @@ Medido el 2026-12-03 a las 12:55 (tras entregar US-9, US-10 y US-11 de CR1; PR #
 | 2026-12-02 17:06 | Sonnet 5.5 | bf016904 | 1.95 $ |
 | 2026-12-03 11:55 | Sonnet 5.5 | 873e9a3d | 33.00 $ |
 
-La sesión 873e9a3d cubre E2 completa (US-22 a US-30) y CR1 (US-6 a US-11) de principio a fin. El informe da el coste por sesión, no por épica ni por historia, así que no se reparte por historia.
+La sesión 873e9a3d incluye el trabajo de E2 (US-22 a US-30) y de CR1 (US-6 a US-11); no se ha comprobado qué parte exacta de su coste corresponde a cada una. El informe da el coste por sesión, no por épica ni por historia, así que no se reparte por historia.
 
 ## Alfredo
 
