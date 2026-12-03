@@ -481,3 +481,10 @@ Rama: us-46-cola-del-operario. Aprobado por el usuario («Aprobado. Acepto la fo
 4. Interfaz: «Cola del operario» es una vista propia sin router, con botón solo para OPERARIO; `App` pasa a un único estado de vista (estaciones, cuenta, panel o cola) sin cambiar el comportamiento del panel ni de «Mi cuenta». La cola pide todas las incidencias y oculta las `RESUELTAS` en el cliente. Textos aceptados: «No hay incidencias abiertas»; gravedad escrita `GRAVE`/`LEVE` además del punto de color.
 5. Escenarios añadidos, aceptados: `[US-46] CA10` y `CA11`, `[US-47] CA9`, `[US-48] CA8` y `CA9` y los `UI`. Las historias no cambian.
 6. La tarea 3.4 (prueba manual con u4) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
+
+## Puerta 3 · US-46 · us-46-cola-del-operario (2026-12-03)
+Rama: us-46-cola-del-operario. Veredicto APROBADO (docs/trabajo/revision-US-46-v1.md, vuelta 1) aceptado por el usuario («Aprobado»).
+1. Hallazgo menor H1 (faltan tests explícitos del orden de validación: USUARIO con `?estado=PENDIENTE` → `ROL_NO_AUTORIZADO`; PATCH con id inexistente y cuerpo inválido → 404) aceptado como no bloqueante; mejora futura.
+2. Tarea 3.4 (prueba manual con u4) hecha por el usuario el 3-dic-2026 con `npm run dev`: cola de u4 con B-060; la leve detrás de la grave; tomar y resolver B-060 la deja `DISPONIBLE` en Acceso Camino de Vera; resolver la `BATERIA` de P-019 la pone al 100 %; el salto desde otra pestaña da `TRANSICION_INVALIDA` a la vista; u1 y u5 no ven el botón; a 360 px sin desbordamiento. Se marca la 3.4 en `tasks.md` como hecha por una persona y debe constar en la PR.
+3. La PR usa `Closes #59`, `Closes #60` y `Closes #61` (un `closes` por issue) solo si el entregador no ve cambios de requisitos pendientes (comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
+4. Con este change se completan las historias de E4 (US-40 a US-52): changes A (#66), C (#68) y B.
