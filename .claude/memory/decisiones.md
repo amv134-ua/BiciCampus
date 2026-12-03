@@ -664,3 +664,9 @@ Rama: us-16-cola-tomar-cancelar-tareas. Veredicto APROBADO (docs/trabajo/revisio
 ## Puerta 3 · US-16 · us-16-cola-tomar-cancelar-tareas · aclaración (2026-12-03)
 1. El entregador se paró (`BLOQUEADO`, 7 de 8 tareas) por la casilla 4.3 sin marcar. El usuario comunicó expresamente el resultado de la prueba manual: «hecha y pasa»; probado en navegador. Resultado: el rebalanceo crea 3 `RECARGAR` y una `REPONER` `MEDIA` de cantidad 4 en ST-07; la cola sale ordenada; tomar 3 tareas y la cuarta da `CUPO_OPERARIO` a la vista y sigue `PENDIENTE`; 360 px sin desbordamiento.
 2. Se marca la 4.3 en `tasks.md` con ese resultado y su origen, y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-16 en lo relativo a la casilla.
+
+## Puerta 3 · US-18 · us-18-completar-tareas (2026-12-03)
+Rama: us-18-completar-tareas. Veredicto APROBADO (docs/trabajo/revision-US-18-v1.md, vuelta 1) aceptado por el usuario («aprobado»).
+1. Hallazgos menores aceptados como no bloqueantes: MENOR-1 (rama `!e.destino` casi inalcanzable en `validarMovimiento`) y MENOR-2 (el mensaje de `NO_ES_TITULAR` en `errores.ts` es ahora genérico: «el préstamo o la tarea»). Cambio del helper `abrir` de `SeccionTareas.test.tsx` (`GET /api/estaciones` con 4 estaciones y parámetro `usuario`) aceptado: no borra ni debilita ninguna aserción.
+2. Tarea 4.3 (prueba manual con u4) hecha por Andrés el 3-dic-2026 con `npm run dev` y pasa: completar una `REPONER` con bicis de otra estación, el error sale a la vista, una `RECARGAR` deja la batería al 100 % y a 360 px no hay desbordamiento. Se marca la 4.3 en `tasks.md` con ese resultado y se archiva sin excepción.
+3. La PR usa `Closes #84`, `Closes #85` y `Closes #86` (un `closes` por issue). `tipo_pr: cr` + `CR2`. No se fusiona: solo con «mergea» expreso del usuario.

@@ -17,7 +17,7 @@
 
 - [x] 4.1 En `apps/web/src/api.ts` añadir `api.completarTarea(id, cuerpo)`; en `errores.ts` añadir los mensajes de `TAREA_NO_ASIGNADA`, `NO_ES_TITULAR`, `VEHICULOS_INSUFICIENTES`, `VEHICULO_NO_DISPONIBLE`, `ESTACION_LLENA` y `PETICION_INVALIDA` (los que aún no existan); verificar con `errores.test.tsx` (`[US-18] UI Cada código de completar tiene mensaje propio`).
 - [x] 4.2 Crear `apps/web/src/FormularioCompletar.tsx` e integrarlo en `SeccionTareas.tsx` (botón «Completar» solo en las `ASIGNADA` al usuario elegido; formularios por tipo con etiquetas; `AvisoError`); verificar con `SeccionTareas.test.tsx` (`[US-18] UI …`, `[US-19] UI …`, `[US-20] UI …`) y que los `[US-16] UI` y `[US-17] UI` siguen en verde.
-- [ ] 4.3 Comprobar a mano en `npm run dev` con u4: ejecutar el rebalanceo, tomar una tarea `REPONER` y completarla con bicis de otra estación, forzar `ESTACION_LLENA` o `VEHICULO_NO_DISPONIBLE` a la vista, completar una `RECARGAR` y ver la batería al 100 % en la ficha, y la vista a 360 px sin desbordamiento. La hace una persona o la comunica el usuario; el implementador no marca esta casilla.
+- [x] 4.3 Comprobar a mano en `npm run dev` con u4: ejecutar el rebalanceo, tomar una tarea `REPONER` y completarla con bicis de otra estación, forzar `ESTACION_LLENA` o `VEHICULO_NO_DISPONIBLE` a la vista, completar una `RECARGAR` y ver la batería al 100 % en la ficha, y la vista a 360 px sin desbordamiento. La hace una persona o la comunica el usuario; el implementador no marca esta casilla. Resultado (3-dic-2026): hecha por Andrés con `npm run dev` y pasa: completar una `REPONER` con bicis de otra estación, el error sale a la vista, una `RECARGAR` deja la batería al 100 % y a 360 px no hay desbordamiento.
 
 ## 5. Cierre del change
 
