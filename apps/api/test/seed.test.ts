@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
 import { describe, expect, it } from 'vitest';
-import { sembrar } from '../src/db/seed.js';
+import { sembrar, sembrarSiVacia } from '../src/db/seed.js';
 import { crearEsquema } from '../src/db/schema.js';
 
 const count = (db: Database.Database, sql: string) => (db.prepare(sql).get() as { n: number }).n;
@@ -108,5 +108,17 @@ describe('semilla', () => {
     ]);
     crearEsquema(db);
     expect(count(db, 'SELECT COUNT(*) n FROM reserva')).toBe(2);
+  });
+
+  it('[Arranque] una base vacía se siembra al arrancar y una base con datos no se toca', () => {
+    const db = new Database(':memory:');
+    expect(sembrarSiVacia(db)).toBe(true);
+    expect(count(db, 'SELECT COUNT(*) n FROM estacion')).toBe(9);
+    expect(count(db, 'SELECT COUNT(*) n FROM usuario')).toBe(5);
+    db.prepare("UPDATE estacion SET nombre = 'Cambiada' WHERE id = 'ST-01'").run();
+    db.prepare('DELETE FROM usuario WHERE id = ?').run('u5');
+    expect(sembrarSiVacia(db)).toBe(false);
+    expect(db.prepare("SELECT nombre FROM estacion WHERE id = 'ST-01'").get()).toEqual({ nombre: 'Cambiada' });
+    expect(count(db, 'SELECT COUNT(*) n FROM usuario')).toBe(4);
   });
 });

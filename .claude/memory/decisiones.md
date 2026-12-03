@@ -494,3 +494,10 @@ Pedido expresamente por el usuario («haz el cierre de E4 ahora, sin pedirme rev
 1. E4 completa: US-40 a US-52 entregadas en tres changes, A `us-40-reportar-incidencias` (PR #66), C `us-49-panel-de-flota` (PR #68) y B `us-46-cola-del-operario` (PR #71), todas fusionadas en `main`. Se hizo C antes que B porque CR2 (W11) necesita el panel.
 2. `docs/evidencias/coste.md` creado con el dato medido de `node .claude/hooks/budget.js report` bajo «Andrés» (27.77 $ de 50 $, 23 sesiones, a las 12:37 del 3-dic-2026). Las secciones de Ivan y Alfredo quedan «pendiente de medir»; no se estima ninguna cifra de nadie.
 3. Lecciones de E4 anotadas en `.claude/memory/lecciones.md`.
+
+## Arreglo fuera de /ciclo · arranque con base limpia (2026-12-03)
+Rama: fix-arranque-limpio. No es una historia y no pasa por las puertas: lo pidió expresamente el usuario.
+1. Con un clon limpio, `npm install && npm run dev` arrancaba con la base vacía (`server.ts` creaba el esquema pero no sembraba) y la web salía sin estaciones ni usuarios. Ahora la API, al arrancar, llama a `sembrarSiVacia(db)` (en `db/seed.ts`): crea el esquema y aplica la semilla solo si no hay estaciones; si la base ya tiene datos no los toca. `npm run seed` sigue borrando y recreando los datos.
+2. Criterio de «vacía»: cero filas en `estacion`. Descartado: sembrar siempre (borraría los datos de quien ya trabaja) y un flag o variable de entorno (más pasos para arrancar).
+3. README: nueva sección «Cómo arrancar BiciCampus» encima del texto del template (arranque, `npm run seed`, usuarios demo u1 a u5 con su rol, puertos 3001 y 5173).
+4. Verificado: borrando `apps/api/data/bicicampus.db` y ejecutando `npm run dev`, respondían la API (8 estaciones activas, cola de incidencias con la semilla) y la web (200); tras reservar P-002, parar y volver a arrancar, la reserva seguía y no se volvió a sembrar. Test `[Arranque]` en `apps/api/test/seed.test.ts`. Tras la prueba se dejó la base local con `npm run seed`.
