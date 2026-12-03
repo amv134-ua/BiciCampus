@@ -341,6 +341,7 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     ESTACION_LLENA: 'La estación no tiene docks libres.',
     ZONA_NO_ENCONTRADA: 'La zona indicada no existe.',
     ZONA_PROHIBIDA: 'No se puede devolver el vehículo en una zona prohibida.',
+    DEVOLUCION_LIBRE_BLOQUEADA: 'Has alcanzado el máximo de 3 devoluciones libres en las últimas 168 horas.',
   } as const;
   const estadoDevolucion = {
     NO_ES_TITULAR: 422,
@@ -350,6 +351,7 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     ESTACION_LLENA: 409,
     ZONA_NO_ENCONTRADA: 404,
     ZONA_PROHIBIDA: 422,
+    DEVOLUCION_LIBRE_BLOQUEADA: 409,
   } as const;
   const cuerpoDevolucion = z.union([
     z.object({ estacionId: z.string() }).strict(),
