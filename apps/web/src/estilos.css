@@ -333,3 +333,22 @@ textarea {
 .panel-flota .top {
   overflow-wrap: anywhere;
 }
+
+.cola-operario .lista-cola {
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cola-operario .fila-cola {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1px solid #8a94a0;
+  overflow-wrap: anywhere;
+}

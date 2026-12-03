@@ -169,6 +169,12 @@ export function crearApi(fetchFn: FetchFn, usuarioId: string) {
     prestamoEnCurso: async () => (await pedir<{ prestamo: Prestamo | null }>('/api/prestamos/en-curso')).prestamo,
     cuenta: () => pedir<Cuenta>(`/api/usuarios/${encodeURIComponent(usuarioId)}/cuenta`),
     panel: () => pedir<Panel>('/api/panel'),
+    incidencias: () => pedir<Incidencia[]>('/api/incidencias'),
+    cambiarEstadoIncidencia: (id: string, estado: 'EN_REPARACION' | 'RESUELTA') =>
+      pedir<Incidencia>(`/api/incidencias/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ estado }),
+      }),
     contratarBono: (tipo: TipoBonoContratable, desde: string) =>
       pedir<BonoContratado>(`/api/usuarios/${encodeURIComponent(usuarioId)}/bonos`, {
         method: 'POST',

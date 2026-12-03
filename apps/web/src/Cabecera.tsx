@@ -6,21 +6,22 @@ export const USUARIOS_DEMO = [
   { id: 'u5', nombre: 'Joan Martí', rol: 'GESTOR' },
 ] as const;
 
+/** Vistas excluyentes de la aplicación (sin router). */
+export type Vista = 'estaciones' | 'cuenta' | 'panel' | 'cola';
+
 export function Cabecera({
   usuarioId,
   onCambiar,
-  viendoCuenta = false,
-  onAlternarCuenta,
-  viendoPanel = false,
-  onAlternarPanel,
+  vista = 'estaciones',
+  onAlternar,
 }: {
   usuarioId: string;
   onCambiar: (id: string) => void;
-  viendoCuenta?: boolean;
-  onAlternarCuenta?: () => void;
-  viendoPanel?: boolean;
-  onAlternarPanel?: () => void;
+  vista?: Vista;
+  /** Abre la vista indicada o, si ya está abierta, vuelve a estaciones. */
+  onAlternar?: (vista: Exclude<Vista, 'estaciones'>) => void;
 }) {
+  const rol = USUARIOS_DEMO.find((u) => u.id === usuarioId)?.rol;
   return (
     <header className="cabecera">
       <h1>BiciCampus</h1>
@@ -34,14 +35,19 @@ export function Cabecera({
           ))}
         </select>
       </div>
-      {onAlternarCuenta && (
-        <button type="button" onClick={onAlternarCuenta}>
-          {viendoCuenta ? 'Volver a estaciones' : 'Mi cuenta'}
+      {onAlternar && (
+        <button type="button" onClick={() => onAlternar('cuenta')}>
+          {vista === 'cuenta' ? 'Volver a estaciones' : 'Mi cuenta'}
         </button>
       )}
-      {onAlternarPanel && USUARIOS_DEMO.find((u) => u.id === usuarioId)?.rol === 'GESTOR' && (
-        <button type="button" onClick={onAlternarPanel}>
-          {viendoPanel ? 'Volver a estaciones' : 'Panel de flota'}
+      {onAlternar && rol === 'GESTOR' && (
+        <button type="button" onClick={() => onAlternar('panel')}>
+          {vista === 'panel' ? 'Volver a estaciones' : 'Panel de flota'}
+        </button>
+      )}
+      {onAlternar && rol === 'OPERARIO' && (
+        <button type="button" onClick={() => onAlternar('cola')}>
+          {vista === 'cola' ? 'Volver a estaciones' : 'Cola del operario'}
         </button>
       )}
     </header>
