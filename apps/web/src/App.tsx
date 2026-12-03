@@ -190,7 +190,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
         )}
         {devuelto && <ResumenDevolucion prestamo={devuelto} />}
         {prestamo && (
-          <PanelPrestamo prestamo={prestamo} estaciones={estaciones} ahora={ahora} onDevolver={devolver} />
+          <PanelPrestamo prestamo={prestamo} estaciones={estaciones} ahora={ahora} onDevolver={devolver} onReportar={reportar} />
         )}
         <Busqueda
           estaciones={estaciones}

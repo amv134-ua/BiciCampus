@@ -25,8 +25,8 @@
 
 ## 4 bis. Enmienda tras la revisión v1 (Puerta 2, enmienda del 2026-12-03)
 
-- [ ] 4.5 Extraer el formulario de reportar a un componente reutilizable y añadir «Reportar incidencia» en `PanelPrestamo.tsx`, sobre `prestamo.vehiculoId`, con confirmación, recarga y errores a la vista; verificar con los tests `[US-40] UI Reportar desde el panel Tu préstamo` y `[US-41] UI Error al reportar desde el panel Tu préstamo` (fallan antes y pasan después) y que los tests de la tarjeta siguen en verde.
-- [ ] 4.6 Corregir en `FichaEstacion.tsx` el espacio entre el recuento de patinetes y «disponibles»; verificar con el test `[US-2] UI Espacio entre patinetes y disponibles` (falla antes y pasa después).
+- [x] 4.5 Extraer el formulario de reportar a un componente reutilizable y añadir «Reportar incidencia» en `PanelPrestamo.tsx`, sobre `prestamo.vehiculoId`, con confirmación, recarga y errores a la vista; verificar con los tests `[US-40] UI Reportar desde el panel Tu préstamo` y `[US-41] UI Error al reportar desde el panel Tu préstamo` (fallan antes y pasan después) y que los tests de la tarjeta siguen en verde.
+- [x] 4.6 Corregir en `FichaEstacion.tsx` el espacio entre el recuento de patinetes y «disponibles»; verificar con el test `[US-2] UI Espacio entre patinetes y disponibles` (falla antes y pasa después).
 - [ ] 4.7 Repetir a mano en `npm run dev` el caso 6 de la tarea 4.4 (reportar una avería con un préstamo en curso desde «Tu préstamo», devolver y ver 0,00 € y el vehículo `AVERIADO`) y comprobar el texto de la ficha. La hace una persona; el implementador no marca 4.4 ni 4.7.
 
 ## 5. Cierre del change

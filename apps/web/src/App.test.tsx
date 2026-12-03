@@ -571,4 +571,51 @@ describe('reportar incidencia', () => {
     expect(averiado.getByRole('button', { name: 'Desbloquear' })).toBeDisabled();
     expect(within(screen.getByRole('listitem', { name: 'B-001' })).getByRole('button', { name: 'Desbloquear' })).toBeEnabled();
   });
+
+  describe('desde el panel Tu préstamo', () => {
+    const PRESTAMO_B006 = { ...PRESTAMO, vehiculoId: 'B-006' };
+    async function abrirPanel(rutas: Record<string, Manejador>) {
+      const s = servidor({ 'GET /api/prestamos/en-curso': () => json({ prestamo: PRESTAMO_B006 }), ...rutas });
+      const user = userEvent.setup();
+      render(<App fetchFn={s.fetchFn} ahora={AHORA_PRESTAMO} />);
+      const region = await screen.findByRole('region', { name: /Tu préstamo/ });
+      const panel = () => within(screen.getByRole('region', { name: /Tu préstamo/ }));
+      await user.click(within(region).getByRole('button', { name: 'Reportar incidencia' }));
+      return { s, user, panel };
+    }
+
+    it('[US-40] UI Reportar desde el panel Tu préstamo', async () => {
+      const { s, user, panel } = await abrirPanel({
+        'POST /api/vehiculos/B-006/incidencias': () => json({ ...INCIDENCIA, vehiculoId: 'B-006', tipo: 'FRENOS' }, 201),
+      });
+      await user.selectOptions(panel().getByLabelText('Tipo de incidencia'), 'FRENOS');
+      await user.type(panel().getByLabelText('Descripción'), 'Freno trasero sin respuesta');
+      await user.click(panel().getByRole('button', { name: 'Guardar incidencia' }));
+      expect(await screen.findByText('Incidencia registrada: queda ABIERTA')).toBeInTheDocument();
+      const envio = s.llamadas.find((l) => l.clave === 'POST /api/vehiculos/B-006/incidencias')!;
+      expect(JSON.parse(envio.cuerpo!)).toEqual({ tipo: 'FRENOS', descripcion: 'Freno trasero sin respuesta' });
+    });
+
+    it('[US-41] UI Error al reportar desde el panel Tu préstamo', async () => {
+      Element.prototype.scrollIntoView = vi.fn();
+      const { user, panel } = await abrirPanel({
+        'POST /api/vehiculos/B-006/incidencias': () => json({ code: 'DESCRIPCION_INVALIDA', message: 'x' }, 422),
+      });
+      await user.type(panel().getByLabelText('Descripción'), 'mal');
+      await user.click(panel().getByRole('button', { name: 'Guardar incidencia' }));
+      const aviso = await screen.findByRole('alert');
+      expect(aviso).toHaveTextContent('DESCRIPCION_INVALIDA');
+      expect(aviso).toHaveTextContent(/entre 5 y 200/);
+      expect(document.activeElement).toBe(aviso);
+    });
+  });
+});
+
+describe('ficha de estación: texto', () => {
+  it('[US-2] UI Espacio entre patinetes y disponibles', async () => {
+    await conFicha();
+    const p = await screen.findByText(/Ficha de Ágora/);
+    expect(p.textContent).toContain('patinetes disponibles');
+    expect(p.textContent).not.toContain('patinetesdisponibles');
+  });
 });
