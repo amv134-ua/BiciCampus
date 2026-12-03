@@ -20,7 +20,13 @@
 
 - [x] 4.1 Crear `apps/web/src/MiCuenta.tsx` con el acceso desde la cabecera, total pagado, recargos, aviso de excesos o bloqueo, bono, viaje en curso e historial según la spec `interfaz-web`; verificar con tests de componente `[US-38] UI …` y `[US-39] UI …`.
 - [x] 4.2 Añadir el formulario «Contratar bono» (etiquetas «Tipo de bono» y «Fecha de inicio», esta rellenada con la fecha de hoy), los mensajes `FECHA_NO_PERMITIDA` y `BONO_YA_ACTIVO` en `errores.ts` y el aviso de error a la vista; verificar con tests `[US-37] UI …`.
-- [ ] 4.3 Comprobar a mano en `npm run dev` «Mi cuenta» con u1, u2 y u3 y contratar un bono (dentro del horario si procede) a 360 px sin desbordamiento; anotar el resultado en la PR (la hace una persona).
+- [ ] 4.3 Comprobar a mano en `npm run dev` «Mi cuenta» con u1, u2 y u3 y contratar un bono (dentro del horario si procede) a 360 px sin desbordamiento; anotar el resultado en la PR (la hizo una persona el 2026-12-03, salvo los tres puntos de la enmienda 4.4 a 4.6).
+
+## 4 bis. Enmienda tras la revisión v1 (Puerta 2, enmienda del 2026-12-03)
+
+- [ ] 4.4 Mostrar todas las fechas de la pantalla (bono, bloqueo, historial) en dd/mm/aaaa; verificar con tests `[US-38] UI …` y `[US-39] UI …` que fallan antes y pasan después.
+- [ ] 4.5 Añadir «Al segundo: 7 días bloqueada.» al aviso de un exceso (US-38 CA4); verificar con el test `[US-38] UI Aviso de un exceso`.
+- [ ] 4.6 Mostrar «Aún no has hecho ningún viaje» con el historial vacío; verificar con el test `[US-39] UI Historial vacío`.
 
 ## 5. Cierre del change
 

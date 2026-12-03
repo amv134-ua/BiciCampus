@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Mi cuenta muestra los cargos del día y el bloqueo
-La interfaz SHALL tener una pantalla «Mi cuenta», accesible desde la cabecera, que pida `GET /api/usuarios/:id/cuenta` y muestre «Hoy has pagado X € de 6,00 € (tope diario)» y, si hay recargos hoy, aparte «+ Y € de recargos». Con bloqueo activo SHALL mostrar «Bloqueada hasta <día> <mes> a las <hh:mm>»; con un solo exceso en 30 días, el aviso «Llevas 1 exceso de uso en los últimos 30 días»; sin excesos, ninguno de los dos.
+La interfaz SHALL tener una pantalla «Mi cuenta», accesible desde la cabecera, que pida `GET /api/usuarios/:id/cuenta` y muestre «Hoy has pagado X € de 6,00 € (tope diario)» y, si hay recargos hoy, aparte «+ Y € de recargos». Con bloqueo activo SHALL mostrar «Bloqueada hasta <dd/mm/aaaa> a las <hh:mm>»; con un solo exceso en 30 días, el aviso «Llevas 1 exceso de uso en los últimos 30 días. Al segundo: 7 días bloqueada.»; sin excesos, ninguno de los dos.
 
 #### Scenario: [US-38] UI Total pagado hoy
 - **GIVEN** que la cuenta de u1 indica `pagadoHoyCent` 500 y `recargosHoyCent` 0
@@ -18,20 +18,28 @@ La interfaz SHALL tener una pantalla «Mi cuenta», accesible desde la cabecera,
 #### Scenario: [US-38] UI Bloqueo en lugar del aviso
 - **GIVEN** que la cuenta de u3 indica `bloqueadoHasta` el 27-nov a las 10:00 y 2 excesos
 - **WHEN** se abre «Mi cuenta»
-- **THEN** se muestra «Bloqueada hasta 27 nov a las 10:00» y no el aviso de 1 exceso
+- **THEN** se muestra «Bloqueada hasta 27/11/2026 a las 10:00» y no el aviso de 1 exceso
 
 #### Scenario: [US-38] UI Aviso de un exceso
 - **GIVEN** que la cuenta indica `excesos30Dias` 1 y ningún bloqueo
 - **WHEN** se abre «Mi cuenta»
-- **THEN** se muestra «Llevas 1 exceso de uso en los últimos 30 días»
+- **THEN** se muestra «Llevas 1 exceso de uso en los últimos 30 días. Al segundo: 7 días bloqueada.»
 
 #### Scenario: [US-38] UI Sin excesos no hay aviso
 - **GIVEN** que la cuenta indica `excesos30Dias` 0 y ningún bloqueo
 - **WHEN** se abre «Mi cuenta»
 - **THEN** no se muestra ningún aviso de excesos ni de bloqueo
 
+### Requirement: Fechas de Mi cuenta en formato español
+Todas las fechas de la pantalla «Mi cuenta» (bloqueo, bono e historial) SHALL mostrarse en formato español dd/mm/aaaa, en `Europe/Madrid`.
+
+#### Scenario: [US-38] UI Fecha de bloqueo en dd/mm/aaaa
+- **GIVEN** que `bloqueadoHasta` es el 27-nov-2026 a las 10:00 (Europe/Madrid)
+- **WHEN** se abre «Mi cuenta»
+- **THEN** la fecha se muestra como 27/11/2026 y no como 2026-11-27
+
 ### Requirement: Mi cuenta muestra el bono, el viaje en curso y el historial
-La pantalla «Mi cuenta» SHALL mostrar «Bono: ninguno» con el botón «Contratar bono» si no hay bono, o el bono vigente con sus fechas; el viaje en curso o «No tienes ningún viaje en curso»; y el historial con código, vehículo, trayecto, duración y total en euros con coma decimal.
+La pantalla «Mi cuenta» SHALL mostrar «Bono: ninguno» con el botón «Contratar bono» si no hay bono, o el bono vigente con sus fechas (dd/mm/aaaa); el viaje en curso o «No tienes ningún viaje en curso»; y el historial con código, vehículo, trayecto, fecha (dd/mm/aaaa), duración y total en euros con coma decimal; si el historial está vacío, «Aún no has hecho ningún viaje».
 
 #### Scenario: [US-39] UI Sin bono
 - **GIVEN** que la cuenta indica `bono` nulo
@@ -41,7 +49,17 @@ La pantalla «Mi cuenta» SHALL mostrar «Bono: ninguno» con el botón «Contra
 #### Scenario: [US-39] UI Historial y viaje en curso
 - **GIVEN** que la cuenta tiene un préstamo en curso y dos viajes en el historial
 - **WHEN** se abre «Mi cuenta»
-- **THEN** se muestra el viaje en curso aparte y el historial con código, vehículo, duración y total de cada viaje, el más reciente primero
+- **THEN** se muestra el viaje en curso aparte y el historial con código, vehículo, fecha en dd/mm/aaaa, duración y total de cada viaje, el más reciente primero
+
+#### Scenario: [US-39] UI Historial vacío
+- **GIVEN** que `historial` está vacío
+- **WHEN** se abre «Mi cuenta»
+- **THEN** se muestra «Aún no has hecho ningún viaje»
+
+#### Scenario: [US-39] UI Bono vigente con fechas en español
+- **GIVEN** que `bono` es el `PLUS` del 2026-11-15 al 2026-12-14
+- **WHEN** se abre «Mi cuenta»
+- **THEN** se muestra el bono Plus «del 15/11/2026 al 14/12/2026»
 
 #### Scenario: [US-39] UI Sin viaje en curso
 - **GIVEN** que `prestamoEnCurso` es nulo
@@ -59,7 +77,7 @@ El botón «Contratar bono» SHALL abrir un formulario con un selector etiquetad
 #### Scenario: [US-37] UI Contratar un bono
 - **GIVEN** que u1 no tiene bono y la API responde 201 con `tipo` `PLUS`, `desde` 2026-12-01 y `hasta` 2026-12-30
 - **WHEN** u1 elige `BONO_PLUS`, escribe 2026-12-01 y pulsa «Contratar»
-- **THEN** la interfaz envía `{ "tipo": "BONO_PLUS", "desde": "2026-12-01" }` y muestra el bono Plus del 2026-12-01 al 2026-12-30
+- **THEN** la interfaz envía `{ "tipo": "BONO_PLUS", "desde": "2026-12-01" }` y muestra el bono Plus del 01/12/2026 al 30/12/2026
 
 #### Scenario: [US-37] UI Error al contratar
 - **GIVEN** que la API responde `BONO_YA_ACTIVO`
