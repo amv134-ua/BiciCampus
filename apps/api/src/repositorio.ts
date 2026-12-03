@@ -4,7 +4,8 @@ import { finalizarPrestamo, finalizarPrestamoEnZona, nuevoPrestamo, siguienteIdP
 import { vehiculosPresentes, type Estacion, type VehiculoConBateria, type VehiculoEnEstacion } from './domain/estaciones.js';
 import { bateriaTrasViaje, validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
-import type { Usuario } from './domain/usuarios.js';
+import type { Rol, Usuario } from './domain/usuarios.js';
+import { validarRecogida, type CodigoRechazoRecogida } from './domain/recogida.js';
 import { HORAS_EXCESO_EN_CURSO, contarExcesos30Dias, finBloqueo, usuarioBloqueado } from './domain/bloqueo.js';
 import { hastaDeBono, validarContratacion, type RechazoContratacion } from './domain/bonos.js';
 import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
@@ -423,6 +424,40 @@ export function reportarIncidencia(
       db.prepare("UPDATE vehiculo SET estado = 'AVERIADO' WHERE id = ?").run(vehiculoId);
     }
     return { ok: true, incidencia };
+  });
+  return tx();
+}
+
+export type ResultadoRecogida =
+  | { ok: true; vehiculo: VehiculoConBateria }
+  | { ok: false; code: CodigoRechazoRecogida };
+
+/**
+ * Recoge un vehículo FUERA_DE_ESTACION y lo deja DISPONIBLE en la estación, sin zona y sin tocar
+ * la batería (US-9). Valida y escribe en una transacción; si se rechaza, no escribe nada.
+ * Devuelve undefined si el vehículo no existe.
+ */
+export function recogerVehiculo(
+  db: Database.Database,
+  vehiculoId: string,
+  estacionId: string,
+  rol: Rol | undefined,
+): ResultadoRecogida | undefined {
+  const tx = db.transaction((): ResultadoRecogida | undefined => {
+    const vehiculo = vehiculoPorId(db, vehiculoId);
+    if (!vehiculo) return undefined;
+    const fila = db.prepare('SELECT id, nombre, capacidad, activa FROM estacion WHERE id = ?').get(estacionId) as
+      | { id: string; nombre: string; capacidad: number; activa: number }
+      | undefined;
+    const estacion: Estacion | undefined = fila ? { ...fila, activa: fila.activa === 1 } : undefined;
+    const presentes = estacion ? vehiculosPresentes(estacion.id, vehiculosDeEstacion(db, estacion.id)).length : 0;
+    const v = validarRecogida({ rol, vehiculo, estacion, presentes });
+    if (!v.ok) return { ok: false, code: v.code };
+    db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ?, zona_id = NULL WHERE id = ?").run(
+      estacionId,
+      vehiculoId,
+    );
+    return { ok: true, vehiculo: vehiculoPorId(db, vehiculoId)! };
   });
   return tx();
 }

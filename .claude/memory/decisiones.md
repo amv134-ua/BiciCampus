@@ -495,6 +495,16 @@ Rama: us-49-panel-de-flota. Veredicto APROBADO (docs/trabajo/revision-US-49-v1.m
 3. La PR usa `Closes #62` y `Closes #63` a `#65` (un `closes` por issue) solo si el entregador no ve cambios de requisitos pendientes (CR2 W11 añade KPI al panel pero en un change futuro; comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
 4. Con este change se completa el change C de E4 (US-49 a US-52). Queda el change B (cola del operario, US-46 a US-48).
 
+## Puerta 2 · US-9 · us-9-recoger-fuera-de-estacion (2026-12-03)
+Rama: us-9-recoger-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Capacidad nueva recogida: POST /api/vehiculos/:id/recoger { estacionId }, solo OPERARIO; el vehículo FUERA_DE_ESTACION queda DISPONIBLE en la estación, sin zona y con la batería intacta.
+2. Orden: ROL_NO_AUTORIZADO (422) → PETICION_INVALIDA (422) → VEHICULO_NO_ENCONTRADO (404) → VEHICULO_NO_DISPONIBLE → ESTACION_NO_OPERATIVA → ESTACION_LLENA (409).
+3. Validación y escritura en una sola transacción; un rechazo no cambia el vehículo.
+
+## Puerta 3 · US-9 · us-9-recoger-fuera-de-estacion (2026-12-03)
+Rama: us-9-recoger-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-9-v1.md (APROBADO, vuelta 1).
+1. Menor M1 (zod estricto rechaza claves extra con 422) aceptado sin cambios.
+
 ## Puerta 2 · US-46 · us-46-cola-del-operario (2026-12-03)
 Rama: us-46-cola-del-operario. Aprobado por el usuario («Aprobado. Acepto la forma de las respuestas, los efectos de resolver y los textos»).
 1. Change `us-46-cola-del-operario` (`openspec/changes/us-46-cola-del-operario/`): change B de E4 (US-46 a US-48, issues #59, #60 y #61), historia principal US-46. Requisitos ADDED en `incidencias` e `interfaz-web`; sin cambios de esquema ni de semilla.

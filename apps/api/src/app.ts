@@ -1,7 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
 import type Database from 'better-sqlite3';
-import { calcularDisponibilidad, fichaEstacion, type EstadoVehiculo } from './domain/estaciones.js';
+import { calcularDisponibilidad, fichaEstacion, representarVehiculo, type EstadoVehiculo } from './domain/estaciones.js';
 import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
 import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
@@ -18,6 +18,7 @@ import {
   desbloquearVehiculo,
   devolverPrestamo,
   prestamoPorId,
+  recogerVehiculo,
   reportarIncidencia,
   prestamoEnCursoDelUsuario,
   crearReserva,
@@ -207,6 +208,45 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     }
     res.status(201).json(r.prestamo);
   });
+
+  const mensajesRecogida = {
+    ROL_NO_AUTORIZADO: 'Solo el OPERARIO puede recoger vehículos.',
+    VEHICULO_NO_DISPONIBLE: 'El vehículo no está fuera de estación.',
+    ESTACION_NO_OPERATIVA: 'La estación no existe o no está operativa.',
+    ESTACION_LLENA: 'La estación no tiene docks libres.',
+  } as const;
+  const cuerpoRecogida = z.object({ estacionId: z.string() }).strict();
+
+  // Orden: rol, cuerpo, vehículo y reglas.
+  app.post(
+    '/api/vehiculos/:id/recoger',
+    (req, res, next) => {
+      if (usuarioActual(req)?.rol !== 'OPERARIO') {
+        res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: mensajesRecogida.ROL_NO_AUTORIZADO });
+        return;
+      }
+      next();
+    },
+    express.json(),
+    (req, res) => {
+      const cuerpo = cuerpoRecogida.safeParse(req.body);
+      if (!cuerpo.success) {
+        res.status(422).json({ code: 'PETICION_INVALIDA', message: 'Indica estacionId (texto).' });
+        return;
+      }
+      const id = idVehiculo.safeParse(req.params.id);
+      const r = id.success ? recogerVehiculo(db, id.data, cuerpo.data.estacionId, usuarioActual(req)?.rol) : undefined;
+      if (!r) {
+        res.status(404).json({ code: 'VEHICULO_NO_ENCONTRADO', message: 'El vehículo no existe.' });
+        return;
+      }
+      if (!r.ok) {
+        res.status(r.code === 'ROL_NO_AUTORIZADO' ? 422 : 409).json({ code: r.code, message: mensajesRecogida[r.code] });
+        return;
+      }
+      res.status(200).json(representarVehiculo(r.vehiculo));
+    },
+  );
 
   const mensajesIncidencia = {
     PETICION_INVALIDA: 'Indica un tipo de incidencia válido (FRENOS, PINCHAZO, BATERIA, LUCES, CADENA u OTRO).',
