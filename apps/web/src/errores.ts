@@ -17,6 +17,10 @@ export const MENSAJES: Record<string, string> = {
   ESTACION_LLENA: 'La estación no tiene docks libres. Elige otra estación.',
   FECHA_NO_PERMITIDA: 'La fecha de inicio no puede ser anterior a hoy. Elige hoy o una fecha posterior.',
   BONO_YA_ACTIVO: 'Ya tienes un bono vigente o que se solapa con el nuevo. No puedes contratar otro ahora.',
+  DESCRIPCION_INVALIDA: 'La descripción debe tener entre 5 y 200 caracteres. Revísala e inténtalo de nuevo.',
+  TIPO_NO_APLICABLE: 'Ese tipo de incidencia no aplica a este vehículo: la batería solo se reporta en patinetes.',
+  INCIDENCIA_DUPLICADA: 'Ya reportaste una incidencia de este tipo sobre este vehículo y sigue sin resolverse.',
+  LIMITE_INCIDENCIAS: 'Has alcanzado el máximo de 5 incidencias por día. Vuelve a intentarlo mañana.',
 };
 
 export const SIN_CONEXION = 'SIN_CONEXION';

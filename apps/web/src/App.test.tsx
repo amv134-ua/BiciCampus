@@ -476,3 +476,99 @@ describe('aviso de error a la vista', () => {
     expect(document.activeElement).toBe(screen.getByRole('alert'));
   });
 });
+
+describe('reportar incidencia', () => {
+  const INCIDENCIA = {
+    id: 'INC-0002', vehiculoId: 'B-001', usuarioId: 'u1', tipo: 'LUCES', gravedad: 'LEVE',
+    descripcion: 'Luz trasera no enciende', estado: 'ABIERTA', creadaEn: '2026-12-03T08:10:00.000Z', resueltaEn: null,
+  };
+  const original = Element.prototype.scrollIntoView;
+  afterEach(() => {
+    Element.prototype.scrollIntoView = original;
+  });
+
+  async function abrirFormulario(rutas: Record<string, Manejador>, vehiculo = 'B-001') {
+    const r = await conFicha(rutas);
+    const tarjeta = () => within(screen.getByRole('listitem', { name: vehiculo }));
+    await r.user.click(tarjeta().getByRole('button', { name: 'Reportar incidencia' }));
+    return { ...r, tarjeta };
+  }
+
+  it('[US-40] UI Formulario de la ficha', async () => {
+    const { s, user, tarjeta } = await abrirFormulario({ 'POST /api/vehiculos/B-001/incidencias': () => json(INCIDENCIA, 201) });
+    await user.selectOptions(tarjeta().getByLabelText('Tipo de incidencia'), 'LUCES');
+    await user.type(tarjeta().getByLabelText('Descripción'), 'Luz trasera no enciende');
+    const antes = s.veces('GET /api/estaciones/ST-01');
+    await user.click(tarjeta().getByRole('button', { name: 'Guardar incidencia' }));
+    expect(await screen.findByText('Incidencia registrada: queda ABIERTA')).toBeInTheDocument();
+    const envio = s.llamadas.find((l) => l.clave === 'POST /api/vehiculos/B-001/incidencias')!;
+    expect(JSON.parse(envio.cuerpo!)).toEqual({ tipo: 'LUCES', descripcion: 'Luz trasera no enciende' });
+    await waitFor(() => expect(s.veces('GET /api/estaciones/ST-01')).toBeGreaterThan(antes));
+    expect(tarjeta().queryByRole('button', { name: 'Guardar incidencia' })).toBeNull();
+  });
+
+  it('[US-40] UI Tipo no aplicable', async () => {
+    const { user, tarjeta } = await abrirFormulario({
+      'POST /api/vehiculos/B-001/incidencias': () => json({ code: 'TIPO_NO_APLICABLE', message: 'x' }, 422),
+    });
+    await user.selectOptions(tarjeta().getByLabelText('Tipo de incidencia'), 'BATERIA');
+    await user.type(tarjeta().getByLabelText('Descripción'), 'Indicador sin carga');
+    await user.click(tarjeta().getByRole('button', { name: 'Guardar incidencia' }));
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('TIPO_NO_APLICABLE');
+    expect(aviso).toHaveTextContent(/patinetes/);
+  });
+
+  it('[US-41] UI Descripción inválida', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { user, tarjeta } = await abrirFormulario({
+      'POST /api/vehiculos/B-001/incidencias': () => json({ code: 'DESCRIPCION_INVALIDA', message: 'x' }, 422),
+    });
+    await user.type(tarjeta().getByLabelText('Descripción'), 'mal');
+    await user.click(tarjeta().getByRole('button', { name: 'Guardar incidencia' }));
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('DESCRIPCION_INVALIDA');
+    expect(aviso).toHaveTextContent(/entre 5 y 200/);
+    expect(scroll).toHaveBeenCalled();
+    expect(document.activeElement).toBe(aviso);
+  });
+
+  it('[US-44] UI Incidencia duplicada', async () => {
+    const { user, tarjeta } = await abrirFormulario({
+      'POST /api/vehiculos/B-001/incidencias': () => json({ code: 'INCIDENCIA_DUPLICADA', message: 'x' }, 409),
+    });
+    await user.selectOptions(tarjeta().getByLabelText('Tipo de incidencia'), 'LUCES');
+    await user.type(tarjeta().getByLabelText('Descripción'), 'Sigue sin encender');
+    await user.click(tarjeta().getByRole('button', { name: 'Guardar incidencia' }));
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('INCIDENCIA_DUPLICADA');
+    expect(aviso).toHaveTextContent(/sigue sin resolverse/);
+  });
+
+  it('[US-45] UI Límite de incidencias', async () => {
+    const { user, tarjeta } = await abrirFormulario({
+      'POST /api/vehiculos/B-001/incidencias': () => json({ code: 'LIMITE_INCIDENCIAS', message: 'x' }, 409),
+    });
+    await user.type(tarjeta().getByLabelText('Descripción'), 'Sexta incidencia del día');
+    await user.click(tarjeta().getByRole('button', { name: 'Guardar incidencia' }));
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('LIMITE_INCIDENCIAS');
+    expect(aviso).toHaveTextContent(/máximo de 5/);
+  });
+
+  it('[US-42] UI Vehículo averiado', async () => {
+    const ficha = {
+      ...FICHA_ST01,
+      vehiculos: [
+        { id: 'B-003', tipo: 'BICI', estado: 'AVERIADO', bateria: null, reservable: false, marca: null },
+        { id: 'B-001', tipo: 'BICI', estado: 'DISPONIBLE', bateria: null, reservable: true, marca: null },
+      ],
+    };
+    await conFicha({ 'GET /api/estaciones/ST-01': () => json(ficha) });
+    const averiado = within(screen.getByRole('listitem', { name: 'B-003' }));
+    expect(averiado.getByRole('button', { name: 'Reservar (10 min)' })).toBeDisabled();
+    expect(averiado.getByRole('button', { name: 'Desbloquear' })).toBeDisabled();
+    expect(within(screen.getByRole('listitem', { name: 'B-001' })).getByRole('button', { name: 'Desbloquear' })).toBeEnabled();
+  });
+});
