@@ -18,9 +18,9 @@
 
 ## 4. Interfaz
 
-- [ ] 4.1 Añadir en `apps/web` el formato de euros (coma decimal) y la confirmación de devolución con importe, recargo, total y bono aplicado, con el aviso a la vista; verificar con tests de componente `[US-31] UI …`, `[US-32] UI …` y `[US-35] UI …`.
+- [x] 4.1 Añadir en `apps/web` el formato de euros (coma decimal) y la confirmación de devolución con importe, recargo, total y bono aplicado, con el aviso a la vista; verificar con tests de componente `[US-31] UI …`, `[US-32] UI …` y `[US-35] UI …`.
 - [ ] 4.2 Comprobar a mano en `npm run dev` una devolución con importe (dentro del horario 07:00–22:00) y anotar el resultado en el PR; verificar que el aviso es accesible y queda a la vista.
 
 ## 5. Cierre del change
 
-- [ ] 5.1 Ejecutar `npm test` y `npm run build` y verificar que ambos terminan en verde.
+- [x] 5.1 Ejecutar `npm test` y `npm run build` y verificar que ambos terminan en verde.
