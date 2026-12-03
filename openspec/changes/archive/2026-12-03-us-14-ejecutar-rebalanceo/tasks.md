@@ -10,4 +10,4 @@
 
 ## 3. Cierre del change
 
-- [ ] 3.1 Ejecutar `npm test` y `npm run build` y verificar que ambos terminan en verde (si `apps/web` no tiene sus dependencias instaladas en el entorno, anotarlo en la PR en vez de marcar la web como verificada).
+- [x] 3.1 Ejecutar `npm test` y `npm run build` y verificar que ambos terminan en verde (si `apps/web` no tiene sus dependencias instaladas en el entorno, anotarlo en la PR en vez de marcar la web como verificada). Nota (Puerta 3, 2026-12-03): la API está en verde (645 tests y build); la web no se comprobó en local por faltar dependencias; lo confirmará el CI.

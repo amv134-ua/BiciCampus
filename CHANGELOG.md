@@ -58,3 +58,4 @@
 - [US-47] Cambiar el estado de una incidencia (#60) · change us-46-cola-del-operario
 - [US-48] Devolver el vehículo a disponible al resolver la incidencia (#61) · change us-46-cola-del-operario
 - [US-12] Generar tareas de reposición de vehículos (#78) · change us-12-generar-tareas-reposicion
+- [US-14] Ejecutar el proceso de rebalanceo (#80) · change us-14-ejecutar-rebalanceo
