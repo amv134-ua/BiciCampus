@@ -520,3 +520,7 @@ Rama: us-11-limitar-devoluciones-libres (parte de us-9-recoger-fuera-de-estacion
 2. Orden: ZONA_PROHIBIDA antes que DEVOLUCION_LIBRE_BLOQUEADA; solo con destino zona. Solo cuentan las devoluciones libres aceptadas.
 3. Conteo en la transacción de devolverPrestamo sobre préstamos FINALIZADO con zona_destino_id; sin cambios de esquema.
 4. MODIFIED devoluciones conservando los escenarios existentes; escenarios US-11 CA1..CA7 y tests [US-11] CAx.
+
+## Puerta 3 · US-11 · us-11-limitar-devoluciones-libres (2026-12-03)
+Rama: us-11-limitar-devoluciones-libres. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-11-v1.md (APROBADO, vuelta 1).
+1. Menor M1 (filtro de la ventana en JS en vez de SQL) aceptado sin cambios.
