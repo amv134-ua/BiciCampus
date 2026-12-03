@@ -13,7 +13,7 @@ El camino es el mismo que el de una épica (`/ciclo CR<n>`): descarga íntegra e
 | Puerta 1 | Aprobada por una persona el 2-dic-2026 (commit `f2a8ada`, 19:46); sección «Puerta 1 · CR1» de `decisiones.md` con 11 decisiones |
 | Planificación | `planificador`: issues de US-1, US-3 y US-5 (#1, #3, #5) y de las nuevas (#6 a #10 y #12) |
 | Coste | No medido (`budget.js report` da el coste por sesión, no por CR) |
-| Estado | **En curso**: parte hecha, parte con PR abierta, una historia sin implementar (ver tabla) |
+| Estado | **Completo** el 3-dic-2026: las once historias de CR1 (US-1, US-3 y US-5 modificadas; US-6 a US-11 nuevas) están implementadas, revisadas y fusionadas en `main`; sus issues (#6 a #10 y #12) están cerrados |
 
 ### Historias afectadas
 
@@ -43,13 +43,13 @@ Decisión de la Puerta 1: el límite de 3 devoluciones libres pasó de US-8 a US
 | `us-3-cr1-fuera-de-estacion` | US-3 | `vehiculos` | MODIFIED: «Búsqueda de vehículos con filtros combinables», «Vehículos de la búsqueda ordenados por id» | Archivado 2-dic, PR #15 |
 | `us-5-cr1-estado-invalido` | US-5 | `vehiculos` | MODIFIED: «Filtros inválidos rechazados» | Archivado 2-dic, PR #19 |
 | `us-6-crear-zona` | US-6 | `zonas` (y `usuarios`) | ADDED: consulta, alta por GESTOR, id y nombre, validación, aparece en la consulta, identificación del usuario demo | Archivado 2-dic, PR #16 |
-| `us-7-devolver-en-zona-libre` | US-7 | `devoluciones` | ADDED: devolver en zona libre, solo patinetes, recargo; MODIFIED: cuerpo de la devolución, orden de validación | Archivado en su rama; PR #67 abierta |
-| `us-8-rechazos-devolucion-libre` | US-8 | `devoluciones` | ADDED: zona debe existir, zona prohibida; MODIFIED: orden de validación | Archivado en su rama; PR #69 abierta |
-| `us-9-recoger-fuera-de-estacion` | US-9 | `recogida` (nueva) | ADDED: recoger, solo operario, solo fuera de estación, estación operativa y con dock, orden | Archivado en su rama; PR #70 abierta |
-| `us-10-impedir-reservar-fuera-de-estacion` | US-10 | `reservas`, `prestamos` | MODIFIED: «Solo se reserva un vehículo disponible», «Solo se desbloquea un vehículo disponible» | Archivado en su rama; PR #72 abierta |
-| `us-11-limitar-devoluciones-libres` | US-11 | `devoluciones` | Propuesto con Puerta 2 registrada | **Pendiente** de implementar, revisar y entregar (rama `us-11-limitar-devoluciones-libres`, sin PR) |
+| `us-7-devolver-en-zona-libre` | US-7 | `devoluciones` | ADDED: devolver en zona libre, solo patinetes, recargo; MODIFIED: cuerpo de la devolución, orden de validación | Archivado 3-dic, PR #67 fusionada |
+| `us-8-rechazos-devolucion-libre` | US-8 | `devoluciones` | ADDED: zona debe existir, zona prohibida; MODIFIED: orden de validación | Archivado 3-dic, PR #69 fusionada |
+| `us-9-recoger-fuera-de-estacion` | US-9 | `recogida` (nueva) | ADDED: recoger, solo operario, solo fuera de estación, estación operativa y con dock, orden | Archivado 3-dic, PR #70 fusionada |
+| `us-10-impedir-reservar-fuera-de-estacion` | US-10 | `reservas`, `prestamos` | MODIFIED: «Solo se reserva un vehículo disponible», «Solo se desbloquea un vehículo disponible» | Archivado 3-dic, PR #72 fusionada |
+| `us-11-limitar-devoluciones-libres` | US-11 | `devoluciones` | ADDED: límite de 3 devoluciones libres en 168 h (`DEVOLUCION_LIBRE_BLOQUEADA`); MODIFIED: orden de validación | Archivado 3-dic, PR #75 fusionada |
 
-Las PR de US-7 a US-10 usan `Refs #n` y no `Closes` porque US-7 y US-8 deben fusionarse juntas (hasta US-8 no se rechaza una zona inexistente o prohibida). Sus issues siguen abiertos. La PR #67 deja anotado un caso sin historia: un patinete devuelto en zona libre con una avería grave abierta (US-40) queda `FUERA_DE_ESTACION`; está marcado «a decidir».
+Las PR se fusionaron el 3-dic en este orden: #67 (US-7), #69 (US-8), #70 (US-9), #75 (US-11) y #72 (US-10). US-7 usó `Refs #7` porque debía fusionarse junto con US-8 (hasta US-8 no se rechaza una zona inexistente o prohibida); #69 cerró #7 y #8. Las de US-9, US-10 y US-11 usaron `Closes` (#9, #10 y #12). La PR #67 dejó anotado un caso sin historia: un patinete devuelto en zona libre con una avería grave abierta (US-40) queda `FUERA_DE_ESTACION`; sigue sin decidir.
 
 ### Tests actualizados
 
@@ -58,7 +58,7 @@ Las PR de US-7 a US-10 usan `Refs #n` y no `Closes` porque US-7 y US-8 deben fus
 - US-5: `[US-5] CA7` (estado inválido, estado vacío, los cinco estados válidos); solo añade 23 líneas (`revision-US-5-v2.md`).
 - US-1: `[US-1] CA8` en `apps/api/test/estaciones.api.test.ts`.
 - US-6: `[US-6] CA1` a `CA4` en `zonas.api.test.ts`. Veredicto: `docs/trabajo/revision-US-6-v1.md`.
-- US-7 a US-10: tests nuevos con su id de historia en cada rama; los veredictos están en las ramas (`docs/trabajo/revision-US-7-v1.md` a `revision-US-10-v1.md`, todos APROBADO en la vuelta 1). La revisión de US-10 cuenta 517 tests en verde en su rama.
+- US-7 a US-11: tests nuevos con su id de historia (US-11: `[US-11] CA1` a `CA7`); los veredictos están en `docs/trabajo/revision-US-7-v1.md` a `revision-US-11-v1.md`, todos APROBADO en la vuelta 1. La revisión de US-10 cuenta 517 tests en verde en su rama.
 
 ## CR2 · Rebalanceo y tareas del operario
 
@@ -77,4 +77,4 @@ Lo que sí consta en el repo sobre CR2:
 
 - La regla W11 (KPI «Tareas abiertas» y «Tiempo medio de resolución» en el panel de E4) obliga a un futuro change que **modifique** la spec `panel`, ya vigente tras el change `us-49-panel-de-flota` (PR #68). El orden de E4 (panel antes que la cola del operario) se eligió por eso.
 - La Puerta 2 de US-49 manda comprobar `docs/epicas/CR2.md` antes de decidir `Closes` o `Refs` (W11 añade KPI al panel en un change futuro).
-- W8 (`RECOGER` con `estacionId`, CR1 C7) depende de US-9 (recoger fuera de estación), cuya PR #70 sigue abierta.
+- W8 (`RECOGER` con `estacionId`, CR1 C7) depende de US-9 (recoger fuera de estación), cuya PR #70 ya está fusionada.
