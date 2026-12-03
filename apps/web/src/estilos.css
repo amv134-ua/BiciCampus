@@ -352,3 +352,11 @@ textarea {
   border: 1px solid #8a94a0;
   overflow-wrap: anywhere;
 }
+
+.cola-operario .formulario-completar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+}
