@@ -19,6 +19,7 @@ import {
   prestamoEnCursoDelUsuario,
   crearReserva,
   crearZona,
+  datosDelPanel,
   instantesDeExceso,
   marcarExcedidos,
   usuarioTieneReservaOPrestamo,
@@ -137,6 +138,15 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     }
     const t = ahora();
     res.status(200).json({ reservasCaducadas: caducarReservas(db, t), prestamosExcedidos: marcarExcedidos(db, t) });
+  });
+
+  // El rol se comprueba antes de calcular nada: sin usuario o con otro rol no se devuelve ningún dato.
+  app.get('/api/panel', (req, res) => {
+    if (usuarioActual(req)?.rol !== 'GESTOR') {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el GESTOR puede ver el panel de flota.' });
+      return;
+    }
+    res.status(200).json(datosDelPanel(db, ahora()));
   });
 
   /**

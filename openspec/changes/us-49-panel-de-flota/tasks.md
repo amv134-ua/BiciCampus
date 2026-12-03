@@ -6,7 +6,7 @@
 
 ## 2. API del panel (US-49 a US-52)
 
-- [ ] 2.1 Añadir en `repositorio.ts` `datosDelPanel(db, ahora)` (una transacción de lectura que reúne vehículos, préstamos, incidencias y nombres de estaciones y delega en el dominio) y la ruta `GET /api/panel` en `app.ts` con la comprobación de rol `GESTOR` antes de calcular (`ROL_NO_AUTORIZADO` 422); verificar con `apps/api/test/panel.api.test.ts` (`[US-49] CA1` a `CA6`, `CA8`, `CA9`; `[US-50] CA1` a `CA7`; `[US-51] CA1` a `CA5`; `[US-52] CA1` a `CA6`, `CA8`) con el reloj inyectado, viajes hechos con las operaciones reales o con SQL directo, y que la respuesta tiene exactamente los campos de la spec.
+- [x] 2.1 Añadir en `repositorio.ts` `datosDelPanel(db, ahora)` (una transacción de lectura que reúne vehículos, préstamos, incidencias y nombres de estaciones y delega en el dominio) y la ruta `GET /api/panel` en `app.ts` con la comprobación de rol `GESTOR` antes de calcular (`ROL_NO_AUTORIZADO` 422); verificar con `apps/api/test/panel.api.test.ts` (`[US-49] CA1` a `CA6`, `CA8`, `CA9`; `[US-50] CA1` a `CA7`; `[US-51] CA1` a `CA5`; `[US-52] CA1` a `CA6`, `CA8`) con el reloj inyectado, viajes hechos con las operaciones reales o con SQL directo, y que la respuesta tiene exactamente los campos de la spec.
 
 ## 3. Interfaz (US-49 a US-52)
 
