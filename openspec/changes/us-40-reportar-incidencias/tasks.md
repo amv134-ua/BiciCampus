@@ -21,13 +21,13 @@
 - [x] 4.1 En `apps/web/src/api.ts` añadir `reportarIncidencia`; en `errores.ts` añadir los mensajes de `DESCRIPCION_INVALIDA`, `TIPO_NO_APLICABLE`, `INCIDENCIA_DUPLICADA` y `LIMITE_INCIDENCIAS`; verificar con `errores.test.tsx` (`[US-40] UI Cada código de reportar tiene mensaje propio`).
 - [x] 4.2 En `TarjetaVehiculo.tsx` añadir el botón «Reportar incidencia» y el formulario («Tipo de incidencia», «Descripción», «Guardar incidencia»), con confirmación «Incidencia registrada: queda ABIERTA», recarga de datos y error con código y mensaje a la vista (scroll y foco); verificar con tests de componente `[US-40] UI …`, `[US-41] UI …`, `[US-44] UI …` y `[US-45] UI …` en `App.test.tsx`.
 - [x] 4.3 Deshabilitar «Desbloquear» cuando el vehículo está `AVERIADO` (y mantener «Reservar» deshabilitado por `reservable`); verificar con el test `[US-42] UI Vehículo averiado` y que los tests de `[US-23] UI` siguen en verde.
-- [ ] 4.4 Comprobar a mano en `npm run dev` (dentro del horario 07:00–22:00): con u1 reportar una incidencia leve y una grave sobre un vehículo de una ficha, ver el error de descripción corta y el de duplicada, comprobar que el vehículo grave aparece `AVERIADO` con los dos botones deshabilitados, y devolver un viaje con avería grave en marcha viendo 0,00 €; a 360 px sin desbordamiento. La hace una persona; el implementador no marca esta casilla y el resultado se anota en la PR.
+- [x] 4.4 Comprobar a mano en `npm run dev` (dentro del horario 07:00–22:00): con u1 reportar una incidencia leve y una grave sobre un vehículo de una ficha, ver el error de descripción corta y el de duplicada, comprobar que el vehículo grave aparece `AVERIADO` con los dos botones deshabilitados, y devolver un viaje con avería grave en marcha viendo 0,00 €; a 360 px sin desbordamiento. La hace una persona; el implementador no marca esta casilla y el resultado se anota en la PR.
 
 ## 4 bis. Enmienda tras la revisión v1 (Puerta 2, enmienda del 2026-12-03)
 
 - [x] 4.5 Extraer el formulario de reportar a un componente reutilizable y añadir «Reportar incidencia» en `PanelPrestamo.tsx`, sobre `prestamo.vehiculoId`, con confirmación, recarga y errores a la vista; verificar con los tests `[US-40] UI Reportar desde el panel Tu préstamo` y `[US-41] UI Error al reportar desde el panel Tu préstamo` (fallan antes y pasan después) y que los tests de la tarjeta siguen en verde.
 - [x] 4.6 Corregir en `FichaEstacion.tsx` el espacio entre el recuento de patinetes y «disponibles»; verificar con el test `[US-2] UI Espacio entre patinetes y disponibles` (falla antes y pasa después).
-- [ ] 4.7 Repetir a mano en `npm run dev` el caso 6 de la tarea 4.4 (reportar una avería con un préstamo en curso desde «Tu préstamo», devolver y ver 0,00 € y el vehículo `AVERIADO`) y comprobar el texto de la ficha. La hace una persona; el implementador no marca 4.4 ni 4.7.
+- [x] 4.7 Repetir a mano en `npm run dev` el caso 6 de la tarea 4.4 (reportar una avería con un préstamo en curso desde «Tu préstamo», devolver y ver 0,00 € y el vehículo `AVERIADO`) y comprobar el texto de la ficha. La hace una persona; el implementador no marca 4.4 ni 4.7.
 
 ## 5. Cierre del change
 
