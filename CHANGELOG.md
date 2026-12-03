@@ -18,3 +18,4 @@
 - [US-24] Restringir reservar y desbloquear por horario y bloqueo (#22) · change us-24-horario-y-bloqueo
 - [US-25] Aplicar el orden de validación al reservar y desbloquear (#23) · change us-25-orden-validacion
 - [US-26] Caducar las reservas no desbloqueadas (#24) · change us-26-caducar-reservas
+- [US-27] Devolver un vehículo en una estación (#25) · change us-27-devolver-en-estacion
