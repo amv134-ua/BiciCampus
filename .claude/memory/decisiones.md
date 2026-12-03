@@ -293,6 +293,7 @@ Rama: us-30-excedidos. Veredicto APROBADO (docs/trabajo/revision-US-30-v1.md) ac
 1. Cada historia que muestre o pida datos al usuario incluye su pantalla en `apps/web`, siguiendo el "Wireframe orientativo" de su épica.
 2. Cabecera común con selector de usuario demo (u1–u5) que envía `X-Usuario-Id`.
 3. Los errores de la API se muestran con su `code` y un mensaje en castellano.
+4. Todo aviso debe quedar visible donde actúa el usuario: al aparecer se lleva a la vista (scroll y foco), aunque la acción esté en una parte baja de la página (añadida el 2026-12-03 tras la verificación manual de `ui-e1-e2`).
 
 ## Puerta 2 · US-23 · e2-prestamo-en-curso (2026-12-03)
 Rama: us-23-e2-prestamo-en-curso. Aprobado por el usuario ("Aprobado. Usa solo Refs #21").
@@ -321,5 +322,12 @@ Rama: us-1-ui-e1-e2. Pedida expresamente por el usuario tras la verificación ma
 1. Verificación manual 8.2 hecha por el usuario: OK selector de usuario, lista de 8 estaciones, buscador, ficha, `FILTRO_INVALIDO` con 150, marca «batería baja» con Reservar deshabilitado (P-018, P-019, P-020) y vista a 360 px sin desbordamiento.
 2. Fallo: el aviso de error se pinta arriba de la página y, al pulsar Desbloquear en un vehículo de abajo, queda fuera de pantalla. Corrección (cambio de spec + código + test): al aparecer un aviso de error la interfaz hace scroll hasta él y le da el foco.
 3. Corrección menor aprobada si es barata: singular correcto en los recuentos («1 patinete», «1 bici»).
-4. Pendiente documentado (no se cierra en este change): reservar, desbloquear y devolver con la API real no se pudieron probar por estar fuera del horario 07:00–22:00 (la API responde `FUERA_DE_SERVICIO`, correcto según E2). El usuario lo prueba el 4-dic-2026 después de las 07:00. Debe constar en la Puerta 3 y en la PR.
+4. Pendiente documentado (no se cierra en este change): reservar, desbloquear y devolver con la API real no se pudieron probar por estar fuera del horario 07:00–22:00 (la API responde `FUERA_DE_SERVICIO`, correcto según E2). El usuario lo prueba hoy, 3-dic-2026, después de las 07:00 y antes del code freeze de las 17:30 (corregida la fecha, que figuraba como 4-dic). Debe constar en la Puerta 3 y en la PR.
 5. Es la vuelta 2 de corrección implementador↔revisor de este change; no habrá una tercera.
+
+## Puerta 3 · US-1 · ui-e1-e2 (2026-12-03)
+Rama: us-1-ui-e1-e2. Veredicto APROBADO (docs/trabajo/revision-US-1-v3.md, vuelta 2; la vuelta 1 es docs/trabajo/revision-US-1-v2.md, también APROBADO) aceptado por el usuario ("Aprobado"), tras comprobar el arreglo en el navegador: el aviso queda a la vista con foco y CPI muestra «1 patinete».
+1. Hallazgo menor MENOR-1 (el scroll del aviso usa `behavior: smooth` sin respetar `prefers-reduced-motion`) aceptado por el usuario como no bloqueante; mejora futura.
+2. **Pendiente documentado (debe constar en la PR):** la tarea 8.2 sigue sin marcar. Reservar, desbloquear y devolver con la API real no se han probado (la verificación manual fue fuera del horario 07:00–22:00 y la API responde `FUERA_DE_SERVICIO`, correcto según E2). El usuario lo prueba **hoy, 3-dic-2026, después de las 07:00 y antes del code freeze de las 17:30**. Hasta entonces esos flujos solo están cubiertos por tests con `fetch` simulado. Sí se verificó a mano: selector de usuario, lista de 8 estaciones, buscador, ficha, `FILTRO_INVALIDO` con 150, marca «batería baja» con Reservar deshabilitado (P-018, P-019, P-020) y vista a 360 px sin desbordamiento.
+3. La PR usa `Refs #1 #2 #3 #4 #5 #20 #21 #22 #23 #24 #25 #26 #27 #28` (issues ya cerrados; sin historia nueva); `tipo_pr: historia`.
+4. Esta fue la última vuelta de corrección implementador↔revisor de este change.
