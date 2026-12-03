@@ -513,3 +513,23 @@ Rama: us-46-cola-del-operario. Aprobado por el usuario («Aprobado. Acepto la fo
 4. Interfaz: «Cola del operario» es una vista propia sin router, con botón solo para OPERARIO; `App` pasa a un único estado de vista (estaciones, cuenta, panel o cola) sin cambiar el comportamiento del panel ni de «Mi cuenta». La cola pide todas las incidencias y oculta las `RESUELTAS` en el cliente. Textos aceptados: «No hay incidencias abiertas»; gravedad escrita `GRAVE`/`LEVE` además del punto de color.
 5. Escenarios añadidos, aceptados: `[US-46] CA10` y `CA11`, `[US-47] CA9`, `[US-48] CA8` y `CA9` y los `UI`. Las historias no cambian.
 6. La tarea 3.4 (prueba manual con u4) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
+
+## Puerta 3 · US-46 · us-46-cola-del-operario (2026-12-03)
+Rama: us-46-cola-del-operario. Veredicto APROBADO (docs/trabajo/revision-US-46-v1.md, vuelta 1) aceptado por el usuario («Aprobado»).
+1. Hallazgo menor H1 (faltan tests explícitos del orden de validación: USUARIO con `?estado=PENDIENTE` → `ROL_NO_AUTORIZADO`; PATCH con id inexistente y cuerpo inválido → 404) aceptado como no bloqueante; mejora futura.
+2. Tarea 3.4 (prueba manual con u4) hecha por el usuario el 3-dic-2026 con `npm run dev`: cola de u4 con B-060; la leve detrás de la grave; tomar y resolver B-060 la deja `DISPONIBLE` en Acceso Camino de Vera; resolver la `BATERIA` de P-019 la pone al 100 %; el salto desde otra pestaña da `TRANSICION_INVALIDA` a la vista; u1 y u5 no ven el botón; a 360 px sin desbordamiento. Se marca la 3.4 en `tasks.md` como hecha por una persona y debe constar en la PR.
+3. La PR usa `Closes #59`, `Closes #60` y `Closes #61` (un `closes` por issue) solo si el entregador no ve cambios de requisitos pendientes (comprobar `docs/epicas/CR2.md` y `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: historia`. No se fusiona: la fusiona el equipo.
+4. Con este change se completan las historias de E4 (US-40 a US-52): changes A (#66), C (#68) y B.
+
+## Cierre · E4 (2026-12-03)
+Pedido expresamente por el usuario («haz el cierre de E4 ahora, sin pedirme revisión»).
+1. E4 completa: US-40 a US-52 entregadas en tres changes, A `us-40-reportar-incidencias` (PR #66), C `us-49-panel-de-flota` (PR #68) y B `us-46-cola-del-operario` (PR #71), todas fusionadas en `main`. Se hizo C antes que B porque CR2 (W11) necesita el panel.
+2. `docs/evidencias/coste.md` creado con el dato medido de `node .claude/hooks/budget.js report` bajo «Andrés» (27.77 $ de 50 $, 23 sesiones, a las 12:37 del 3-dic-2026). Las secciones de Ivan y Alfredo quedan «pendiente de medir»; no se estima ninguna cifra de nadie.
+3. Lecciones de E4 anotadas en `.claude/memory/lecciones.md`.
+
+## Arreglo fuera de /ciclo · arranque con base limpia (2026-12-03)
+Rama: fix-arranque-limpio. No es una historia y no pasa por las puertas: lo pidió expresamente el usuario.
+1. Con un clon limpio, `npm install && npm run dev` arrancaba con la base vacía (`server.ts` creaba el esquema pero no sembraba) y la web salía sin estaciones ni usuarios. Ahora la API, al arrancar, llama a `sembrarSiVacia(db)` (en `db/seed.ts`): crea el esquema y aplica la semilla solo si no hay estaciones; si la base ya tiene datos no los toca. `npm run seed` sigue borrando y recreando los datos.
+2. Criterio de «vacía»: cero filas en `estacion`. Descartado: sembrar siempre (borraría los datos de quien ya trabaja) y un flag o variable de entorno (más pasos para arrancar).
+3. README: nueva sección «Cómo arrancar BiciCampus» encima del texto del template (arranque, `npm run seed`, usuarios demo u1 a u5 con su rol, puertos 3001 y 5173).
+4. Verificado: borrando `apps/api/data/bicicampus.db` y ejecutando `npm run dev`, respondían la API (8 estaciones activas, cola de incidencias con la semilla) y la web (200); tras reservar P-002, parar y volver a arrancar, la reserva seguía y no se volvió a sembrar. Test `[Arranque]` en `apps/api/test/seed.test.ts`. Tras la prueba se dejó la base local con `npm run seed`.

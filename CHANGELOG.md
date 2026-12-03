@@ -52,3 +52,6 @@
 - [US-50] Consultar los viajes y los ingresos de hoy en el panel (#63) · change us-49-panel-de-flota
 - [US-51] Consultar las incidencias abiertas en el panel (#64) · change us-49-panel-de-flota
 - [US-52] Consultar las estaciones con más salidas en el panel (#65) · change us-49-panel-de-flota
+- [US-46] Consultar la cola de incidencias (#59) · change us-46-cola-del-operario
+- [US-47] Cambiar el estado de una incidencia (#60) · change us-46-cola-del-operario
+- [US-48] Devolver el vehículo a disponible al resolver la incidencia (#61) · change us-46-cola-del-operario
