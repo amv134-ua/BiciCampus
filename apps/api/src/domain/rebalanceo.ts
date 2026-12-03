@@ -22,6 +22,35 @@ export function evaluarReposicion(entrada: { capacidad: number; reservables: num
   };
 }
 
+/** RETIRAR si 10 × docksLibres < capacidad (aritmética entera). cantidad = ⌈capacidad ÷ 4⌉ − docksLibres. */
+export function evaluarRetirada(entrada: { capacidad: number; docksLibres: number }): EvaluacionReposicion | null {
+  const { capacidad, docksLibres } = entrada;
+  if (10 * docksLibres >= capacidad) return null;
+  return {
+    cantidad: Math.floor((capacidad + 3) / 4) - docksLibres,
+    prioridad: docksLibres === 0 ? 'ALTA' : 'MEDIA',
+  };
+}
+
+/** RECOGER: vehículos FUERA_DE_ESTACION. */
+export function vehiculosARecoger<T extends { estado: string }>(vehiculos: T[]): T[] {
+  return vehiculos.filter((v) => v.estado === 'FUERA_DE_ESTACION');
+}
+
+/** RECARGAR: patinetes DISPONIBLE en estación con batería < 20 % (la batería nula no es baja). */
+export function patinetesARecargar<
+  T extends { tipo: string; estado: string; estacionId: string | null; bateria: number | null },
+>(vehiculos: T[]): T[] {
+  return vehiculos.filter(
+    (v) =>
+      v.tipo === 'PATINETE' &&
+      v.estado === 'DISPONIBLE' &&
+      v.estacionId !== null &&
+      v.bateria !== null &&
+      v.bateria < 20,
+  );
+}
+
 export interface TareaAbierta {
   tipo: string;
   estacionId: string | null;

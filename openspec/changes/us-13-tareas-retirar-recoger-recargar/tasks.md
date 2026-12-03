@@ -2,7 +2,7 @@
 
 ## 1. Dominio de las tareas nuevas (US-13 y US-15)
 
-- [ ] 1.1 Añadir en `apps/api/src/domain/rebalanceo.ts` las funciones puras `evaluarRetirada`, `vehiculosARecoger` y `patinetesARecargar` (aritmética entera; la batería nula no es baja) y sus tests `apps/api/test/retirada.domain.test.ts` (`[US-13] CA1` a `CA3` con datos preparados y el límite `10 × docksLibres = capacidad`) y `apps/api/test/recogida-recarga.domain.test.ts` (`[US-15] CA1`, `CA2`, `CA3` y `CA4` con datos preparados: P-018 con 19 %, P-017 con 20 % y con 17 %, `EN_USO` y `FUERA_DE_ESTACION`); verificar con `npx vitest run apps/api/test/retirada.domain.test.ts apps/api/test/recogida-recarga.domain.test.ts`.
+- [x] 1.1 Añadir en `apps/api/src/domain/rebalanceo.ts` las funciones puras `evaluarRetirada`, `vehiculosARecoger` y `patinetesARecargar` (aritmética entera; la batería nula no es baja) y sus tests `apps/api/test/retirada.domain.test.ts` (`[US-13] CA1` a `CA3` con datos preparados y el límite `10 × docksLibres = capacidad`) y `apps/api/test/recogida-recarga.domain.test.ts` (`[US-15] CA1`, `CA2`, `CA3` y `CA4` con datos preparados: P-018 con 19 %, P-017 con 20 % y con 17 %, `EN_USO` y `FUERA_DE_ESTACION`); verificar con `npx vitest run apps/api/test/retirada.domain.test.ts apps/api/test/recogida-recarga.domain.test.ts`.
 
 ## 2. Proceso y tests de API (US-13 y US-15)
 
