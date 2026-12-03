@@ -33,7 +33,7 @@ Un APROBADO es una recomendación del revisor, no la aprobación de la Puerta 3.
 
 - Sin BLOQUEANTE ni MAYOR.
 - MENOR-1 · `AvisoError.tsx:12` usa `behavior: 'smooth'` sin respetar `prefers-reduced-motion`. No incumple ninguna norma del proyecto; valorable más adelante.
-- MENOR-2 · La casilla 8.2 (prueba manual de reservar, desbloquear y devolver con la API real, tras las 07:00 del 4-dic-2026) sigue pendiente. Es deliberado y debe constar en la Puerta 3 y en la PR.
+- MENOR-2 · La casilla 8.2 (prueba manual de reservar, desbloquear y devolver con la API real, hoy, 3-dic-2026, después de las 07:00 y antes del code freeze de las 17:30) sigue pendiente. Es deliberado y debe constar en la Puerta 3 y en la PR.
 
 ## Accesibilidad
 
