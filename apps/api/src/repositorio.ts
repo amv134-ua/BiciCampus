@@ -15,6 +15,10 @@ import {
   patinetesARecargar,
   reservablesDe,
   siguienteIdTarea,
+  ordenarTareas,
+  validarToma,
+  tareaVigente,
+  type EstadoTarea,
   vehiculosARecoger,
 } from './domain/rebalanceo.js';
 import { dentroDeHorario } from './domain/horario.js';
@@ -788,17 +792,67 @@ export function listarTareas(db: Database.Database): TareaGuardada[] {
     .all() as TareaGuardada[];
 }
 
-/** Proceso de rebalanceo (US-12, US-13, US-15): crea tareas REPONER, RETIRAR, RECOGER y RECARGAR. */
+/** Cola de tareas (US-16): abiertas por defecto, o las del estado pedido, por urgencia. */
+export function listarColaTareas(db: Database.Database, estado?: EstadoTarea): TareaGuardada[] {
+  const todas = listarTareas(db);
+  const filtradas = estado ? todas.filter((t) => t.estado === estado) : todas.filter((t) => t.estado === 'PENDIENTE' || t.estado === 'ASIGNADA');
+  return ordenarTareas(filtradas);
+}
+
+export type ResultadoTomar =
+  | { ok: true; tarea: TareaGuardada }
+  | { ok: false; code: 'TAREA_NO_ENCONTRADA' | 'TAREA_NO_PENDIENTE' | 'CUPO_OPERARIO' };
+
+/** Tomar una tarea (US-17): relee, valida y actualiza en una sola transacción. */
+export function tomarTarea(db: Database.Database, id: string, usuarioId: string): ResultadoTomar {
+  return db.transaction((): ResultadoTomar => {
+    const tarea = listarTareas(db).find((t) => t.id === id);
+    const asignadas = (
+      db.prepare("SELECT COUNT(*) AS n FROM tarea WHERE estado = 'ASIGNADA' AND asignada_a = ?").get(usuarioId) as { n: number }
+    ).n;
+    const v = validarToma(tarea, asignadas);
+    if (!v.ok || !tarea) return v.ok ? { ok: false, code: 'TAREA_NO_ENCONTRADA' } : v;
+    db.prepare("UPDATE tarea SET estado = 'ASIGNADA', asignada_a = ? WHERE id = ?").run(usuarioId, id);
+    return { ok: true, tarea: { ...tarea, estado: 'ASIGNADA', asignadaA: usuarioId } };
+  })();
+}
+
+/** Proceso de rebalanceo (US-12, US-13, US-15, US-21): cancela las PENDIENTE obsoletas y crea REPONER, RETIRAR, RECOGER y RECARGAR. */
 export function ejecutarRebalanceo(db: Database.Database, ahora: Date): { tareasCreadas: number; tareasCanceladas: number } {
   if (!dentroDeHorario(ahora)) return { tareasCreadas: 0, tareasCanceladas: 0 };
   return db.transaction(() => {
     const estaciones = estacionesActivas(db);
     const idsActivas = new Set(estaciones.map((e) => e.id));
-    const abiertas = listarTareas(db);
     const todos = db
       .prepare('SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculo ORDER BY id')
       .all() as VehiculoConBateria[];
     const vehiculos = todos.filter((v) => v.estacionId !== null);
+    // US-21: primero se cancelan las PENDIENTE que ya no hacen falta (misma condición que las crea).
+    const porId = new Map(todos.map((v) => [v.id, v]));
+    const capacidades = new Map(estaciones.map((e) => [e.id, e.capacidad]));
+    const cancelar = db.prepare("UPDATE tarea SET estado = 'CANCELADA' WHERE id = ? AND estado = 'PENDIENTE'");
+    let canceladas = 0;
+    for (const t of listarTareas(db)) {
+      if (t.estado !== 'PENDIENTE') continue;
+      if (t.estacionId !== null && !idsActivas.has(t.estacionId)) continue;
+      const capacidad = t.estacionId !== null ? capacidades.get(t.estacionId) : undefined;
+      const vigente = tareaVigente(t, {
+        estacion:
+          t.estacionId !== null && capacidad !== undefined
+            ? {
+                capacidad,
+                reservables: reservablesDe(t.estacionId, vehiculos),
+                docksLibres: capacidad - vehiculosPresentes(t.estacionId, vehiculos).length,
+              }
+            : undefined,
+        vehiculo: t.vehiculoId !== null ? porId.get(t.vehiculoId) : undefined,
+      });
+      if (!vigente) {
+        cancelar.run(t.id);
+        canceladas++;
+      }
+    }
+    const abiertas = listarTareas(db);
     const ids = (db.prepare('SELECT id FROM tarea').all() as { id: string }[]).map((f) => f.id);
     const insertar = db.prepare(
       `INSERT INTO tarea (id, tipo, estacion_id, vehiculo_id, cantidad, prioridad, estado, asignada_a, creada_en, hecha_en)
@@ -851,6 +905,6 @@ export function ejecutarRebalanceo(db: Database.Database, ahora: Date): { tareas
       if (hayTareaAbierta(abiertas, { tipo: 'RECARGAR', vehiculoId: v.id })) continue;
       crear('RECARGAR', v.estacionId, v.id, null, 'BAJA');
     }
-    return { tareasCreadas: creadas, tareasCanceladas: 0 };
+    return { tareasCreadas: creadas, tareasCanceladas: canceladas };
   })();
 }

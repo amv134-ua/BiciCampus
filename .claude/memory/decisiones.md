@@ -645,3 +645,13 @@ Rama: us-16-cola-tomar-cancelar-tareas. Aprobado por el usuario («aprobado»).
 3. Supuestos aceptados: `RECARGAR` obsoleta también se cancela (`[US-21] CA7`); una `PENDIENTE` de una estación inactiva no se evalúa ni se cancela (`[US-21] CA9`); escenarios añadidos `[US-16] CA10` y `CA11` y `[US-21] CA8`.
 4. Fuera de alcance: completar tareas (US-18 a US-20), W11 sobre US-49 (#62) y un botón en la interfaz para ejecutar el rebalanceo.
 5. La tarea 4.3 (prueba manual con u4) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
+
+## Puerta 3 · US-16 · us-16-cola-tomar-cancelar-tareas (2026-12-03)
+Rama: us-16-cola-tomar-cancelar-tareas. Veredicto APROBADO (docs/trabajo/revision-US-16-v1.md, vuelta 1) aceptado por el usuario («aprobado»).
+1. Hallazgos menores aceptados como no bloqueantes: M1 (`estadoTareaValido` definida y sin usar; la ruta valida con `z.enum`) y M2 (las `RECARGAR` de una estación inactiva no se cancelan, coherente con `[US-21] CA9`). Un `:id` mal formado responde `TAREA_NO_ENCONTRADA` (404). Cambio de una línea en el helper `abrirCola` de `ColaOperario.test.tsx` (ruta por defecto `GET /api/tareas` → `[]`) aceptado: no altera aserciones.
+2. **Pendiente documentado (debe constar en la PR):** la tarea 4.3 (prueba manual con u4: ejecutar el rebalanceo, ver las tareas por urgencia, tomar hasta `CUPO_OPERARIO`, 360 px) sigue sin marcar. El usuario aprobó la Puerta 3 sin comunicar su resultado; no se da por hecha.
+3. La PR usa `Closes #82`, `Closes #83` y `Closes #87` (un `closes` por issue). `tipo_pr: cr` + `CR2`. No se fusiona: solo con «mergea» expreso del usuario.
+
+## Puerta 3 · US-16 · us-16-cola-tomar-cancelar-tareas · aclaración (2026-12-03)
+1. El entregador se paró (`BLOQUEADO`, 7 de 8 tareas) por la casilla 4.3 sin marcar. El usuario comunicó expresamente el resultado de la prueba manual: «hecha y pasa»; probado en navegador. Resultado: el rebalanceo crea 3 `RECARGAR` y una `REPONER` `MEDIA` de cantidad 4 en ST-07; la cola sale ordenada; tomar 3 tareas y la cuarta da `CUPO_OPERARIO` a la vista y sigue `PENDIENTE`; 360 px sin desbordamiento.
+2. Se marca la 4.3 en `tasks.md` con ese resultado y su origen, y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-16 en lo relativo a la casilla.

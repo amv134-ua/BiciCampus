@@ -90,6 +90,19 @@ export interface Incidencia {
   resueltaEn: string | null;
 }
 
+export interface Tarea {
+  id: string;
+  tipo: 'REPONER' | 'RETIRAR' | 'RECOGER' | 'RECARGAR';
+  estacionId: string | null;
+  vehiculoId: string | null;
+  cantidad: number | null;
+  prioridad: 'ALTA' | 'MEDIA' | 'BAJA';
+  estado: 'PENDIENTE' | 'ASIGNADA' | 'HECHA' | 'CANCELADA';
+  asignadaA: string | null;
+  creadaEn: string;
+  hechaEn: string | null;
+}
+
 export interface Filtros {
   tipo?: string;
   estacionId?: string;
@@ -170,6 +183,8 @@ export function crearApi(fetchFn: FetchFn, usuarioId: string) {
     cuenta: () => pedir<Cuenta>(`/api/usuarios/${encodeURIComponent(usuarioId)}/cuenta`),
     panel: () => pedir<Panel>('/api/panel'),
     incidencias: () => pedir<Incidencia[]>('/api/incidencias'),
+    tareas: () => pedir<Tarea[]>('/api/tareas'),
+    tomarTarea: (id: string) => pedir<Tarea>(`/api/tareas/${encodeURIComponent(id)}/tomar`, { method: 'POST' }),
     cambiarEstadoIncidencia: (id: string, estado: 'EN_REPARACION' | 'RESUELTA') =>
       pedir<Incidencia>(`/api/incidencias/${encodeURIComponent(id)}`, {
         method: 'PATCH',

@@ -32,6 +32,19 @@ describe('errores', () => {
     }
   });
 
+  it('[US-17] UI Cada código de tareas tiene mensaje propio', () => {
+    const textos = new Set<string>();
+    for (const c of ['TAREA_NO_PENDIENTE', 'CUPO_OPERARIO', 'TAREA_NO_ENCONTRADA']) {
+      const m = mensajeDeError(c, 'de la API');
+      expect(MENSAJES[c], c).toBeDefined();
+      expect(m).not.toBe(c);
+      expect(m).not.toBe('de la API');
+      expect(m.length).toBeGreaterThan(10);
+      textos.add(m);
+    }
+    expect(textos.size).toBe(3);
+  });
+
   it('[US-47] UI Cada código de la cola tiene mensaje propio', () => {
     for (const c of ['TRANSICION_INVALIDA', 'INCIDENCIA_NO_ENCONTRADA']) {
       const m = mensajeDeError(c, 'de la API');
