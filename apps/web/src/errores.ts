@@ -1,0 +1,26 @@
+export const MENSAJES: Record<string, string> = {
+  FILTRO_INVALIDO: 'Algún filtro no es válido. Indica una batería entre 0 y 100.',
+  ESTACION_NO_ENCONTRADA: 'La estación no existe. Elige otra estación de la lista.',
+  ROL_NO_AUTORIZADO: 'Tu usuario no puede realizar esta acción. Elige otro usuario.',
+  VEHICULO_NO_ENCONTRADO: 'El vehículo no existe.',
+  PRESTAMO_NO_ENCONTRADO: 'El préstamo no existe.',
+  PETICION_INVALIDA: 'La petición no es válida. Revisa los datos e inténtalo de nuevo.',
+  FUERA_DE_SERVICIO: 'Fuera de horario: el servicio funciona de 07:00 a 22:00.',
+  VEHICULO_NO_DISPONIBLE: 'El vehículo no está disponible. Elige otro.',
+  USUARIO_BLOQUEADO: 'Tu usuario está bloqueado y no puede reservar ni desbloquear.',
+  PRESTAMO_ACTIVO: 'Ya tienes un préstamo en curso. Devuélvelo antes de coger otro vehículo.',
+  BATERIA_INSUFICIENTE: 'El patinete tiene menos del 20 % de batería. Elige otro vehículo.',
+  RESERVA_CADUCADA: 'Tu reserva ha caducado. Reserva de nuevo el vehículo.',
+  NO_ES_TITULAR: 'Solo el titular del préstamo puede devolver el vehículo.',
+  PRESTAMO_NO_EN_CURSO: 'El préstamo ya no está en curso.',
+  ESTACION_NO_OPERATIVA: 'La estación no está operativa. Elige otra estación.',
+  ESTACION_LLENA: 'La estación no tiene docks libres. Elige otra estación.',
+};
+
+export const SIN_CONEXION = 'SIN_CONEXION';
+
+/** Texto en castellano para un error de la API; para un código desconocido, el message de la API. */
+export function mensajeDeError(code: string, message: string): string {
+  if (code === SIN_CONEXION) return 'No se pudo contactar con el servidor. Inténtalo de nuevo más tarde.';
+  return MENSAJES[code] ?? message;
+}
