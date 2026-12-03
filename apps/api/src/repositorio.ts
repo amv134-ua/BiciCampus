@@ -10,12 +10,17 @@ import { hastaDeBono, validarContratacion, type RechazoContratacion } from './do
 import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
 import { calcularTarifa, diaMadrid, bonoVigente, type Bono, type TipoBono } from './domain/tarifas.js';
 import {
+  efectoDeResolver,
   estadoAlDevolver,
   esTipoIncidencia,
+  ordenarCola,
+  transicionValida,
   siguienteIdIncidencia,
   sinCobroPorAveria,
   validarReporte,
   type CodigoRechazoReporte,
+  type EntradaEfectoResolver,
+  type EstadoIncidencia,
   type Incidencia,
 } from './domain/incidencias.js';
 import {
@@ -418,6 +423,61 @@ export function reportarIncidencia(
       db.prepare("UPDATE vehiculo SET estado = 'AVERIADO' WHERE id = ?").run(vehiculoId);
     }
     return { ok: true, incidencia };
+  });
+  return tx();
+}
+
+const COLUMNAS_INCIDENCIA = `id, vehiculo_id AS vehiculoId, usuario_id AS usuarioId, tipo, gravedad, descripcion, estado,
+              creada_en AS creadaEn, resuelta_en AS resueltaEn`;
+
+/** Cola de incidencias ordenada (gravedad, antigüedad, id), con filtro opcional por estado. */
+export function colaDeIncidencias(db: Database.Database, estado?: EstadoIncidencia): Incidencia[] {
+  const todas = db.prepare(`SELECT ${COLUMNAS_INCIDENCIA} FROM incidencia`).all() as Incidencia[];
+  return ordenarCola(estado ? todas.filter((i) => i.estado === estado) : todas);
+}
+
+export function incidenciaPorId(db: Database.Database, id: string): Incidencia | undefined {
+  return db.prepare(`SELECT ${COLUMNAS_INCIDENCIA} FROM incidencia WHERE id = ?`).get(id) as Incidencia | undefined;
+}
+
+export type ResultadoCambioIncidencia = { ok: true; incidencia: Incidencia } | { ok: false; code: 'TRANSICION_INVALIDA' };
+
+/**
+ * Cambio atómico de estado: relee, valida la transición, actualiza (con `resuelta_en` al resolver) y
+ * aplica el efecto sobre el vehículo y la batería. Un rechazo no escribe nada.
+ * Devuelve undefined si la incidencia no existe.
+ */
+export function cambiarEstadoIncidencia(
+  db: Database.Database,
+  id: string,
+  nuevo: EstadoIncidencia,
+  ahora: Date,
+): ResultadoCambioIncidencia | undefined {
+  const tx = db.transaction((): ResultadoCambioIncidencia | undefined => {
+    const actual = incidenciaPorId(db, id);
+    if (!actual) return undefined;
+    if (!transicionValida(actual.estado, nuevo)) return { ok: false, code: 'TRANSICION_INVALIDA' };
+    const resueltaEn = nuevo === 'RESUELTA' ? ahora.toISOString() : null;
+    db.prepare('UPDATE incidencia SET estado = ?, resuelta_en = ? WHERE id = ?').run(nuevo, resueltaEn, id);
+    if (nuevo === 'RESUELTA') {
+      const veh = db
+        .prepare('SELECT tipo, estado, estacion_id AS estacionId, zona_id AS zonaId FROM vehiculo WHERE id = ?')
+        .get(actual.vehiculoId) as EntradaEfectoResolver['vehiculo'] | undefined;
+      if (veh) {
+        const efecto = efectoDeResolver({
+          vehiculo: veh,
+          incidenciasDelVehiculo: incidenciasDelVehiculo(db, actual.vehiculoId),
+          resuelta: actual,
+        });
+        if (efecto.estadoVehiculo) {
+          db.prepare('UPDATE vehiculo SET estado = ? WHERE id = ?').run(efecto.estadoVehiculo, actual.vehiculoId);
+        }
+        if (efecto.bateria !== undefined) {
+          db.prepare('UPDATE vehiculo SET bateria = ? WHERE id = ?').run(efecto.bateria, actual.vehiculoId);
+        }
+      }
+    }
+    return { ok: true, incidencia: { ...actual, estado: nuevo, resueltaEn } };
   });
   return tx();
 }
