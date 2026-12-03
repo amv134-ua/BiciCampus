@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto';
 import type Database from 'better-sqlite3';
-import { finalizarPrestamo, nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
+import { finalizarPrestamo, finalizarPrestamoEnZona, nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
 import { vehiculosPresentes, type Estacion, type VehiculoConBateria, type VehiculoEnEstacion } from './domain/estaciones.js';
 import { bateriaTrasViaje, validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
@@ -323,6 +323,8 @@ export function prestamoEnCursoDelUsuario(db: Database.Database, usuarioId: stri
   return f ? aPrestamo(f) : undefined;
 }
 
+export type DestinoDevolucion = { tipo: 'ESTACION'; id: string } | { tipo: 'ZONA'; id: string };
+
 export type ResultadoDevolucion =
   | { ok: true; prestamo: Prestamo }
   | { ok: false; code: CodigoRechazoDevolucion };
@@ -336,20 +338,30 @@ export function devolverPrestamo(
   db: Database.Database,
   prestamoId: string,
   usuarioId: string,
-  estacionId: string,
+  destino: DestinoDevolucion,
   ahora: Date,
 ): ResultadoDevolucion | undefined {
   const tx = db.transaction((): ResultadoDevolucion | undefined => {
     const actual = prestamoPorId(db, prestamoId);
     if (!actual) return undefined;
+    const enZona = destino.tipo === 'ZONA';
+    const estacionId = destino.id;
+    const vehPrevio = vehiculoPorId(db, actual.vehiculoId);
     const fila = db.prepare('SELECT id, nombre, capacidad, activa FROM estacion WHERE id = ?').get(estacionId) as
       | { id: string; nombre: string; capacidad: number; activa: number }
       | undefined;
     const estacion: Estacion | undefined = fila ? { ...fila, activa: fila.activa === 1 } : undefined;
     const presentes = estacion ? vehiculosPresentes(estacion.id, vehiculosDeEstacion(db, estacion.id)).length : 0;
-    const v = validarDevolucion({ prestamo: actual, usuarioId, estacion, presentes });
+    const v = validarDevolucion({
+      prestamo: actual,
+      usuarioId,
+      destino: destino.tipo,
+      tipoVehiculo: vehPrevio?.tipo,
+      estacion,
+      presentes,
+    });
     if (!v.ok) return { ok: false, code: v.code };
-    const finalizado = finalizarPrestamo(actual, estacionId, ahora);
+    const finalizado = enZona ? finalizarPrestamoEnZona(actual, destino.id, ahora) : finalizarPrestamo(actual, estacionId, ahora);
     const veh = vehiculoPorId(db, finalizado.vehiculoId);
     const tarifa = calcularTarifa({
       tipo: veh?.tipo ?? 'BICI',
@@ -358,6 +370,7 @@ export function devolverPrestamo(
       inicio: new Date(finalizado.inicio),
       bonos: bonosDelUsuario(db, finalizado.usuarioId),
       yaPagadoHoyCent: importePagadoEnElDia(db, finalizado.usuarioId, diaMadrid(ahora)),
+      otrosRecargosCent: enZona ? 100 : 0,
     });
     const p: Prestamo = { ...finalizado, ...tarifa };
     db.prepare(
@@ -375,7 +388,14 @@ export function devolverPrestamo(
       p.bonoAplicado,
       p.id,
     );
-    db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?").run(estacionId, p.vehiculoId);
+    if (enZona) {
+      db.prepare("UPDATE vehiculo SET estado = 'FUERA_DE_ESTACION', estacion_id = NULL, zona_id = ? WHERE id = ?").run(
+        destino.id,
+        p.vehiculoId,
+      );
+    } else {
+      db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?").run(estacionId, p.vehiculoId);
+    }
     if (veh && veh.tipo === 'PATINETE' && veh.bateria !== null) {
       db.prepare('UPDATE vehiculo SET bateria = ? WHERE id = ?').run(
         bateriaTrasViaje(veh.tipo, veh.bateria, p.minutos ?? 0),

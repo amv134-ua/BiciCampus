@@ -83,3 +83,8 @@ export function finalizarPrestamo(prestamo: Prestamo, estacionId: string, ahora:
     minutos,
   };
 }
+
+/** Préstamo finalizado en una zona libre: `zonaDestinoId` con valor y estación de destino nula. */
+export function finalizarPrestamoEnZona(prestamo: Prestamo, zonaId: string, ahora: Date): Prestamo {
+  return { ...finalizarPrestamo(prestamo, '', ahora), estacionDestinoId: null, zonaDestinoId: zonaId };
+}
