@@ -134,6 +134,19 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
     }
   }
 
+  async function reportar(id: string, tipo: string, descripcion: string): Promise<ErrorMostrado | null> {
+    setError(null);
+    setEstado(null);
+    try {
+      await api.reportarIncidencia(id, tipo, descripcion);
+    } catch (e) {
+      return comoError(e);
+    }
+    setEstado('Incidencia registrada: queda ABIERTA');
+    await recargar();
+    return null;
+  }
+
   async function devolver(prestamoId: string, estacionId: string) {
     setError(null);
     setEstado(null);
@@ -149,7 +162,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
     }
   }
 
-  const acciones = { onReservar: reservar, onDesbloquear: desbloquear };
+  const acciones = { onReservar: reservar, onDesbloquear: desbloquear, onReportar: reportar };
 
   return (
     <>
@@ -177,7 +190,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
         )}
         {devuelto && <ResumenDevolucion prestamo={devuelto} />}
         {prestamo && (
-          <PanelPrestamo prestamo={prestamo} estaciones={estaciones} ahora={ahora} onDevolver={devolver} />
+          <PanelPrestamo prestamo={prestamo} estaciones={estaciones} ahora={ahora} onDevolver={devolver} onReportar={reportar} />
         )}
         <Busqueda
           estaciones={estaciones}

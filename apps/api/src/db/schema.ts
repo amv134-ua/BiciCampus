@@ -33,7 +33,7 @@ export function crearEsquema(db: Database.Database): void {
       usuario_id TEXT NOT NULL REFERENCES usuario(id),
       creada_en TEXT NOT NULL,
       expira_en TEXT NOT NULL,
-      estado TEXT NOT NULL CHECK (estado IN ('ACTIVA','CONSUMIDA','CADUCADA'))
+      estado TEXT NOT NULL CHECK (estado IN ('ACTIVA','CONSUMIDA','CADUCADA','CANCELADA'))
     );
     CREATE TABLE IF NOT EXISTS prestamo (
       id TEXT PRIMARY KEY,
@@ -59,7 +59,39 @@ export function crearEsquema(db: Database.Database): void {
       desde TEXT NOT NULL,
       hasta TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS incidencia (
+      id TEXT PRIMARY KEY,
+      vehiculo_id TEXT NOT NULL REFERENCES vehiculo(id),
+      usuario_id TEXT NOT NULL REFERENCES usuario(id),
+      tipo TEXT NOT NULL CHECK (tipo IN ('FRENOS','PINCHAZO','BATERIA','LUCES','CADENA','OTRO')),
+      gravedad TEXT NOT NULL CHECK (gravedad IN ('GRAVE','LEVE')),
+      estado TEXT NOT NULL CHECK (estado IN ('ABIERTA','EN_REPARACION','RESUELTA')),
+      descripcion TEXT NOT NULL,
+      creada_en TEXT NOT NULL,
+      resuelta_en TEXT
+    );
   `);
+  // Bases anteriores a E4: `reserva.estado` no admite CANCELADA; se reconstruye la tabla en una transacción.
+  const sqlReserva = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'reserva'").get() as
+    | { sql: string }
+    | undefined)?.sql;
+  if (sqlReserva && !sqlReserva.includes('CANCELADA')) {
+    db.transaction(() => {
+      db.exec(`
+        ALTER TABLE reserva RENAME TO reserva_antigua;
+        CREATE TABLE reserva (
+          id TEXT PRIMARY KEY,
+          vehiculo_id TEXT NOT NULL REFERENCES vehiculo(id),
+          usuario_id TEXT NOT NULL REFERENCES usuario(id),
+          creada_en TEXT NOT NULL,
+          expira_en TEXT NOT NULL,
+          estado TEXT NOT NULL CHECK (estado IN ('ACTIVA','CONSUMIDA','CADUCADA','CANCELADA'))
+        );
+        INSERT INTO reserva SELECT id, vehiculo_id, usuario_id, creada_en, expira_en, estado FROM reserva_antigua;
+        DROP TABLE reserva_antigua;
+      `);
+    })();
+  }
   // Bases de datos anteriores a E3: añade las columnas de importe si faltan.
   const columnas = (db.prepare('PRAGMA table_info(prestamo)').all() as { name: string }[]).map((c) => c.name);
   if (!columnas.includes('importe_cent')) db.exec('ALTER TABLE prestamo ADD COLUMN importe_cent INTEGER');

@@ -66,6 +66,8 @@ export interface EntradaTarifa {
   yaPagadoHoyCent: number;
   /** Otros recargos que se suman al de exceso (p. ej. devolución en zona libre). */
   otrosRecargosCent?: number;
+  /** R7: viaje sin cobro (avería grave del titular): importe y recargo a 0; `excedido` no se toca. */
+  sinCobro?: boolean;
 }
 
 export interface ResultadoTarifa {
@@ -78,6 +80,7 @@ export interface ResultadoTarifa {
 /** Orden de cálculo: tarifa -> bono -> tope -> recargos (el recargo no cuenta para el tope). */
 export function calcularTarifa(e: EntradaTarifa): ResultadoTarifa {
   const bono = bonoVigente(e.bonos, e.inicio)?.tipo ?? null;
+  if (e.sinCobro) return { importeCent: 0, recargoCent: 0, totalCent: 0, bonoAplicado: bono };
   const importeCent = aplicarTope(importeBase(e.tipo, e.minutos, bono), e.yaPagadoHoyCent);
   const recargoCent = recargoPorExceso(e.excedido) + (e.otrosRecargosCent ?? 0);
   return { importeCent, recargoCent, totalCent: importeCent + recargoCent, bonoAplicado: bono };

@@ -22,6 +22,16 @@ describe('errores', () => {
     }
   });
 
+  it('[US-40] UI Cada código de reportar tiene mensaje propio', () => {
+    for (const c of ['DESCRIPCION_INVALIDA', 'TIPO_NO_APLICABLE', 'INCIDENCIA_DUPLICADA', 'LIMITE_INCIDENCIAS']) {
+      const m = mensajeDeError(c, 'de la API');
+      expect(MENSAJES[c], c).toBeDefined();
+      expect(m).not.toBe(c);
+      expect(m).not.toBe('de la API');
+      expect(m.length).toBeGreaterThan(10);
+    }
+  });
+
   it('[US-22] UI Código desconocido', () => {
     render(<AvisoError error={{ code: 'OTRO_CODIGO', message: 'Mensaje de la API' }} />);
     const aviso = screen.getByRole('alert');

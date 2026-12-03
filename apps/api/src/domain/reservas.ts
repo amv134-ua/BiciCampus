@@ -19,7 +19,7 @@ export interface Reserva {
   usuarioId: string;
   creadaEn: string;
   expiraEn: string;
-  estado: 'ACTIVA' | 'CONSUMIDA' | 'CADUCADA';
+  estado: 'ACTIVA' | 'CONSUMIDA' | 'CADUCADA' | 'CANCELADA';
 }
 
 export interface ContextoReserva {
