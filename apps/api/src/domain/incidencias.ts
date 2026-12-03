@@ -85,6 +85,54 @@ export function estadoAlDevolver(incidencias: Pick<Incidencia, 'gravedad' | 'est
   return incidencias.some((i) => i.gravedad === 'GRAVE' && i.estado !== 'RESUELTA') ? 'AVERIADO' : 'DISPONIBLE';
 }
 
+/** Ciclo de vida: solo ABIERTA→EN_REPARACION y EN_REPARACION→RESUELTA (repetir el estado no es avance). */
+export function transicionValida(actual: EstadoIncidencia, nuevo: EstadoIncidencia): boolean {
+  return (
+    (actual === 'ABIERTA' && nuevo === 'EN_REPARACION') || (actual === 'EN_REPARACION' && nuevo === 'RESUELTA')
+  );
+}
+
+/** Cola: GRAVE antes que LEVE, después `creadaEn` ascendente (por instante) y por último id ascendente. */
+export function ordenarCola<T extends Pick<Incidencia, 'id' | 'gravedad' | 'creadaEn'>>(incidencias: T[]): T[] {
+  const peso = (g: GravedadIncidencia) => (g === 'GRAVE' ? 0 : 1);
+  return [...incidencias].sort((a, b) => {
+    const dg = peso(a.gravedad) - peso(b.gravedad);
+    if (dg !== 0) return dg;
+    const dt = new Date(a.creadaEn).getTime() - new Date(b.creadaEn).getTime();
+    if (dt !== 0) return dt;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+}
+
+export interface EntradaEfectoResolver {
+  vehiculo: { estado: string; estacionId: string | null; zonaId: string | null; tipo: 'BICI' | 'PATINETE' };
+  /** Incidencias del vehículo con el estado previo a resolver. */
+  incidenciasDelVehiculo: Pick<Incidencia, 'id' | 'gravedad' | 'estado'>[];
+  /** La incidencia que se resuelve. */
+  resuelta: Pick<Incidencia, 'id' | 'tipo'>;
+}
+
+export interface EfectoResolver {
+  /** Nuevo estado del vehículo (undefined: no cambia). */
+  estadoVehiculo: 'DISPONIBLE' | 'FUERA_DE_ESTACION' | undefined;
+  /** Batería a fijar (undefined: no cambia). */
+  bateria: 100 | undefined;
+}
+
+/** R11: efecto de resolver una incidencia sobre el vehículo y su batería. */
+export function efectoDeResolver(e: EntradaEfectoResolver): EfectoResolver {
+  const quedanGraves = e.incidenciasDelVehiculo.some(
+    (i) => i.id !== e.resuelta.id && i.gravedad === 'GRAVE' && i.estado !== 'RESUELTA',
+  );
+  let estadoVehiculo: EfectoResolver['estadoVehiculo'];
+  if (e.vehiculo.estado === 'AVERIADO' && !quedanGraves) {
+    if (e.vehiculo.estacionId !== null) estadoVehiculo = 'DISPONIBLE';
+    else if (e.vehiculo.zonaId !== null) estadoVehiculo = 'FUERA_DE_ESTACION';
+  }
+  const bateria = e.resuelta.tipo === 'BATERIA' && e.vehiculo.tipo === 'PATINETE' ? 100 : undefined;
+  return { estadoVehiculo, bateria };
+}
+
 /** R7: el titular reportó una GRAVE sobre ese vehículo en o después del inicio del préstamo. */
 export function sinCobroPorAveria(
   prestamo: { usuarioId: string; vehiculoId: string; inicio: string },

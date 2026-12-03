@@ -2,12 +2,12 @@
 
 ## 1. Dominio de la cola (US-46 a US-48)
 
-- [ ] 1.1 Añadir en `apps/api/src/domain/incidencias.ts` las funciones puras `transicionValida`, `ordenarCola` (gravedad, antigüedad por instante, id) y `efectoDeResolver` (vehículo `AVERIADO` sin graves → `DISPONIBLE` con estación o `FUERA_DE_ESTACION` con zona; batería a 100 si es `BATERIA`) y su test `apps/api/test/cola.domain.test.ts` (`[US-46] CA4`, `CA5`, `CA9`, `CA11`; `[US-47] CA1` a `CA5`; `[US-48] CA1` a `CA6`, `CA8` con datos preparados); verificar con `npx vitest run apps/api/test/cola.domain.test.ts`.
+- [x] 1.1 Añadir en `apps/api/src/domain/incidencias.ts` las funciones puras `transicionValida`, `ordenarCola` (gravedad, antigüedad por instante, id) y `efectoDeResolver` (vehículo `AVERIADO` sin graves → `DISPONIBLE` con estación o `FUERA_DE_ESTACION` con zona; batería a 100 si es `BATERIA`) y su test `apps/api/test/cola.domain.test.ts` (`[US-46] CA4`, `CA5`, `CA9`, `CA11`; `[US-47] CA1` a `CA5`; `[US-48] CA1` a `CA6`, `CA8` con datos preparados); verificar con `npx vitest run apps/api/test/cola.domain.test.ts`.
 
 ## 2. API de la cola (US-46 a US-48)
 
-- [ ] 2.1 Añadir en `repositorio.ts` la consulta de la cola (con filtro opcional) y `cambiarEstadoIncidencia` (una transacción: relee, valida, actualiza estado y `resuelta_en` con el reloj inyectado, aplica el efecto sobre el vehículo y la batería) y las rutas `GET /api/incidencias` y `PATCH /api/incidencias/:id` en `app.ts` con el orden de validación de la spec (rol → incidencia → cuerpo con `zod` → transición); verificar con `apps/api/test/cola.api.test.ts` (`[US-46] CA1` a `CA7`, `CA9`, `CA10`, `CA11`; `[US-47] CA1` a `CA7`, `CA9`; que un rechazo no cambia incidencia ni vehículo).
-- [ ] 2.2 Test de API de los efectos de resolver (`[US-48] CA1` a `CA9`: resolver B-060, con otra grave, con una leve, leve en vehículo disponible, batería de P-018 y de P-002, fuera de estación, vehículo en uso y devolverlo, y la ficha de ST-08) en `apps/api/test/cola.api.test.ts`; verificar que el panel (`[US-51]`) y la devolución (`[US-43]`) siguen en verde.
+- [x] 2.1 Añadir en `repositorio.ts` la consulta de la cola (con filtro opcional) y `cambiarEstadoIncidencia` (una transacción: relee, valida, actualiza estado y `resuelta_en` con el reloj inyectado, aplica el efecto sobre el vehículo y la batería) y las rutas `GET /api/incidencias` y `PATCH /api/incidencias/:id` en `app.ts` con el orden de validación de la spec (rol → incidencia → cuerpo con `zod` → transición); verificar con `apps/api/test/cola.api.test.ts` (`[US-46] CA1` a `CA7`, `CA9`, `CA10`, `CA11`; `[US-47] CA1` a `CA7`, `CA9`; que un rechazo no cambia incidencia ni vehículo).
+- [x] 2.2 Test de API de los efectos de resolver (`[US-48] CA1` a `CA9`: resolver B-060, con otra grave, con una leve, leve en vehículo disponible, batería de P-018 y de P-002, fuera de estación, vehículo en uso y devolverlo, y la ficha de ST-08) en `apps/api/test/cola.api.test.ts`; verificar que el panel (`[US-51]`) y la devolución (`[US-43]`) siguen en verde.
 
 ## 3. Interfaz (US-46 a US-48)
 
