@@ -645,3 +645,9 @@ Rama: us-16-cola-tomar-cancelar-tareas. Aprobado por el usuario («aprobado»).
 3. Supuestos aceptados: `RECARGAR` obsoleta también se cancela (`[US-21] CA7`); una `PENDIENTE` de una estación inactiva no se evalúa ni se cancela (`[US-21] CA9`); escenarios añadidos `[US-16] CA10` y `CA11` y `[US-21] CA8`.
 4. Fuera de alcance: completar tareas (US-18 a US-20), W11 sobre US-49 (#62) y un botón en la interfaz para ejecutar el rebalanceo.
 5. La tarea 4.3 (prueba manual con u4) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
+
+## Puerta 3 · US-16 · us-16-cola-tomar-cancelar-tareas (2026-12-03)
+Rama: us-16-cola-tomar-cancelar-tareas. Veredicto APROBADO (docs/trabajo/revision-US-16-v1.md, vuelta 1) aceptado por el usuario («aprobado»).
+1. Hallazgos menores aceptados como no bloqueantes: M1 (`estadoTareaValido` definida y sin usar; la ruta valida con `z.enum`) y M2 (las `RECARGAR` de una estación inactiva no se cancelan, coherente con `[US-21] CA9`). Un `:id` mal formado responde `TAREA_NO_ENCONTRADA` (404). Cambio de una línea en el helper `abrirCola` de `ColaOperario.test.tsx` (ruta por defecto `GET /api/tareas` → `[]`) aceptado: no altera aserciones.
+2. **Pendiente documentado (debe constar en la PR):** la tarea 4.3 (prueba manual con u4: ejecutar el rebalanceo, ver las tareas por urgencia, tomar hasta `CUPO_OPERARIO`, 360 px) sigue sin marcar. El usuario aprobó la Puerta 3 sin comunicar su resultado; no se da por hecha.
+3. La PR usa `Closes #82`, `Closes #83` y `Closes #87` (un `closes` por issue). `tipo_pr: cr` + `CR2`. No se fusiona: solo con «mergea» expreso del usuario.
