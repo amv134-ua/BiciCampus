@@ -24,3 +24,11 @@
 - [US-28] Rechazar la devolución en estación no válida (#26) · change us-28-rechazos-devolucion
 - [US-29] Descontar la batería de un patinete al devolverlo (#27) · change us-29-bateria-al-devolver
 - [US-30] Marcar los préstamos excedidos (#28) · change us-30-excedidos
+
+## E3 · Tarifas, bonos y penalizaciones
+
+- [US-31] Calcular el importe de un préstamo al devolver (#42) · change us-31-tarifas
+- [US-32] Aplicar el bono a la tarifa del préstamo (#43) · change us-31-tarifas
+- [US-33] Aplicar el bono vigente al inicio del préstamo (#44) · change us-31-tarifas
+- [US-34] Limitar el cobro al tope diario (#45) · change us-31-tarifas
+- [US-35] Aplicar el recargo por exceso de uso (#46) · change us-31-tarifas
