@@ -2,7 +2,7 @@
 
 ## 1. Dominio de la idempotencia (US-14)
 
-- [ ] 1.1 Añadir en `apps/api/src/domain/rebalanceo.ts` la función pura `hayTareaAbierta` (`PENDIENTE` o `ASIGNADA`, mismo tipo y misma estación o vehículo) y su test `apps/api/test/idempotencia.domain.test.ts` (`[US-14] CA1`, `CA2` y `CA10` con datos preparados, y que una tarea de otro tipo u otra estación no bloquea); verificar con `npx vitest run apps/api/test/idempotencia.domain.test.ts`.
+- [x] 1.1 Añadir en `apps/api/src/domain/rebalanceo.ts` la función pura `hayTareaAbierta` (`PENDIENTE` o `ASIGNADA`, mismo tipo y misma estación o vehículo) y su test `apps/api/test/idempotencia.domain.test.ts` (`[US-14] CA1`, `CA2` y `CA10` con datos preparados, y que una tarea de otro tipo u otra estación no bloquea); verificar con `npx vitest run apps/api/test/idempotencia.domain.test.ts`.
 
 ## 2. Horario e idempotencia en el proceso (US-14)
 

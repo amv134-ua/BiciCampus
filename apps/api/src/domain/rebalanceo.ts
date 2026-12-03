@@ -22,6 +22,28 @@ export function evaluarReposicion(entrada: { capacidad: number; reservables: num
   };
 }
 
+export interface TareaAbierta {
+  tipo: string;
+  estacionId: string | null;
+  vehiculoId: string | null;
+  estado: string;
+}
+
+/** Idempotencia (US-14): hay una tarea PENDIENTE o ASIGNADA del mismo tipo para la misma estación o el mismo vehículo. */
+export function hayTareaAbierta(
+  tareas: TareaAbierta[],
+  buscada: { tipo: string; estacionId?: string; vehiculoId?: string },
+): boolean {
+  if (buscada.estacionId === undefined && buscada.vehiculoId === undefined) return false;
+  return tareas.some(
+    (t) =>
+      (t.estado === 'PENDIENTE' || t.estado === 'ASIGNADA') &&
+      t.tipo === buscada.tipo &&
+      ((buscada.estacionId !== undefined && t.estacionId === buscada.estacionId) ||
+        (buscada.vehiculoId !== undefined && t.vehiculoId === buscada.vehiculoId)),
+  );
+}
+
 export function siguienteIdTarea(ids: string[]): string {
   const max = ids.reduce((m, id) => {
     const n = /^TA-(\d+)$/.exec(id);
