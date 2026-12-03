@@ -1,0 +1,172 @@
+# Spec Delta
+
+## Purpose
+
+Define las pantallas de BiciCampus en `apps/web` para consultar estaciones y vehículos y para reservar, desbloquear y devolver, con la cabecera de usuario demo y los errores de la API presentados en castellano.
+
+## ADDED Requirements
+
+### Requirement: Cabecera con selector de usuario demo
+La interfaz SHALL mostrar en todas las pantallas una cabecera con el título «BiciCampus» y un selector etiquetado «Usuario» con u1 a u5 (nombre y rol). Cada petición a la API SHALL llevar la cabecera `X-Usuario-Id` con el usuario elegido; por defecto `u1`. No hay login, contraseña ni token.
+
+#### Scenario: [US-1] UI El selector ofrece los cinco usuarios demo
+- **WHEN** se muestra la interfaz
+- **THEN** el selector «Usuario» ofrece u1 Laia Ferrer, u2 Marc Soler, u3 Nerea Climent, u4 Pau Gisbert y u5 Joan Martí, con u1 seleccionado
+
+#### Scenario: [US-1] UI Las peticiones llevan el usuario elegido
+- **GIVEN** que se ha elegido u2 en el selector
+- **WHEN** la interfaz pide cualquier dato a la API
+- **THEN** la petición lleva `X-Usuario-Id: u2`
+
+### Requirement: Lista de estaciones
+La interfaz SHALL mostrar, con `GET /api/estaciones`, una fila por estación en el orden recibido con su nombre, las bicis y los patinetes disponibles, los docks libres y el semáforo (`NORMAL`, `VACIA` o `LLENA`) como texto además de color, y un botón «Ver».
+
+#### Scenario: [US-1] UI Cada estación muestra su disponibilidad
+- **GIVEN** que la API devuelve Ágora con 10 bicis, 4 patinetes, 2 docks libres y semáforo `NORMAL`
+- **WHEN** se muestra la lista
+- **THEN** la fila de Ágora muestra 10 bicis, 4 patinetes, «Docks libres 2» y el texto `NORMAL`, y un botón «Ver»
+
+#### Scenario: [US-1] UI El semáforo se distingue por texto
+- **GIVEN** que la API devuelve una estación `LLENA` y otra `VACIA`
+- **WHEN** se muestra la lista
+- **THEN** cada fila muestra el texto `LLENA` o `VACIA` respectivamente, sin depender solo del color
+
+### Requirement: Ficha de estación con batería baja
+Al pulsar «Ver» la interfaz SHALL mostrar, con `GET /api/estaciones/:id`, la ficha con la disponibilidad de la estación y una fila por vehículo (id, tipo, estado, batería de los patinetes). Un vehículo con `marca` «batería baja» SHALL mostrar esa marca como texto. Si la API responde `ESTACION_NO_ENCONTRADA`, la interfaz SHALL mostrar el error.
+
+#### Scenario: [US-2] UI La ficha lista los vehículos de la estación
+- **GIVEN** que la API devuelve la ficha de ST-01 con B-001 y P-001 (batería 100)
+- **WHEN** se pulsa «Ver» en Ágora
+- **THEN** se muestran B-001 y P-001 con su estado, y P-001 con batería 100 %
+
+#### Scenario: [US-4] UI Un patinete con batería baja lleva la marca
+- **GIVEN** que la ficha de ST-07 incluye P-018 con batería 19, `reservable` false y `marca` «batería baja»
+- **WHEN** se muestra la ficha
+- **THEN** P-018 muestra el texto «batería baja» y su botón Reservar está deshabilitado
+
+#### Scenario: [US-2] UI Estación inexistente
+- **GIVEN** que la API responde 404 con `ESTACION_NO_ENCONTRADA`
+- **WHEN** se pulsa «Ver»
+- **THEN** se muestra el error con el código `ESTACION_NO_ENCONTRADA` y un mensaje en castellano
+
+### Requirement: Búsqueda de vehículos con filtros
+La interfaz SHALL ofrecer los filtros etiquetados «Tipo» (Todos, Bici, Patinete), «Estación» (Todas y las de la lista), «Batería ≥» y «Solo disponibles», y un botón «Buscar» que llama a `GET /api/vehiculos` con solo los filtros rellenados. El resultado SHALL mostrar cada vehículo con id, tipo, estado, estación y batería, o el texto «No hay vehículos que cumplan los filtros» si la lista está vacía.
+
+#### Scenario: [US-3] UI Buscar patinetes con batería mínima
+- **GIVEN** que la API devuelve P-001 y P-002 para `tipo=PATINETE&bateriaMin=20`
+- **WHEN** se elige Tipo «Patinete», se escribe 20 en «Batería ≥» y se pulsa «Buscar»
+- **THEN** la interfaz pide `GET /api/vehiculos?tipo=PATINETE&bateriaMin=20` y muestra P-001 y P-002
+
+#### Scenario: [US-3] UI Búsqueda sin resultados
+- **GIVEN** que la API devuelve una lista vacía
+- **WHEN** se pulsa «Buscar»
+- **THEN** se muestra «No hay vehículos que cumplan los filtros»
+
+### Requirement: Filtro inválido
+Si la búsqueda responde `FILTRO_INVALIDO`, la interfaz SHALL mostrar el error con su código y un mensaje en castellano junto a los filtros, sin borrar el resultado anterior ni validar el valor en el cliente (el valor se envía tal cual).
+
+#### Scenario: [US-5] UI Batería fuera de rango
+- **GIVEN** que la API responde 422 `FILTRO_INVALIDO` a `bateriaMin=150`
+- **WHEN** se escribe 150 en «Batería ≥» y se pulsa «Buscar»
+- **THEN** se muestra un aviso con el código `FILTRO_INVALIDO` y un mensaje que pide una batería entre 0 y 100
+
+### Requirement: Reservar y desbloquear desde un vehículo
+Cada vehículo mostrado (en la ficha o en la búsqueda) SHALL tener los botones «Reservar (10 min)» y «Desbloquear», que llaman a `POST /api/vehiculos/:id/reservar` y `/desbloquear`. Con éxito, la interfaz SHALL mostrar «Reservado hasta HH:MM» (hora de `expiraEn` en `Europe/Madrid`) o el préstamo en curso, y recargar los datos visibles. «Reservar» SHALL estar deshabilitado si `reservable` es false.
+
+#### Scenario: [US-22] UI Reservar un vehículo
+- **GIVEN** que la API responde 201 a la reserva de P-002 con `expiraEn` a las 09:20 (Europe/Madrid)
+- **WHEN** se pulsa «Reservar (10 min)» en P-002
+- **THEN** se muestra «Reservado hasta 09:20» y se vuelven a pedir los datos visibles
+
+#### Scenario: [US-23] UI Desbloquear un vehículo
+- **GIVEN** que la API responde 201 al desbloqueo de B-001 con el código `BC-7K3Q`
+- **WHEN** se pulsa «Desbloquear» en B-001
+- **THEN** se muestra el préstamo en curso con el código `BC-7K3Q`
+
+### Requirement: Préstamo en curso y devolución
+La interfaz SHALL pedir `GET /api/prestamos/en-curso` al cargar y al cambiar de usuario y, si hay préstamo, mostrar «Tu préstamo <código>» con el vehículo, la estación de origen, el tiempo transcurrido `HH:MM:SS` desde `inicio` y un selector etiquetado «Devolver en» con las estaciones activas y un botón «Devolver». Devolver llama a `POST /api/prestamos/:id/devolver` con `{ estacionId }`; con 200 se muestra «Devuelto en N minutos» y desaparece el préstamo.
+
+#### Scenario: [US-23] UI El préstamo en curso sobrevive a la recarga
+- **GIVEN** que `GET /api/prestamos/en-curso` devuelve el préstamo `BC-7K3Q` de B-001 desde ST-01 iniciado hace 23 min 41 s
+- **WHEN** se carga la interfaz
+- **THEN** se muestra «Tu préstamo BC-7K3Q», «B-001 · desde Ágora · 00:23:41» y el selector «Devolver en»
+
+#### Scenario: [US-23] UI Sin préstamo no se muestra el panel
+- **GIVEN** que `GET /api/prestamos/en-curso` devuelve `{ "prestamo": null }`
+- **WHEN** se carga la interfaz
+- **THEN** no se muestra ningún panel «Tu préstamo»
+
+#### Scenario: [US-27] UI Devolver en una estación
+- **GIVEN** que hay un préstamo en curso y la API responde 200 con `minutos` 40 a la devolución en ST-05
+- **WHEN** se elige ETSA en «Devolver en» y se pulsa «Devolver»
+- **THEN** la interfaz envía `{ "estacionId": "ST-05" }`, muestra «Devuelto en 40 minutos» y el panel desaparece
+
+#### Scenario: [US-23] UI Cambiar de usuario recarga el préstamo
+- **GIVEN** que u1 tiene un préstamo en curso y u2 no
+- **WHEN** se cambia el selector de u1 a u2
+- **THEN** se vuelve a pedir el préstamo con `X-Usuario-Id: u2` y el panel desaparece
+
+### Requirement: Errores de la API con código y mensaje en castellano
+Cuando una operación de la API responde con `{ code, message }`, la interfaz SHALL mostrar un aviso (`role="alert"`) con el `code` y un mensaje en castellano. Para un código que la interfaz no conoce SHALL mostrar el `code` y el `message` de la API; si la petición falla sin respuesta, un aviso de que no se pudo contactar con el servidor.
+
+#### Scenario: [US-23] UI Batería insuficiente al desbloquear
+- **GIVEN** que la API responde 409 `BATERIA_INSUFICIENTE` al desbloquear P-018
+- **WHEN** se pulsa «Desbloquear» en P-018
+- **THEN** se muestra un aviso con `BATERIA_INSUFICIENTE` y un mensaje que indica que el patinete tiene menos del 20 % de batería
+
+#### Scenario: [US-24] UI Fuera de horario
+- **GIVEN** que la API responde 409 `FUERA_DE_SERVICIO` al reservar B-003
+- **WHEN** se pulsa «Reservar (10 min)» en B-003
+- **THEN** se muestra un aviso con `FUERA_DE_SERVICIO` y un mensaje que indica que el servicio funciona de 07:00 a 22:00
+
+#### Scenario: [US-28] UI Estación llena al devolver
+- **GIVEN** que la API responde 409 `ESTACION_LLENA` a la devolución en ST-07
+- **WHEN** se pulsa «Devolver» con CPI elegida
+- **THEN** se muestra un aviso con `ESTACION_LLENA` y el préstamo sigue visible
+
+#### Scenario: [US-22] UI Código desconocido
+- **GIVEN** que la API responde un error con `code` `OTRO_CODIGO` y `message` «Mensaje de la API»
+- **WHEN** se pulsa «Reservar (10 min)»
+- **THEN** el aviso muestra `OTRO_CODIGO` y «Mensaje de la API»
+
+#### Scenario: [US-22] UI Servidor no disponible
+- **GIVEN** que la petición falla sin respuesta de la API
+- **WHEN** se pulsa «Reservar (10 min)»
+- **THEN** se muestra un aviso de que no se pudo contactar con el servidor
+
+### Requirement: Catálogo de mensajes de E1 y E2
+La interfaz SHALL tener un mensaje en castellano, distinto del código, para cada código de error de E1 y E2: `FILTRO_INVALIDO`, `ESTACION_NO_ENCONTRADA`, `ROL_NO_AUTORIZADO`, `VEHICULO_NO_ENCONTRADO`, `PRESTAMO_NO_ENCONTRADO`, `PETICION_INVALIDA`, `FUERA_DE_SERVICIO`, `VEHICULO_NO_DISPONIBLE`, `USUARIO_BLOQUEADO`, `PRESTAMO_ACTIVO`, `BATERIA_INSUFICIENTE`, `RESERVA_CADUCADA`, `NO_ES_TITULAR`, `PRESTAMO_NO_EN_CURSO`, `ESTACION_NO_OPERATIVA` y `ESTACION_LLENA`.
+
+#### Scenario: [US-22] UI Cada código de E1 y E2 tiene mensaje propio
+- **GIVEN** cada uno de los dieciséis códigos de este requisito
+- **WHEN** la interfaz traduce el error
+- **THEN** el mensaje es en castellano y distinto del código
+
+### Requirement: Interfaz en castellano y accesible
+Todos los textos SHALL estar en castellano. Cada control de formulario SHALL tener una etiqueta asociada y cada botón un texto accesible. El estado y el semáforo SHALL ir también como texto, no solo como color. El texto y los controles SHALL tener un contraste mínimo de 4,5:1 (WCAG AA) y los controles con foco SHALL mostrar un indicador visible.
+
+#### Scenario: [US-3] UI Los filtros tienen etiqueta
+- **WHEN** se muestran los filtros de búsqueda
+- **THEN** cada campo se localiza por su etiqueta («Tipo», «Estación», «Batería ≥», «Solo disponibles»)
+
+#### Scenario: [US-1] UI Todos los controles tienen nombre accesible
+- **GIVEN** la interfaz con estaciones, una ficha abierta y un préstamo en curso
+- **WHEN** se recorren todos los controles (selectores, campos, casillas y botones)
+- **THEN** cada uno tiene un nombre accesible no vacío
+
+#### Scenario: [US-1] UI El contraste de la paleta cumple AA
+- **GIVEN** los pares de color de texto y fondo definidos en la hoja de estilos
+- **WHEN** se calcula su relación de contraste
+- **THEN** todos son de al menos 4,5:1
+
+### Requirement: Diseño adaptable a móvil
+La interfaz SHALL declarar la ventana de visualización (`meta viewport`) y SHALL mostrarse sin desbordamiento horizontal desde 320 px de ancho: los filtros, las filas de estaciones, las tarjetas de vehículo y el panel del préstamo se apilan en una columna en pantallas estrechas, y los botones tienen un área táctil de al menos 44 px de alto.
+
+#### Scenario: [US-1] UI La hoja de estilos se adapta a pantallas estrechas
+- **WHEN** se inspeccionan `index.html` y `estilos.css`
+- **THEN** `index.html` declara `width=device-width` en `meta viewport` y la hoja de estilos define una disposición en columna por defecto, `@media (min-width: …)` para pantallas anchas y una altura mínima de 44 px en los botones
+
+#### Scenario: [US-1] UI Sin desbordamiento horizontal en móvil
+- **GIVEN** la aplicación servida con la API sembrada y una ventana de 360 px de ancho
+- **WHEN** se revisan la lista de estaciones, una ficha, los resultados de búsqueda y el préstamo en curso
+- **THEN** ninguna pantalla tiene barra de desplazamiento horizontal y todos los botones son alcanzables
