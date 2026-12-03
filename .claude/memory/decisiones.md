@@ -604,3 +604,9 @@ Rama: us-12-generar-tareas-reposicion (PR #88). Corrección pedida por el usuari
 2. Hallazgo menor M1 (el `DROP` descarta las tareas de bases locales antiguas, regenerables) y limitación (el test de migración no cubre una tabla antigua con filas) aceptados como no bloqueantes.
 3. **Debe constar en la PR #88:** la web sigue sin comprobarse en local (a `apps/web` le faltan dependencias en este entorno); la corrección solo toca `apps/api`; lo confirmará el CI.
 4. Lección: al revisar un esquema nuevo, contrastar enums y nulabilidad con el diccionario de la épica. Se retoma US-14 sobre la rama corregida de US-12.
+
+## Puerta 3 · US-14 · us-14-ejecutar-rebalanceo (2026-12-03)
+Rama: us-14-ejecutar-rebalanceo (parte de us-12-generar-tareas-reposicion; la PR #88 de US-12 debe fusionarse antes). Veredicto APROBADO (docs/trabajo/revision-US-14-v1.md, vuelta 1) aceptado por el usuario («aprobado con (b), sigue con el entregador»), con el veredicto delante.
+1. Hallazgos menores M1 (el test CA1 no comprueba la respuesta de la primera ejecución) y M2 (campos duplicados entre `TareaAbierta` y `TareaGuardada`) aceptados como no bloqueantes.
+2. Casilla 3.1 de `tasks.md` (`npm test` y `npm run build` completos): el usuario elige la opción (b). Se marca con la nota de que la API está en verde (645 tests y build) y la web no se comprobó en local por faltar dependencias en este entorno; US-14 no toca `apps/web`; lo confirmará el CI. El entregador la marca y la nota consta en la PR. Esto sustituye al bloqueo por casilla sin marcar.
+3. La PR usa `Closes #80` solo si el entregador no ve cambios de requisitos pendientes sobre US-14 (comprobar `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: cr` + `CR2`. No se fusiona: la fusiona el equipo. La spec de `[US-14] CA9` (1 tarea hoy) la modificará el change de US-15 (3).
