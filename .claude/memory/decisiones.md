@@ -428,3 +428,12 @@ Pedido expresamente por el usuario; no pasa por las puertas.
 2. Tarea 4.2 de `us-31-tarifas` (PR #51): devolución con importe en la API real: bici 0 €, patinete con importe y bono Plus de u2 al 50 %, hecha por una persona hoy: OK. Cierra el pendiente de la Puerta 3 de US-31.
 3. `npm run dev` arranca API y web, y Ctrl+C las para (confirmado en un terminal interactivo): cierra el pendiente del arreglo de la PR #41.
 4. Se quita el `PENDIENTE` de ambas en `docs/evidencias/trazabilidad.md`; comentario con el resultado en las PR #40 y #51.
+
+## Puerta 2 · US-40 · us-40-reportar-incidencias (2026-12-03)
+Rama: us-40-reportar-incidencias. Aprobado por el usuario («Aprobado. Acepto las suposiciones y los escenarios añadidos»).
+1. Change `us-40-reportar-incidencias` (`openspec/changes/us-40-reportar-incidencias/`): change A de E4 (US-40 a US-45, issues #53 a #58), historia principal US-40. Capacidad nueva `incidencias`; requisitos ADDED en `reservas` (estado `CANCELADA`), `devoluciones`, `tarifas` e `interfaz-web`.
+2. Casos sin escenario (decisión 13 de la Puerta 1 de E4): avería grave sobre un vehículo `FUERA_DE_ESTACION` → `AVERIADO` conservando la zona y sin estación (el change B decide cómo sale de ahí); resolver la última grave con el vehículo `EN_USO` → sin lógica nueva: al devolver queda `DISPONIBLE` porque ya no hay grave sin resolver.
+3. Al devolver, el vehículo queda `AVERIADO` si tiene alguna incidencia `GRAVE` sin resolver (regla única, coherente con R11); viaje sin cobro si el titular reportó una `GRAVE` sobre ese vehículo desde `inicio`; `excedido` no cambia (decisión 8 de la Puerta 1).
+4. Escenarios añadidos, aceptados: `[US-40] CA10` (descripción antes que tipo no aplicable), `[US-40] CA11` (semilla), `[US-42] CA9` (fuera de estación) y `[US-43] CA9` (resolver estando en uso). Las historias no cambian.
+5. Suposiciones aceptadas: con viaje sin cobro `bonoAplicado` conserva el bono vigente; `INC-0001` sembrada a las 09:00 UTC del 29-nov-2026; «Desbloquear» solo se deshabilita con `AVERIADO`; `crearEsquema` reconstruye `reserva` si falta `CANCELADA`.
+6. La tarea 4.4 (prueba manual) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
