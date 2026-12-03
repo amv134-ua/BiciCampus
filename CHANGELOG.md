@@ -9,6 +9,7 @@
 - [US-4] Identificar patinetes con batería baja (#4) · change us-4-bateria-baja
 - [US-5] Tratar los casos límite de la búsqueda de vehículos (#5) · change us-5-casos-limite-busqueda
 - [US-5] Tratar los casos límite de la búsqueda de vehículos (#5) · change us-5-cr1-estado-invalido
+- [US-1] Interfaz web de E1 y E2: pantallas y tests de componente (#1) · change ui-e1-e2
 
 ## E2 · Préstamo y devolución (motor de reglas)
 
