@@ -287,3 +287,9 @@ Rama: us-30-excedidos. Aprobado por el usuario ("aprobado, sigue con el implemen
 ## Puerta 3 · US-30 · us-30-excedidos (2026-12-03)
 Rama: us-30-excedidos. Veredicto APROBADO (docs/trabajo/revision-US-30-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
 1. Sin hallazgos; con US-30 se completan las historias de E2 (US-22 a US-30).
+
+## Interfaz (2026-12-03)
+
+1. Cada historia que muestre o pida datos al usuario incluye su pantalla en `apps/web`, siguiendo el "Wireframe orientativo" de su épica.
+2. Cabecera común con selector de usuario demo (u1–u5) que envía `X-Usuario-Id`.
+3. Los errores de la API se muestran con su `code` y un mensaje en castellano.
