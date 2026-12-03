@@ -305,3 +305,13 @@ Rama: us-23-e2-prestamo-en-curso. Aprobado por el usuario ("Aprobado. Usa solo R
 Rama: us-23-e2-prestamo-en-curso. Veredicto APROBADO (docs/trabajo/revision-US-23-v3.md) aceptado por el usuario ("aprobado").
 1. Menor M1 (declarar `GET /api/prestamos/:id`, si se añade, después de `/en-curso`) sin acción.
 2. La PR usa solo `Refs #21` por indicación del usuario (el issue ya está cerrado); `tipo_pr: historia`.
+
+## Puerta 2 · US-1 · ui-e1-e2 (2026-12-03)
+Rama: us-1-ui-e1-e2. Aprobado por el usuario ("Aprobado, con un añadido").
+1. Change `ui-e1-e2` (`openspec/changes/ui-e1-e2/`): capacidad nueva `interfaz-web` (solo ADDED, solo `apps/web`; sin historia nueva ni cambios en la API). Cubre las pantallas de E1 (US-1 a US-5) y E2 (US-22 a US-30) con tests de componente `[US-n] UI …` (Vitest + Testing Library). La PR usa `Refs #1 #2 #3 #4 #5 #20 #21 #22 #23 #24 #25 #26 #27 #28`.
+2. Añadido en la aprobación: requisitos de accesibilidad (etiquetas y nombre accesible en todos los controles, contraste AA de 4,5:1, foco visible) y de diseño adaptable a móvil (`meta viewport`, columna por defecto, botones de 44 px, sin desbordamiento desde 320 px). El escenario de desbordamiento en 360 px se verifica a mano (jsdom no calcula el diseño); el resto tiene test.
+3. Decisión 1 (aceptada): el filtro «Batería ≥» es `type="text" inputMode="numeric"` y no se valida en el cliente, para mostrar el `FILTRO_INVALIDO` real de la API (US-5).
+4. Decisión 2 (aceptada): rama `us-1-ui-e1-e2`, con US-1 como historia principal porque los agentes exigen `US-<n>`.
+5. Decisión 3 (aceptada): la cabecera y el selector de usuario se anotan como `[US-1]` (wireframe de E1).
+6. Limitación aceptada: no hay `GET /api/usuarios`; el selector usa una constante con los cinco usuarios semilla de E0. No se inventa el endpoint.
+7. Limitación aceptada: no hay `GET` de la reserva vigente; tras recargar, la interfaz no recuerda «Reservado hasta HH:MM» (el vehículo sí aparece `RESERVADO` y su titular puede desbloquearlo). No se inventa el endpoint.
