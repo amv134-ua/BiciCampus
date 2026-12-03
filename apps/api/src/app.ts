@@ -8,6 +8,7 @@ import { representarZona, validarAltaZona } from './domain/zonas.js';
 import { nuevaReserva, validarReserva } from './domain/reservas.js';
 import { usuarioBloqueado } from './domain/bloqueo.js';
 import {
+  caducarReservas,
   desbloquearVehiculo,
   crearReserva,
   crearZona,
@@ -118,7 +119,16 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     USUARIO_BLOQUEADO: 'Tu cuenta está bloqueada temporalmente por exceder el tiempo de uso.',
     PRESTAMO_ACTIVO: 'Ya tienes una reserva o un préstamo en curso.',
     BATERIA_INSUFICIENTE: 'El patinete tiene menos del 20 % de batería.',
+    RESERVA_CADUCADA: 'Tu reserva ha caducado.',
   } as const;
+
+  app.post('/api/mantenimiento/ejecutar', (req, res) => {
+    if (usuarioActual(req)?.rol !== 'GESTOR') {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el GESTOR puede ejecutar el mantenimiento.' });
+      return;
+    }
+    res.status(200).json({ reservasCaducadas: caducarReservas(db, ahora()), prestamosExcedidos: 0 });
+  });
 
   /**
    * Comprobaciones comunes de reservar y desbloquear: usuario identificado, id con formato
