@@ -500,3 +500,7 @@ Rama: us-9-recoger-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue 
 1. Capacidad nueva recogida: POST /api/vehiculos/:id/recoger { estacionId }, solo OPERARIO; el vehículo FUERA_DE_ESTACION queda DISPONIBLE en la estación, sin zona y con la batería intacta.
 2. Orden: ROL_NO_AUTORIZADO (422) → PETICION_INVALIDA (422) → VEHICULO_NO_ENCONTRADO (404) → VEHICULO_NO_DISPONIBLE → ESTACION_NO_OPERATIVA → ESTACION_LLENA (409).
 3. Validación y escritura en una sola transacción; un rechazo no cambia el vehículo.
+
+## Puerta 3 · US-9 · us-9-recoger-fuera-de-estacion (2026-12-03)
+Rama: us-9-recoger-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-9-v1.md (APROBADO, vuelta 1).
+1. Menor M1 (zod estricto rechaza claves extra con 422) aceptado sin cambios.
