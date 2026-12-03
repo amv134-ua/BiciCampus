@@ -513,3 +513,10 @@ Rama: us-46-cola-del-operario. Aprobado por el usuario («Aprobado. Acepto la fo
 4. Interfaz: «Cola del operario» es una vista propia sin router, con botón solo para OPERARIO; `App` pasa a un único estado de vista (estaciones, cuenta, panel o cola) sin cambiar el comportamiento del panel ni de «Mi cuenta». La cola pide todas las incidencias y oculta las `RESUELTAS` en el cliente. Textos aceptados: «No hay incidencias abiertas»; gravedad escrita `GRAVE`/`LEVE` además del punto de color.
 5. Escenarios añadidos, aceptados: `[US-46] CA10` y `CA11`, `[US-47] CA9`, `[US-48] CA8` y `CA9` y los `UI`. Las historias no cambian.
 6. La tarea 3.4 (prueba manual con u4) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
+
+## Puerta 2 · US-11 · us-11-limitar-devoluciones-libres (2026-12-03)
+Rama: us-11-limitar-devoluciones-libres (parte de us-9-recoger-fuera-de-estacion). Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Límite de 3 devoluciones libres aceptadas en ventana móvil de 168 h (cuenta si fin > ahora−168h); la cuarta responde DEVOLUCION_LIBRE_BLOQUEADA (409), sin cambiar préstamo ni vehículo.
+2. Orden: ZONA_PROHIBIDA antes que DEVOLUCION_LIBRE_BLOQUEADA; solo con destino zona. Solo cuentan las devoluciones libres aceptadas.
+3. Conteo en la transacción de devolverPrestamo sobre préstamos FINALIZADO con zona_destino_id; sin cambios de esquema.
+4. MODIFIED devoluciones conservando los escenarios existentes; escenarios US-11 CA1..CA7 y tests [US-11] CAx.
