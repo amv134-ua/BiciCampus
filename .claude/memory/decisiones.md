@@ -554,3 +554,24 @@ Rama: fix-arranque-limpio. No es una historia y no pasa por las puertas: lo pidi
 2. Criterio de «vacía»: cero filas en `estacion`. Descartado: sembrar siempre (borraría los datos de quien ya trabaja) y un flag o variable de entorno (más pasos para arrancar).
 3. README: nueva sección «Cómo arrancar BiciCampus» encima del texto del template (arranque, `npm run seed`, usuarios demo u1 a u5 con su rol, puertos 3001 y 5173).
 4. Verificado: borrando `apps/api/data/bicicampus.db` y ejecutando `npm run dev`, respondían la API (8 estaciones activas, cola de incidencias con la semilla) y la web (200); tras reservar P-002, parar y volver a arrancar, la reserva seguía y no se volvió a sembrar. Test `[Arranque]` en `apps/api/test/seed.test.ts`. Tras la prueba se dejó la base local con `npm run seed`.
+
+## Puerta 1 · CR2 (2026-12-03)
+
+Aprobada expresamente por el usuario el 3-dic-2026: «aprobado con estas 16 respuestas». Historias de `docs/trabajo/historias-CR2.md` (US-12 a US-21 nuevas; US-1 a US-11 sin cambios). La numeración 1–16 es la de las preguntas abiertas del borrador. W11 pasa a «Modifica US-49» (el panel ya está entregado).
+
+1. `reservables` = vehículos `DISPONIBLE` con `reservable = true`; se calcula dentro del proceso y la API de estaciones no cambia (US-1 no se modifica).
+2. Fuera de horario: 200 sin acción (`tareasCreadas` 0 y `tareasCanceladas` 0), sin error. Horario `[07:00, 22:00)` (decisión 2 de la Puerta 1 de E2).
+3. `POST /api/rebalanceo/ejecutar`, roles `OPERARIO` y `GESTOR` (otro: `ROL_NO_AUTORIZADO` 422). Responde `{ tareasCreadas, tareasCanceladas }`.
+4. Aritmética entera (`4 × reservables < capacidad`, `10 × docksLibres < capacidad`); `cantidad` siempre entero positivo.
+5. W9: lista vacía → `VEHICULOS_INSUFICIENTES` (422); vehículo fuera del origen o no `DISPONIBLE` → `VEHICULO_NO_DISPONIBLE` (409); destino sin docks → `ESTACION_LLENA` (409); `CUPO_OPERARIO` 409. Orden: rol → tarea → petición → vehículos → docks.
+6. Se puede completar con menos o más vehículos que `cantidad`, mientras haya docks. Ids repetidos u origen igual a la estación de la tarea: `PETICION_INVALIDA` (422).
+7. Cualquier rechazo deja tarea y vehículos intactos.
+8. Solo el operario asignado completa (`NO_ES_TITULAR` 422). Códigos de diseño que amplían el contrato: `TAREA_NO_PENDIENTE` (409, al tomar), `TAREA_NO_ASIGNADA` (409, al completar), `TAREA_NO_ENCONTRADA` (404).
+9. `RECOGER`: `estacionId` siempre nulo; `RECARGAR` guarda la estación del patinete.
+10. Completar `RECOGER` mantiene `ESTACION_NO_OPERATIVA` (409) de CR1 C7.
+11. `RECARGAR` o `RECOGER` obsoletas al completar: `VEHICULO_NO_DISPONIBLE` (409), tarea intacta.
+12. `GET /api/tareas?estado`, solo `OPERARIO`; sin `estado` devuelve las abiertas; estado inválido `FILTRO_INVALIDO` (422). Orden: prioridad y luego `creadaEn` ascendente, con id en el empate. Va como sección dentro de la vista «Cola del operario».
+13. Solo bloquean las tareas `PENDIENTE` y `ASIGNADA` (W5).
+14. Una tarea `PENDIENTE` que sigue cumpliendo la condición se deja como se creó (no se actualizan `cantidad` ni `prioridad`).
+15. W11: KPI con 0 tareas `HECHA` = 0; minutos enteros (la mitad sube); ventana estrictamente posterior a ahora − 168 h; de `creadaEn` a `hechaEn`; solo `GESTOR`. Cambia el panel de US-49 sin renombrar sus campos.
+16. Las tareas `PENDIENTE` obsoletas siguen visibles hasta el siguiente proceso (aceptado).
