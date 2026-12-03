@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from './App';
@@ -109,6 +109,18 @@ describe('lista de estaciones', () => {
     expect(f.getByText('Docks libres 2')).toBeInTheDocument();
     expect(f.getByText('NORMAL')).toBeInTheDocument();
     expect(f.getByRole('button', { name: 'Ver' })).toBeInTheDocument();
+  });
+
+  it('[US-1] UI Singular con una sola unidad', async () => {
+    const lista = [{ ...ESTACIONES[2], bicisDisponibles: 1, patinetesDisponibles: 1 }, ESTACIONES[1]];
+    const s = servidor({ 'GET /api/estaciones': () => json(lista) });
+    render(<App fetchFn={s.fetchFn} />);
+    await screen.findByRole('heading', { name: 'CPI' });
+    const f = within(fila('CPI'));
+    expect(f.getByText('1 bici')).toBeInTheDocument();
+    expect(f.getByText('1 patinete')).toBeInTheDocument();
+    expect(within(fila('ETSA')).getByText('0 patinetes')).toBeInTheDocument();
+    expect(screen.queryByText('1 bicis')).toBeNull();
   });
 
   it('[US-1] UI El semáforo se distingue por texto', async () => {
@@ -382,5 +394,49 @@ describe('accesibilidad', () => {
     );
     expect(controles.length).toBeGreaterThan(10);
     for (const c of controles) expect(c).toHaveAccessibleName();
+  });
+});
+
+describe('aviso de error a la vista', () => {
+  const original = Element.prototype.scrollIntoView;
+  afterEach(() => {
+    Element.prototype.scrollIntoView = original;
+  });
+
+  async function pulsarDesbloquearP018(codigo: string) {
+    const ficha = {
+      ...FICHA_ST01,
+      vehiculos: [{ id: 'P-018', tipo: 'PATINETE', estado: 'DISPONIBLE', bateria: 19, reservable: false, marca: 'batería baja' }],
+    };
+    const { user } = await conFicha({
+      'GET /api/estaciones/ST-01': () => json(ficha),
+      'POST /api/vehiculos/P-018/desbloquear': () => json({ code: codigo, message: 'x' }, 409),
+    });
+    const boton = () => within(screen.getByRole('listitem', { name: 'P-018' })).getByRole('button', { name: 'Desbloquear' });
+    return { user, boton };
+  }
+
+  it('[US-23] UI El aviso de error queda a la vista', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { user, boton } = await pulsarDesbloquearP018('BATERIA_INSUFICIENTE');
+    await user.click(boton());
+    const aviso = await screen.findByRole('alert');
+    expect(scroll).toHaveBeenCalled();
+    expect(document.activeElement).toBe(aviso);
+  });
+
+  it('[US-23] UI Un segundo error también queda a la vista', async () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { user, boton } = await pulsarDesbloquearP018('BATERIA_INSUFICIENTE');
+    await user.click(boton());
+    const aviso = await screen.findByRole('alert');
+    expect(document.activeElement).toBe(aviso);
+    const llamadas = scroll.mock.calls.length;
+    (document.activeElement as HTMLElement).blur();
+    await user.click(boton());
+    await waitFor(() => expect(scroll.mock.calls.length).toBeGreaterThan(llamadas));
+    expect(document.activeElement).toBe(screen.getByRole('alert'));
   });
 });

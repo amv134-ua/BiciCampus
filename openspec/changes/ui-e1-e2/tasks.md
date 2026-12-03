@@ -37,9 +37,9 @@
 
 ## 9. Correcciones tras la verificación manual (enmienda de la Puerta 2)
 
-- [ ] 9.1 Llevar el aviso de error a la vista: cuando `AvisoError` aparece o cambia, hacer `scrollIntoView` y darle el foco (`tabIndex={-1}` + `focus()`), sin cambiar su texto ni su `role="alert"`. Verificar con `[US-23] UI El aviso de error queda a la vista` y `[US-23] UI Un segundo error también queda a la vista` (el test sustituye `Element.prototype.scrollIntoView` por `vi.fn()`, comprueba que se llama y que `document.activeElement` es el aviso) y con que los 33 tests anteriores siguen en verde.
-- [ ] 9.2 Singular correcto en los recuentos de la lista y de la ficha («1 bici», «1 patinete», «0 patinetes», «10 bicis»), con una función única de pluralización. Verificar con `[US-1] UI Singular con una sola unidad` (CPI con 1 bici y 1 patinete) y con que los tests de «Cada estación muestra su disponibilidad» siguen en verde.
-- [ ] 9.3 Ejecutar `npm test` y `npm run build` en la raíz y verificar que ambos terminan en verde. La tarea 8.2 NO se marca aquí: la prueba de reservar, desbloquear y devolver con la API real queda pendiente para el 4-dic-2026 después de las 07:00.
+- [x] 9.1 Llevar el aviso de error a la vista: cuando `AvisoError` aparece o cambia, hacer `scrollIntoView` y darle el foco (`tabIndex={-1}` + `focus()`), sin cambiar su texto ni su `role="alert"`. Verificar con `[US-23] UI El aviso de error queda a la vista` y `[US-23] UI Un segundo error también queda a la vista` (el test sustituye `Element.prototype.scrollIntoView` por `vi.fn()`, comprueba que se llama y que `document.activeElement` es el aviso) y con que los 33 tests anteriores siguen en verde.
+- [x] 9.2 Singular correcto en los recuentos de la lista y de la ficha («1 bici», «1 patinete», «0 patinetes», «10 bicis»), con una función única de pluralización. Verificar con `[US-1] UI Singular con una sola unidad` (CPI con 1 bici y 1 patinete) y con que los tests de «Cada estación muestra su disponibilidad» siguen en verde.
+- [x] 9.3 Ejecutar `npm test` y `npm run build` en la raíz y verificar que ambos terminan en verde. La tarea 8.2 NO se marca aquí: la prueba de reservar, desbloquear y devolver con la API real queda pendiente para el 4-dic-2026 después de las 07:00.
 
 ## Workflow follow-up
 

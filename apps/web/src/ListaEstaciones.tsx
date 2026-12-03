@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { bicis, patinetes } from './plural';
 import type { Estacion } from './api';
 
 export function ListaEstaciones({
@@ -21,8 +22,8 @@ export function ListaEstaciones({
           <li key={e.id} className="estacion" aria-labelledby={`estacion-${e.id}`}>
             <div className="estacion-fila">
               <h3 id={`estacion-${e.id}`}>{e.nombre}</h3>
-              <span>{e.bicisDisponibles} bicis</span>
-              <span>{e.patinetesDisponibles} patinetes</span>
+              <span>{bicis(e.bicisDisponibles)}</span>
+              <span>{patinetes(e.patinetesDisponibles)}</span>
               <span>Docks libres {e.docksLibres}</span>
               <span className={`semaforo semaforo-${e.semaforo}`}>{e.semaforo}</span>
               <button type="button" aria-expanded={fichaAbierta === e.id} onClick={() => onVer(e.id)}>
