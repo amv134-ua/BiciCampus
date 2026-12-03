@@ -455,3 +455,13 @@ Rama: us-40-reportar-incidencias. Veredicto APROBADO (docs/trabajo/revision-US-4
 
 ## Puerta 3 · US-40 · us-40-reportar-incidencias · aclaración (2026-12-03)
 1. El entregador se paró (`BLOQUEADO`, 13 de 15 tareas) por las casillas 4.4 y 4.7 sin marcar. El usuario eligió hacer la prueba: la repitió con `npm run dev` y comunicó «hecha la prueba, todo OK». Se marcan 4.4 y 4.7 en `tasks.md` como hechas por una persona el 3-dic-2026 y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-40 en lo relativo a las casillas.
+
+## Puerta 2 · US-49 · us-49-panel-de-flota (2026-12-03)
+Rama: us-49-panel-de-flota. Aprobado por el usuario («Aprobado. Acepto la forma de la respuesta, los textos y los escenarios añadidos»).
+1. Change `us-49-panel-de-flota` (`openspec/changes/us-49-panel-de-flota/`): change C de E4 (US-49 a US-52, issues #62 a #65), historia principal US-49, hecho antes que el B porque CR2 (W11) necesita el panel. Capacidad nueva `panel`; requisitos ADDED en `interfaz-web`. Sin cambios de esquema ni de semilla.
+2. Forma de `GET /api/panel` (solo `GESTOR`; si no, `ROL_NO_AUTORIZADO` 422): `{ disponibilidadPct, vehiculosDisponibles, vehiculosOperativos, viajesHoy, ingresosHoyCent, incidenciasAbiertas: { total, graves, leves }, topEstaciones: [{ estacionId, nombre, salidas }] }`; importes en céntimos. Ruta con el prefijo `/api`. CR2 W11 añadirá campos sin renombrar los existentes.
+3. Redondeo de la disponibilidad con aritmética entera (la mitad sube); denominador 0 → 0. Top 3: ventana estrictamente posterior a ahora − 7 días, empate por id ascendente, un préstamo en curso cuenta.
+4. Interfaz: «Panel de flota» es una vista alternativa (sin router ni dependencias nuevas), con botón en la cabecera solo para GESTOR; «ruta distinta» de la decisión 16 se interpreta como vista propia. Textos aceptados: «grave»/«graves» según el número, «Top salidas (7 d): sin salidas», «Cargando el panel…»; sin botón «Actualizar» ni refresco automático.
+5. Escenarios añadidos, aceptados: `[US-49] CA9` (sin cabecera) y los `UI` de visibilidad del botón, título, error, plural, denominador cero y top vacío; `[US-50] CA4b` y `CA5b` separan la parte de ingresos de CA4 y CA5. Las historias no cambian.
+6. Los estados `EN_REPARACION` y `RESUELTA` de las incidencias se preparan en el «Dado» (el `PATCH` es del change B).
+7. La tarea 3.3 (prueba manual con u5) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
