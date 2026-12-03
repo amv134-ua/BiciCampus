@@ -274,3 +274,7 @@ Rama: us-28-rechazos-devolucion. Veredicto APROBADO (docs/trabajo/revision-US-28
 Rama: us-29-bateria-al-devolver. Aprobado por el usuario ("aprobado, sigue con el implementador").
 1. Batería del patinete baja floor(minutos/3), mínimo 0, en la misma transacción que la devolución; la bici no cambia.
 2. Función pura bateriaTrasViaje en domain/devoluciones.ts, reutilizable por US-7.
+
+## Puerta 3 · US-29 · us-29-bateria-al-devolver (2026-12-03)
+Rama: us-29-bateria-al-devolver. Veredicto APROBADO (docs/trabajo/revision-US-29-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Menor M1 (sin test de que un rechazo deje la batería intacta) anotado en lecciones; no bloquea.
