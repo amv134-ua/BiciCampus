@@ -12,12 +12,12 @@ import { AvisoError, type ErrorMostrado } from './AvisoError';
 import { formatearEuros } from './euros';
 
 const NOMBRE_BONO: Record<string, string> = { BASICO: 'Básico', PLUS: 'Plus' };
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 const partesMadrid = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'Europe/Madrid',
-  day: 'numeric',
-  month: 'numeric',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
   hourCycle: 'h23',
@@ -29,10 +29,21 @@ const diaMadrid = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-/** «27 nov a las 10:00» en Europe/Madrid. */
+/** «27/11/2026 a las 10:00» en Europe/Madrid. */
 function diaYHora(iso: string): string {
   const p = Object.fromEntries(partesMadrid.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
-  return `${Number(p.day)} ${MESES[Number(p.month) - 1]} a las ${p.hour}:${p.minute}`;
+  return `${p.day}/${p.month}/${p.year} a las ${p.hour}:${p.minute}`;
+}
+
+/** «2026-11-15» (API) a «15/11/2026». */
+function fechaEspanola(ymd: string): string {
+  const [a, m, d] = ymd.split('-');
+  return `${d}/${m}/${a}`;
+}
+
+/** Fecha dd/mm/aaaa de un instante ISO, en Europe/Madrid. */
+function fechaDeInstante(iso: string): string {
+  return diaYHora(iso).split(' a las ')[0];
 }
 
 function comoError(e: unknown): ErrorMostrado {
@@ -41,7 +52,7 @@ function comoError(e: unknown): ErrorMostrado {
 }
 
 function textoBono(b: BonoCuenta): string {
-  return `Bono ${NOMBRE_BONO[b.tipo] ?? b.tipo} del ${b.desde} al ${b.hasta}`;
+  return `Bono ${NOMBRE_BONO[b.tipo] ?? b.tipo} del ${fechaEspanola(b.desde)} al ${fechaEspanola(b.hasta)}`;
 }
 
 export function MiCuenta({
@@ -112,7 +123,9 @@ export function MiCuenta({
               <p className="bloqueo">Bloqueada hasta {diaYHora(cuenta.bloqueadoHasta)}</p>
             ) : (
               cuenta.excesos30Dias === 1 && (
-                <p className="exceso">Llevas 1 exceso de uso en los últimos 30 días</p>
+                <p className="exceso">
+                  Llevas 1 exceso de uso en los últimos 30 días. Al segundo: 7 días bloqueada.
+                </p>
               )
             )}
           </section>
@@ -171,11 +184,12 @@ export function MiCuenta({
 
           <section aria-labelledby="cuenta-historial">
             <h3 id="cuenta-historial">Historial de viajes</h3>
+            {cuenta.historial.length === 0 && <p>Aún no has hecho ningún viaje</p>}
             <ul className="lista" aria-labelledby="cuenta-historial">
               {cuenta.historial.map((p) => (
                 <li key={p.id} className="historial-viaje">
                   <strong>{p.codigo}</strong> · {p.vehiculoId} · {nombre(p.estacionOrigenId)} →{' '}
-                  {nombre(p.estacionDestinoId)} · {p.minutos ?? 0} min · {formatearEuros(p.totalCent ?? 0)}
+                  {nombre(p.estacionDestinoId)} · {fechaDeInstante(p.fin ?? p.inicio)} · {p.minutos ?? 0} min · {formatearEuros(p.totalCent ?? 0)}
                 </li>
               ))}
             </ul>

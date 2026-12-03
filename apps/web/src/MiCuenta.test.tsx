@@ -83,13 +83,21 @@ describe('Mi cuenta · cargos y bloqueo', () => {
 
   it('[US-38] UI Bloqueo en lugar del aviso', async () => {
     await abrirCuenta({ bloqueadoHasta: '2026-11-27T09:00:00.000Z', excesos30Dias: 2 }, {}, 'u3');
-    expect(await screen.findByText('Bloqueada hasta 27 nov a las 10:00')).toBeInTheDocument();
+    expect(await screen.findByText('Bloqueada hasta 27/11/2026 a las 10:00')).toBeInTheDocument();
     expect(screen.queryByText(/Llevas 1 exceso/)).not.toBeInTheDocument();
+  });
+
+  it('[US-38] UI Fecha de bloqueo en dd/mm/aaaa', async () => {
+    await abrirCuenta({ bloqueadoHasta: '2026-11-27T09:00:00.000Z', excesos30Dias: 2 }, {}, 'u3');
+    expect(await screen.findByText(/27\/11\/2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/2026-11-27/)).not.toBeInTheDocument();
   });
 
   it('[US-38] UI Aviso de un exceso', async () => {
     await abrirCuenta({ excesos30Dias: 1 });
-    expect(await screen.findByText('Llevas 1 exceso de uso en los últimos 30 días')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Llevas 1 exceso de uso en los últimos 30 días. Al segundo: 7 días bloqueada.'),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/Bloqueada hasta/)).not.toBeInTheDocument();
   });
 
@@ -110,7 +118,7 @@ describe('Mi cuenta · bono, viaje en curso e historial', () => {
 
   it('[US-39] UI Con bono vigente se muestran sus fechas y no se ofrece contratar', async () => {
     await abrirCuenta({ bono: { id: 'BN-001', tipo: 'PLUS', desde: '2026-11-15', hasta: '2026-12-14' } }, {}, 'u2');
-    expect(await screen.findByText('Bono Plus del 2026-11-15 al 2026-12-14')).toBeInTheDocument();
+    expect(await screen.findByText('Bono Plus del 15/11/2026 al 14/12/2026')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Contratar bono' })).not.toBeInTheDocument();
   });
 
@@ -123,8 +131,19 @@ describe('Mi cuenta · bono, viaje en curso e historial', () => {
     expect(within(curso).getByText('BC-7K3Q')).toBeInTheDocument();
     const filas = within(screen.getByRole('list', { name: 'Historial de viajes' })).getAllByRole('listitem');
     expect(filas).toHaveLength(2);
-    expect(filas[0]).toHaveTextContent('BC-AAAA · B-014 · Ágora → ETSA · 46 min · 1,00 €');
-    expect(filas[1]).toHaveTextContent('BC-BBBB · P-003 · Ágora → ETSA · 10 min · 2,00 €');
+    expect(filas[0]).toHaveTextContent('BC-AAAA · B-014 · Ágora → ETSA · 23/11/2026 · 46 min · 1,00 €');
+    expect(filas[1]).toHaveTextContent('BC-BBBB · P-003 · Ágora → ETSA · 23/11/2026 · 10 min · 2,00 €');
+  });
+
+  it('[US-39] UI Historial vacío', async () => {
+    await abrirCuenta({ historial: [] });
+    expect(await screen.findByText('Aún no has hecho ningún viaje')).toBeInTheDocument();
+  });
+
+  it('[US-39] UI Bono vigente con fechas en español', async () => {
+    await abrirCuenta({ bono: { id: 'BN-001', tipo: 'PLUS', desde: '2026-11-15', hasta: '2026-12-14' } }, {}, 'u2');
+    expect(await screen.findByText(/del 15\/11\/2026 al 14\/12\/2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/2026-11-15/)).not.toBeInTheDocument();
   });
 
   it('[US-39] UI Sin viaje en curso', async () => {
@@ -159,7 +178,7 @@ describe('Mi cuenta · contratar bono', () => {
     await user.clear(fecha);
     await user.type(fecha, '2026-12-01');
     await user.click(screen.getByRole('button', { name: 'Contratar' }));
-    expect(await screen.findByText('Bono Plus del 2026-12-01 al 2026-12-30')).toBeInTheDocument();
+    expect(await screen.findByText('Bono Plus del 01/12/2026 al 30/12/2026')).toBeInTheDocument();
     const envio = llamadas.find((l) => l.clave === 'POST /api/usuarios/u1/bonos')!;
     expect(JSON.parse(envio.cuerpo!)).toEqual({ tipo: 'BONO_PLUS', desde: '2026-12-01' });
     expect(screen.queryByRole('button', { name: 'Contratar bono' })).not.toBeInTheDocument();
