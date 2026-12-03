@@ -6,11 +6,14 @@ import { buscarVehiculos, type Filtros } from './domain/vehiculos.js';
 import { puedeCrearZona } from './domain/usuarios.js';
 import { representarZona, validarAltaZona } from './domain/zonas.js';
 import { nuevaReserva, validarReserva } from './domain/reservas.js';
+import { ESTADOS_TAREA } from './domain/rebalanceo.js';
 import { usuarioBloqueado } from './domain/bloqueo.js';
 import { esFechaReal, normalizarTipo } from './domain/bonos.js';
 import {
   caducarReservas,
   ejecutarRebalanceo,
+  listarColaTareas,
+  tomarTarea,
   cambiarEstadoIncidencia,
   colaDeIncidencias,
   incidenciaPorId,
@@ -341,6 +344,49 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
       return;
     }
     res.status(200).json(r.incidencia);
+  });
+
+  // Cola de tareas (US-16, US-17). Rol → filtro/id → existencia → estado → cupo.
+  const exigirOperarioTareas: express.RequestHandler = (req, res, next) => {
+    if (usuarioActual(req)?.rol !== 'OPERARIO') {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el OPERARIO puede atender la cola de tareas.' });
+      return;
+    }
+    next();
+  };
+  const idTarea = z.string().regex(/^[A-Za-z0-9-]{1,20}$/);
+
+  app.get('/api/tareas', exigirOperarioTareas, (req, res) => {
+    const q = req.query.estado;
+    let estado: (typeof ESTADOS_TAREA)[number] | undefined;
+    if (q !== undefined) {
+      const p = z.enum(ESTADOS_TAREA).safeParse(q);
+      if (!p.success) {
+        res.status(422).json({ code: 'FILTRO_INVALIDO', message: 'El estado debe ser PENDIENTE, ASIGNADA, HECHA o CANCELADA.' });
+        return;
+      }
+      estado = p.data;
+    }
+    res.status(200).json(listarColaTareas(db, estado));
+  });
+
+  app.post('/api/tareas/:id/tomar', exigirOperarioTareas, (req, res) => {
+    const id = idTarea.safeParse(req.params.id);
+    if (!id.success) {
+      res.status(404).json({ code: 'TAREA_NO_ENCONTRADA', message: 'La tarea no existe.' });
+      return;
+    }
+    const r = tomarTarea(db, id.data, usuarioActual(req)!.id);
+    if (!r.ok) {
+      const mensajes = {
+        TAREA_NO_ENCONTRADA: 'La tarea no existe.',
+        TAREA_NO_PENDIENTE: 'La tarea ya no está pendiente.',
+        CUPO_OPERARIO: 'Ya tienes 3 tareas asignadas: es el máximo.',
+      } as const;
+      res.status(r.code === 'TAREA_NO_ENCONTRADA' ? 404 : 409).json({ code: r.code, message: mensajes[r.code] });
+      return;
+    }
+    res.status(200).json(r.tarea);
   });
 
   const mensajesDevolucion = {

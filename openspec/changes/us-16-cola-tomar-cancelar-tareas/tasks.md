@@ -2,16 +2,16 @@
 
 ## 1. Dominio de la cola y de la cancelación (US-16, US-17, US-21)
 
-- [ ] 1.1 Añadir en `apps/api/src/domain/rebalanceo.ts` las funciones puras `ordenarTareas` (prioridad, instante de `creadaEn`, id), `estadoTareaValido`, `validarToma` (tarea inexistente → no `PENDIENTE` → cupo de 3) y `tareaVigente` (reutiliza `evaluarReposicion`, `evaluarRetirada`, `vehiculosARecoger` y `patinetesARecargar`), con su test `apps/api/test/cola-tareas.domain.test.ts` (`[US-16] CA1`, `CA2`, `CA8`; `[US-17] CA1`, `CA5`, `CA6`; `[US-21] CA1` a `CA5` y `CA7` con datos preparados, incluido el borde de exactamente 3 reservables); verificar con `npx vitest run apps/api/test/cola-tareas.domain.test.ts` desde `apps/api`.
+- [x] 1.1 Añadir en `apps/api/src/domain/rebalanceo.ts` las funciones puras `ordenarTareas` (prioridad, instante de `creadaEn`, id), `estadoTareaValido`, `validarToma` (tarea inexistente → no `PENDIENTE` → cupo de 3) y `tareaVigente` (reutiliza `evaluarReposicion`, `evaluarRetirada`, `vehiculosARecoger` y `patinetesARecargar`), con su test `apps/api/test/cola-tareas.domain.test.ts` (`[US-16] CA1`, `CA2`, `CA8`; `[US-17] CA1`, `CA5`, `CA6`; `[US-21] CA1` a `CA5` y `CA7` con datos preparados, incluido el borde de exactamente 3 reservables); verificar con `npx vitest run apps/api/test/cola-tareas.domain.test.ts` desde `apps/api`.
 
 ## 2. API: consultar y tomar tareas (US-16, US-17)
 
-- [ ] 2.1 Añadir en `repositorio.ts` `listarColaTareas(db, estado?)` y `tomarTarea(db, id, usuarioId)` (una transacción: relee, valida con `validarToma`, actualiza `estado` y `asignada_a`) y en `app.ts` las rutas `GET /api/tareas` y `POST /api/tareas/:id/tomar` solo para `OPERARIO` (rol → filtro con `zod`; rol → id con `zod` → tarea existente → pendiente → cupo), con los códigos y estados HTTP de la spec; verificar con `apps/api/test/cola-tareas.api.test.ts` (`[US-16] CA1` a `CA8`, `CA10`, `CA11`; `[US-17] CA1` a `CA7`; que un rechazo deja la tarea intacta).
+- [x] 2.1 Añadir en `repositorio.ts` `listarColaTareas(db, estado?)` y `tomarTarea(db, id, usuarioId)` (una transacción: relee, valida con `validarToma`, actualiza `estado` y `asignada_a`) y en `app.ts` las rutas `GET /api/tareas` y `POST /api/tareas/:id/tomar` solo para `OPERARIO` (rol → filtro con `zod`; rol → id con `zod` → tarea existente → pendiente → cupo), con los códigos y estados HTTP de la spec; verificar con `apps/api/test/cola-tareas.api.test.ts` (`[US-16] CA1` a `CA8`, `CA10`, `CA11`; `[US-17] CA1` a `CA7`; que un rechazo deja la tarea intacta).
 
 ## 3. API: cancelar tareas obsoletas (US-21)
 
-- [ ] 3.1 Modificar `ejecutarRebalanceo` para cancelar primero las `PENDIENTE` no vigentes de estaciones activas y vehículos (sin tocar `ASIGNADA`, `HECHA`, `CANCELADA` ni actualizar `cantidad`/`prioridad` de las vigentes) y devolver `tareasCanceladas`; verificar con `apps/api/test/cancelar-tareas.api.test.ts` (`[US-21] CA1` a `CA9`, incluida la recogida real con `POST /api/vehiculos/P-017/recoger` en CA3 y el recuento de CA8).
-- [ ] 3.2 Hacer grep de todas las aserciones vigentes sobre `tareasCanceladas` y `listarTareas` (`rebalanceo.*.test.ts`) y comprobar con `npm test` en `apps/api` que `[US-12]`, `[US-13]`, `[US-14]` y `[US-15]` siguen en verde sin cambiar sus aserciones; si alguna cambia, anotarlo para la Puerta 3.
+- [x] 3.1 Modificar `ejecutarRebalanceo` para cancelar primero las `PENDIENTE` no vigentes de estaciones activas y vehículos (sin tocar `ASIGNADA`, `HECHA`, `CANCELADA` ni actualizar `cantidad`/`prioridad` de las vigentes) y devolver `tareasCanceladas`; verificar con `apps/api/test/cancelar-tareas.api.test.ts` (`[US-21] CA1` a `CA9`, incluida la recogida real con `POST /api/vehiculos/P-017/recoger` en CA3 y el recuento de CA8).
+- [x] 3.2 Hacer grep de todas las aserciones vigentes sobre `tareasCanceladas` y `listarTareas` (`rebalanceo.*.test.ts`) y comprobar con `npm test` en `apps/api` que `[US-12]`, `[US-13]`, `[US-14]` y `[US-15]` siguen en verde sin cambiar sus aserciones; si alguna cambia, anotarlo para la Puerta 3.
 
 ## 4. Interfaz (US-16, US-17)
 

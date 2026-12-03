@@ -80,3 +80,59 @@ export function siguienteIdTarea(ids: string[]): string {
   }, 0);
   return `TA-${String(max + 1).padStart(4, '0')}`;
 }
+
+const RANGO_PRIORIDAD: Record<string, number> = { ALTA: 0, MEDIA: 1, BAJA: 2 };
+
+/** Estados válidos del filtro de la cola de tareas (US-16). */
+export const ESTADOS_TAREA = ['PENDIENTE', 'ASIGNADA', 'HECHA', 'CANCELADA'] as const;
+export type EstadoTarea = (typeof ESTADOS_TAREA)[number];
+
+export function estadoTareaValido(valor: unknown): valor is EstadoTarea {
+  return typeof valor === 'string' && (ESTADOS_TAREA as readonly string[]).includes(valor);
+}
+
+/** Orden de la cola (US-16): prioridad, instante de creadaEn (parseado) y, en el empate, el id. No muta la entrada. */
+export function ordenarTareas<T extends { id: string; prioridad: string; creadaEn: string }>(tareas: T[]): T[] {
+  return [...tareas].sort((a, b) => {
+    const p = (RANGO_PRIORIDAD[a.prioridad] ?? 99) - (RANGO_PRIORIDAD[b.prioridad] ?? 99);
+    if (p !== 0) return p;
+    const t = Date.parse(a.creadaEn) - Date.parse(b.creadaEn);
+    if (t !== 0) return t;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+}
+
+export const CUPO_ASIGNADAS = 3;
+
+export type ResultadoToma = { ok: true } | { ok: false; code: 'TAREA_NO_ENCONTRADA' | 'TAREA_NO_PENDIENTE' | 'CUPO_OPERARIO' };
+
+/** Tomar una tarea (US-17): existe → PENDIENTE → cupo de 3 ASIGNADA del operario. */
+export function validarToma(tarea: { estado: string } | undefined | null, asignadasDelOperario: number): ResultadoToma {
+  if (!tarea) return { ok: false, code: 'TAREA_NO_ENCONTRADA' };
+  if (tarea.estado !== 'PENDIENTE') return { ok: false, code: 'TAREA_NO_PENDIENTE' };
+  if (asignadasDelOperario >= CUPO_ASIGNADAS) return { ok: false, code: 'CUPO_OPERARIO' };
+  return { ok: true };
+}
+
+export interface ContextoVigencia {
+  /** Datos de la estación de la tarea (REPONER y RETIRAR). */
+  estacion?: { capacidad: number; reservables: number; docksLibres: number };
+  /** Vehículo de la tarea (RECOGER y RECARGAR); undefined si ya no existe. */
+  vehiculo?: { tipo: string; estado: string; estacionId: string | null; bateria: number | null };
+}
+
+/** US-21: una tarea sigue vigente si se cumple la misma condición que la crea (se reutilizan las reglas de creación). */
+export function tareaVigente(tarea: { tipo: string }, contexto: ContextoVigencia): boolean {
+  switch (tarea.tipo) {
+    case 'REPONER':
+      return !!contexto.estacion && evaluarReposicion(contexto.estacion) !== null;
+    case 'RETIRAR':
+      return !!contexto.estacion && evaluarRetirada(contexto.estacion) !== null;
+    case 'RECOGER':
+      return !!contexto.vehiculo && vehiculosARecoger([contexto.vehiculo]).length === 1;
+    case 'RECARGAR':
+      return !!contexto.vehiculo && patinetesARecargar([contexto.vehiculo]).length === 1;
+    default:
+      return true;
+  }
+}
