@@ -6,7 +6,7 @@ import { bateriaTrasViaje, validarDevolucion, type CodigoRechazoDevolucion } fro
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
 import { HORAS_EXCESO_EN_CURSO, usuarioBloqueado } from './domain/bloqueo.js';
-import { reservasACaducar } from './domain/mantenimiento.js';
+import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
 import { reservaVigente, siguienteIdReserva, validarDesbloqueo, type Reserva } from './domain/reservas.js';
 
 export function todasLasZonas(db: Database.Database): Zona[] {
@@ -126,6 +126,22 @@ export function caducarReservas(db: Database.Database, ahora: Date): number {
       db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE' WHERE id = ? AND estado = 'RESERVADO'").run(r.vehiculoId);
     }
     return vencidas.length;
+  });
+  return tx();
+}
+
+/** Mantenimiento: marca `excedido` los préstamos EN_CURSO de más de 240 minutos. Devuelve cuántos marca. */
+export function marcarExcedidos(db: Database.Database, ahora: Date): number {
+  const tx = db.transaction((): number => {
+    const enCurso = db
+      .prepare("SELECT id, estado, inicio, excedido FROM prestamo WHERE estado = 'EN_CURSO' AND excedido = 0")
+      .all() as { id: string; estado: string; inicio: string; excedido: number }[];
+    const marcar = prestamosAExceder(
+      enCurso.map((p) => ({ ...p, excedido: p.excedido === 1 })),
+      ahora,
+    );
+    for (const p of marcar) db.prepare('UPDATE prestamo SET excedido = 1 WHERE id = ?').run(p.id);
+    return marcar.length;
   });
   return tx();
 }
@@ -299,8 +315,8 @@ export function devolverPrestamo(
     if (!v.ok) return { ok: false, code: v.code };
     const p = finalizarPrestamo(actual, estacionId, ahora);
     db.prepare(
-      'UPDATE prestamo SET estado = ?, fin = ?, minutos = ?, estacion_destino_id = ?, zona_destino_id = ? WHERE id = ?',
-    ).run(p.estado, p.fin, p.minutos, p.estacionDestinoId, p.zonaDestinoId, p.id);
+      'UPDATE prestamo SET estado = ?, fin = ?, minutos = ?, estacion_destino_id = ?, zona_destino_id = ?, excedido = ? WHERE id = ?',
+    ).run(p.estado, p.fin, p.minutos, p.estacionDestinoId, p.zonaDestinoId, p.excedido ? 1 : 0, p.id);
     db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?").run(estacionId, p.vehiculoId);
     const veh = vehiculoPorId(db, p.vehiculoId);
     if (veh && veh.tipo === 'PATINETE' && veh.bateria !== null) {
