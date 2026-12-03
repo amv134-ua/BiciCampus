@@ -358,3 +358,11 @@ Aprobada expresamente por el usuario el 3-dic-2026: «Aprobado con estas respues
 8. Cambio en US-37: R7 dice «si ya hay otro vigente o solapado»; u2 tiene hoy un bono vigente, así que CA5 (contratar desde el 15-dic) da `BONO_YA_ACTIVO`. Se añade CA7: u3 (bono caducado el 30-nov) contrata `BONO_BASICO` desde el 1-dic → 201, hasta 2026-12-30.
 9. Se quitan los `PENDIENTE:` resueltos.
 10. Agrupación para programar, 2 changes: (A) tarifas, US-31 a US-35; (B) bonos y «Mi cuenta», US-36 a US-39 con su pantalla (el botón «Contratar bono» vive en «Mi cuenta»).
+
+## Puerta 2 · US-31 · us-31-tarifas (2026-12-03)
+Rama: us-31-tarifas. Aprobado por el usuario («Aprobado. Acepto las 5 decisiones del design»).
+1. Change `us-31-tarifas` (`openspec/changes/us-31-tarifas/`): change A de E3 (US-31 a US-35, issues #42 a #46). Capacidad nueva `tarifas`; requisitos ADDED en `devoluciones` e `interfaz-web`. Historia principal US-31.
+2. Decisiones del design aceptadas: funciones puras de tarifa; orden tarifa → bono → tope → recargo; bono vigente en el día de inicio (`Europe/Madrid`); tope con la suma de `importe_cent` de los préstamos devueltos el mismo día; tabla `bono` y columnas de `prestamo` creadas aquí con semilla del `PLUS` de u2 y el `BASICO` de u3.
+3. **Nota para US-7 (CR1, Alfredo):** la devolución libre no está hecha y se montará sobre este change. `recargoCent` se deja como **suma de recargos** y la función de cálculo debe ser reutilizable para la devolución en zona, de modo que US-7 solo tenga que sumar 100.
+4. **Nota para el change B (US-36):** E0 dice que u3 tiene dos préstamos excedidos (2-nov y 20-nov) y la semilla no los tiene. Se siembran en el change B, a las 10:00 como en las historias, con sus importes.
+5. La tarea 4.2 (prueba manual de una devolución con importe en `npm run dev`) la hace el usuario por la mañana, después de las 07:00: el implementador no la marca y queda para la Puerta 3 y la PR.
