@@ -2,7 +2,7 @@
 
 ## 1. Dominio del panel (US-49 a US-52)
 
-- [ ] 1.1 Crear `apps/api/src/domain/panel.ts` con las funciones puras `calcularDisponibilidad` (redondeo entero y 0 con denominador 0), `contarViajesHoy`, `ingresosHoyCent`, `desgloseIncidencias` y `topSalidas` (ventana estricta de 7 días, orden por salidas y luego id, máximo 3) y su test `apps/api/test/panel.domain.test.ts` (`[US-49] CA1`, `CA5`, `CA6`, `CA8`; `[US-50] CA1` a `CA7`; `[US-51] CA1` a `CA5`; `[US-52] CA1` a `CA6` y `CA8` con datos preparados); verificar con `npx vitest run apps/api/test/panel.domain.test.ts`.
+- [x] 1.1 Crear `apps/api/src/domain/panel.ts` con las funciones puras `calcularDisponibilidad` (redondeo entero y 0 con denominador 0), `contarViajesHoy`, `ingresosHoyCent`, `desgloseIncidencias` y `topSalidas` (ventana estricta de 7 días, orden por salidas y luego id, máximo 3) y su test `apps/api/test/panel.domain.test.ts` (`[US-49] CA1`, `CA5`, `CA6`, `CA8`; `[US-50] CA1` a `CA7`; `[US-51] CA1` a `CA5`; `[US-52] CA1` a `CA6` y `CA8` con datos preparados); verificar con `npx vitest run apps/api/test/panel.domain.test.ts`.
 
 ## 2. API del panel (US-49 a US-52)
 
