@@ -89,7 +89,7 @@ Las PR se fusionaron el 3-dic en este orden: #67 (US-7), #69 (US-8), #70 (US-9),
 | US-1 a US-11 | Sin cambio | | |
 | (ninguna) | Retira | | |
 
-Las PR #88, #89 y #90 están abiertas y sin fusionar al escribir esto, y se apoyan una en otra: deben fusionarse en ese orden (la #89 parte de la rama de la #88 y la #90 de la de la #89).
+Las PR #88, #89 y #90 se apoyaban una en otra (la #89 partía de la rama de la #88 y la #90 de la de la #89) y se fusionaron en ese orden el 3-dic-2026 (CI en verde en cada una; para fusionar la #89 y la #90 hubo que traer `main` a su rama, sin conflictos de contenido).
 
 ### Changes de OpenSpec abiertos y archivados
 
@@ -99,7 +99,7 @@ Las PR #88, #89 y #90 están abiertas y sin fusionar al escribir esto, y se apoy
 | `us-14-ejecutar-rebalanceo` | US-14 | #89 | MODIFIED «Ejecutar el proceso» y ADDED «Idempotencia» (horario y W5) |
 | `us-13-tareas-retirar-recoger-recargar` | US-13 y US-15 | #90 | ADDED `RETIRAR`, `RECOGER` y `RECARGAR`; MODIFIED los dos requisitos anteriores |
 
-Los tres están archivados en sus ramas (`openspec/changes/archive/2026-12-03-…`); la spec vigente `tareas` llegará a `main` con la fusión de las PR.
+Los tres están archivados en sus ramas (`openspec/changes/archive/2026-12-03-…`) y la spec vigente `tareas` ya está en `main`.
 
 ### Tests actualizados
 
