@@ -49,7 +49,12 @@ La pantalla «Mi cuenta» SHALL mostrar «Bono: ninguno» con el botón «Contra
 - **THEN** se muestra «No tienes ningún viaje en curso»
 
 ### Requirement: Contratar bono desde Mi cuenta
-El botón «Contratar bono» SHALL abrir un formulario con un selector etiquetado «Tipo de bono» (`BONO_BASICO`, `BONO_PLUS`) y un campo etiquetado «Fecha de inicio» (`YYYY-MM-DD`) que envía `POST /api/usuarios/:id/bonos`. Con 201 la pantalla SHALL mostrar el bono contratado; con un error SHALL mostrar su `code` y un mensaje en castellano, a la vista, para `FECHA_NO_PERMITIDA`, `BONO_YA_ACTIVO`, `NO_ES_TITULAR` y `PETICION_INVALIDA`.
+El botón «Contratar bono» SHALL abrir un formulario con un selector etiquetado «Tipo de bono» (`BONO_BASICO`, `BONO_PLUS`) y un campo etiquetado «Fecha de inicio» (`YYYY-MM-DD`) rellenado con la fecha de hoy que envía `POST /api/usuarios/:id/bonos`. Con 201 la pantalla SHALL mostrar el bono contratado; con un error SHALL mostrar su `code` y un mensaje en castellano, a la vista, para `FECHA_NO_PERMITIDA`, `BONO_YA_ACTIVO`, `NO_ES_TITULAR` y `PETICION_INVALIDA`.
+
+#### Scenario: [US-37] UI La fecha de inicio viene rellenada con hoy
+- **GIVEN** que la fecha de hoy es el 2026-12-01 (Europe/Madrid)
+- **WHEN** se abre el formulario de contratar bono
+- **THEN** el campo «Fecha de inicio» muestra 2026-12-01
 
 #### Scenario: [US-37] UI Contratar un bono
 - **GIVEN** que u1 no tiene bono y la API responde 201 con `tipo` `PLUS`, `desde` 2026-12-01 y `hasta` 2026-12-30
