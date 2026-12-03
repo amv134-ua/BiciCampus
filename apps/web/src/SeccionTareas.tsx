@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ErrorApi, type Api, type Tarea } from './api';
+import { ErrorApi, type Api, type CuerpoCompletar, type Tarea } from './api';
+import { FormularioCompletar } from './FormularioCompletar';
 import { AvisoError, type ErrorMostrado } from './AvisoError';
 
 const TIPOS: Record<string, string> = {
@@ -17,6 +18,7 @@ function comoError(e: unknown): ErrorMostrado {
 export function SeccionTareas({ api }: { api: Api }) {
   const [tareas, setTareas] = useState<Tarea[] | null>(null);
   const [error, setError] = useState<ErrorMostrado | null>(null);
+  const [abierta, setAbierta] = useState<string | null>(null);
 
   useEffect(() => {
     let vigente = true;
@@ -40,6 +42,17 @@ export function SeccionTareas({ api }: { api: Api }) {
     }
   }
 
+  async function completar(t: Tarea, cuerpo?: CuerpoCompletar) {
+    setError(null);
+    try {
+      const hecha = await api.completarTarea(t.id, cuerpo);
+      setTareas((l) => (l ? l.filter((x) => x.id !== hecha.id) : l));
+      setAbierta(null);
+    } catch (e) {
+      setError(comoError(e));
+    }
+  }
+
   return (
     <section className="seccion-tareas" aria-labelledby="titulo-tareas">
       <h3 id="titulo-tareas">Tareas</h3>
@@ -58,6 +71,17 @@ export function SeccionTareas({ api }: { api: Api }) {
                 <button type="button" onClick={() => tomar(t)}>
                   Tomar
                 </button>
+              )}
+              {t.estado === 'ASIGNADA' && t.asignadaA === api.usuarioId && (
+                <button
+                  type="button"
+                  onClick={() => (t.tipo === 'RECARGAR' ? completar(t) : setAbierta(abierta === t.id ? null : t.id))}
+                >
+                  Completar
+                </button>
+              )}
+              {abierta === t.id && t.estado === 'ASIGNADA' && t.tipo !== 'RECARGAR' && (
+                <FormularioCompletar tarea={t} api={api} onEnviar={(c) => completar(t, c)} onCancelar={() => setAbierta(null)} />
               )}
             </li>
           ))}

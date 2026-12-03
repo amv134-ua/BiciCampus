@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import type Database from 'better-sqlite3';
+import { z } from 'zod';
 import { finalizarPrestamo, finalizarPrestamoEnZona, nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
 import { vehiculosPresentes, type Estacion, type VehiculoConBateria, type VehiculoEnEstacion } from './domain/estaciones.js';
 import { bateriaTrasViaje, cuentaEnVentanaDevolucionesLibres, validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
@@ -17,6 +18,9 @@ import {
   siguienteIdTarea,
   ordenarTareas,
   validarToma,
+  validarCompletarTarea,
+  validarMovimiento,
+  validarRecarga,
   tareaVigente,
   type EstadoTarea,
   vehiculosARecoger,
@@ -814,6 +818,79 @@ export function tomarTarea(db: Database.Database, id: string, usuarioId: string)
     if (!v.ok || !tarea) return v.ok ? { ok: false, code: 'TAREA_NO_ENCONTRADA' } : v;
     db.prepare("UPDATE tarea SET estado = 'ASIGNADA', asignada_a = ? WHERE id = ?").run(usuarioId, id);
     return { ok: true, tarea: { ...tarea, estado: 'ASIGNADA', asignadaA: usuarioId } };
+  })();
+}
+
+export type CodigoCompletar =
+  | 'TAREA_NO_ENCONTRADA'
+  | 'TAREA_NO_ASIGNADA'
+  | 'NO_ES_TITULAR'
+  | 'PETICION_INVALIDA'
+  | 'VEHICULOS_INSUFICIENTES'
+  | 'VEHICULO_NO_DISPONIBLE'
+  | 'ESTACION_NO_OPERATIVA'
+  | 'ESTACION_LLENA';
+
+export type ResultadoCompletar = { ok: true; tarea: TareaGuardada } | { ok: false; code: CodigoCompletar };
+
+const cuerpoReponer = z.object({ origenId: z.string(), vehiculoIds: z.array(z.string()) }).strict();
+const cuerpoRetirar = z.object({ destinoId: z.string(), vehiculoIds: z.array(z.string()) }).strict();
+const cuerpoRecoger = z.object({ estacionId: z.string() }).strict();
+
+/**
+ * Completar una tarea (US-18, US-19, US-20): relee, valida, aplica y marca HECHA en una sola transacción.
+ * Un rechazo no escribe nada.
+ */
+export function completarTarea(
+  db: Database.Database,
+  id: string,
+  usuarioId: string,
+  cuerpo: unknown,
+  ahora: Date,
+): ResultadoCompletar {
+  return db.transaction((): ResultadoCompletar => {
+    const tarea = listarTareas(db).find((t) => t.id === id);
+    const vt = validarCompletarTarea(tarea, usuarioId);
+    if (!vt.ok || !tarea) return { ok: false, code: vt.ok ? 'TAREA_NO_ENCONTRADA' : vt.code };
+
+    if (tarea.tipo === 'REPONER' || tarea.tipo === 'RETIRAR') {
+      const p = (tarea.tipo === 'REPONER' ? cuerpoReponer : cuerpoRetirar).safeParse(cuerpo);
+      if (!p.success || !tarea.estacionId) return { ok: false, code: 'PETICION_INVALIDA' };
+      const datos = p.data as { origenId?: string; destinoId?: string; vehiculoIds: string[] };
+      const otraEstacionId = (tarea.tipo === 'REPONER' ? datos.origenId : datos.destinoId) as string;
+      const destinoId = tarea.tipo === 'REPONER' ? tarea.estacionId : otraEstacionId;
+      const fila = db.prepare('SELECT capacidad, activa FROM estacion WHERE id = ?').get(destinoId) as
+        | { capacidad: number; activa: number }
+        | undefined;
+      const vehiculos = datos.vehiculoIds.map((v) => vehiculoPorId(db, v)).filter((v): v is VehiculoConBateria => !!v);
+      const v = validarMovimiento({
+        tipo: tarea.tipo,
+        estacionTareaId: tarea.estacionId,
+        otraEstacionId,
+        vehiculoIds: datos.vehiculoIds,
+        vehiculos,
+        destino: fila ? { capacidad: fila.capacidad, activa: fila.activa === 1 } : undefined,
+        presentesDestino: vehiculosPresentes(destinoId, vehiculosDeEstacion(db, destinoId)).length,
+      });
+      if (!v.ok) return v;
+      const mover = db.prepare('UPDATE vehiculo SET estacion_id = ?, zona_id = NULL WHERE id = ?');
+      for (const vid of datos.vehiculoIds) mover.run(destinoId, vid);
+    } else if (tarea.tipo === 'RECOGER') {
+      const p = cuerpoRecoger.safeParse(cuerpo);
+      if (!p.success) return { ok: false, code: 'PETICION_INVALIDA' };
+      const r = tarea.vehiculoId ? recogerVehiculo(db, tarea.vehiculoId, p.data.estacionId, 'OPERARIO') : undefined;
+      if (!r) return { ok: false, code: 'VEHICULO_NO_DISPONIBLE' };
+      if (!r.ok) return { ok: false, code: r.code as CodigoCompletar };
+    } else {
+      const vehiculo = tarea.vehiculoId ? vehiculoPorId(db, tarea.vehiculoId) : undefined;
+      const v = validarRecarga(vehiculo);
+      if (!v.ok) return v;
+      db.prepare('UPDATE vehiculo SET bateria = 100 WHERE id = ?').run(tarea.vehiculoId);
+    }
+
+    const hechaEn = ahora.toISOString();
+    db.prepare("UPDATE tarea SET estado = 'HECHA', hecha_en = ? WHERE id = ?").run(hechaEn, id);
+    return { ok: true, tarea: { ...tarea, estado: 'HECHA', hechaEn } };
   })();
 }
 
