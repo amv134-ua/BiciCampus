@@ -7,7 +7,7 @@
 ## 2. Proceso y tests de API (US-13 y US-15)
 
 - [ ] 2.1 En `repositorio.ts`, `ejecutarRebalanceo`: tras `REPONER` crear `RETIRAR` por estación activa, luego `RECOGER` por vehículo y `RECARGAR` por vehículo (orden de la decisión 4 del design), con `hayTareaAbierta` por estación o por vehículo y el recuento de `tareasCreadas`; `app.ts` no cambia. Verificar con `apps/api/test/rebalanceo.tareas.api.test.ts` (`[US-13] CA1` a `CA3` y `[US-15] CA1` a `CA5`, incluido que un rechazo o una ejecución fuera de horario no crea nada).
-- [ ] 2.2 Actualizar las aserciones de recuento de los escenarios vigentes que cambian (decisión 7 del design): en `rebalanceo.api.test.ts`, `[US-12] CA4` (la respuesta cuenta 3 `RECARGAR` y no hay `REPONER`) y `CA6` (1 → 3); en `rebalanceo.horario.api.test.ts`, `[US-14] CA2` (0 → 2) y `CA9` (1 → 3), sin relajar el resto de aserciones ni tocar los demás tests; verificar que todos los `[US-12]` y `[US-14]` siguen en verde.
+- [ ] 2.2 Actualizar las aserciones de recuento de los escenarios vigentes que cambian (decisión 7 del design): en `rebalanceo.api.test.ts`, `[US-12] CA1` y `CA2` (filtrar por `tipo === 'REPONER'` en vez de comparar el listado completo), `CA4` (la respuesta cuenta 3 `RECARGAR` y no hay `REPONER`) y `CA6` (1 → 3); en `rebalanceo.horario.api.test.ts`, `[US-14] CA2` (0 → 2), `CA6` (filtrar por `REPONER`), `CA9` (1 → 3) y `CA10` (`tareasCreadas` 3 y filtro por `REPONER`), sin relajar el resto de aserciones ni tocar los demás tests; verificar que todos los `[US-12]` y `[US-14]` siguen en verde.
 
 ## 3. Cierre del change
 
