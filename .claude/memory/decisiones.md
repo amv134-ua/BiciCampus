@@ -300,3 +300,8 @@ Rama: us-23-e2-prestamo-en-curso. Aprobado por el usuario ("Aprobado. Usa solo R
 2. Formato: `GET /api/prestamos/en-curso` responde 200 `{ "prestamo": <Préstamo> }` con el préstamo `EN_CURSO` del usuario de `X-Usuario-Id`, y 200 `{ "prestamo": null }` si no tiene ninguno (también OPERARIO y GESTOR); sin usuario identificado, 422 `ROL_NO_AUTORIZADO`. Descartados: 404 `PRESTAMO_NO_ENCONTRADO` y 200 `null` sin envoltorio.
 3. R2 de E2 (el titular desbloquea su reserva) ya está aplicado y probado (`[US-26] CA2`, `[US-23] CA5`): queda fuera de este change.
 4. La PR usa solo `Refs #21` (no se toca US-26, #24). `ui-e1-e2` empieza cuando este change esté fusionado en `main`.
+
+## Puerta 3 · US-23 · e2-prestamo-en-curso (2026-12-03)
+Rama: us-23-e2-prestamo-en-curso. Veredicto APROBADO (docs/trabajo/revision-US-23-v3.md) aceptado por el usuario ("aprobado").
+1. Menor M1 (declarar `GET /api/prestamos/:id`, si se añade, después de `/en-curso`) sin acción.
+2. La PR usa solo `Refs #21` por indicación del usuario (el issue ya está cerrado); `tipo_pr: historia`.
