@@ -21,6 +21,8 @@ export const MENSAJES: Record<string, string> = {
   TIPO_NO_APLICABLE: 'Ese tipo de incidencia no aplica a este vehículo: la batería solo se reporta en patinetes.',
   INCIDENCIA_DUPLICADA: 'Ya reportaste una incidencia de este tipo sobre este vehículo y sigue sin resolverse.',
   LIMITE_INCIDENCIAS: 'Has alcanzado el máximo de 5 incidencias por día. Vuelve a intentarlo mañana.',
+  TRANSICION_INVALIDA: 'Ese cambio de estado no está permitido: la incidencia debe pasar de ABIERTA a EN_REPARACION y de ahí a RESUELTA. Recarga la cola.',
+  INCIDENCIA_NO_ENCONTRADA: 'La incidencia no existe. Recarga la cola.',
 };
 
 export const SIN_CONEXION = 'SIN_CONEXION';
