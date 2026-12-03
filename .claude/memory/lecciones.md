@@ -17,3 +17,13 @@ Lecciones aprendidas durante el hackathon: qué funcionó, qué falló y qué ca
 - US-8 (menor m1 del revisor, no bloqueante): `repositorio.ts` asumía `tipoVehiculo = 'BICI'` si el vehículo no existía. Es inalcanzable por la clave foránea y falla cerrado, pero un valor por defecto silencioso en una lectura de negocio puede esconder estados imposibles: preferir un error explícito.
 - US-9 (2026-12-03, entrega): en este equipo `openspec` no está en el PATH por defecto; ejecutarlo anteponiendo la carpeta de Node 22 de fnm (`.../fnm/node-versions/v22.23.5/installation`). Tras archivar una capacidad nueva, `openspec validate --specs` pasa pero avisa de que su `Purpose` queda como placeholder y de requisitos de más de 500 caracteres; son avisos, no fallos, y no se corrigen a mano en la entrega: van a un change de mantenimiento.
 - US-11 (2026-12-03, entrega): una historia nueva que un CR añade (CR1) se entregó con `tipo_pr: historia` porque lo indicó el orquestador, aunque el criterio del entregador la clasifica como `cr`. Antes de entregar, comprobar en la tabla de impacto de `docs/trabajo/historias-CR*.md` qué tipo de PR corresponde y dejarlo escrito en la PR.
+
+## Cierre de E4 (2026-12-03)
+- Una prueba manual con la API real encontró lo que los tests no vieron: con un préstamo en curso el vehículo (`EN_USO`) no sale en ninguna ficha y no había forma de reportar una avería en marcha (US-40, caso 6). Al diseñar una pantalla, comprobar desde dónde llega el usuario al dato en cada estado del vehículo.
+- `Closes #a #b #c` en una PR solo cierra el primer issue: poner un `closes` por issue.
+- El entregador se para si queda una casilla manual sin marcar (US-36, US-40): decidir antes quién hace las pruebas manuales y marcarlas con su resultado antes de lanzarlo.
+- En JSX, un salto de línea entre `{expresión}` y texto se come el espacio («patinetesdisponibles»): poner un test del texto de la pantalla.
+- `CREATE TABLE IF NOT EXISTS` no actualiza el `CHECK` de una base ya creada: cambiar un enum exige una migración en `crearEsquema` con test sobre una base del esquema antiguo.
+- Los casos que la épica deja sin escenario (decisión 13) se resolvieron bien en la Puerta 2 con la opción más simple marcada en el `design.md`, en lugar de inventarlos en el código.
+- Un `npm run dev` olvidado deja los puertos 3001 y 5173 ocupados: pararlo antes de entregar o de pedir otra prueba.
+- Un comando de shell largo con comillas y varios ficheros falló entero sin escribir nada: los ficheros largos se escriben con `Write`, uno por llamada.
