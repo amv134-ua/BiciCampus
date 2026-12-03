@@ -343,3 +343,18 @@ Rama: fix-npm-run-dev (PR #41). No es una historia y no pasa por las puertas: lo
 1. E3 empieza en US-31.
 2. US-12 a US-21 están reservadas para el análisis de CR2 de Ivan.
 3. US-22 a US-30 son E2.
+
+## Puerta 1 · E3 (2026-12-03)
+
+Aprobada expresamente por el usuario el 3-dic-2026: «Aprobado con estas respuestas y un cambio». Historias de `docs/trabajo/historias-E3.md` (US-31 a US-39). Las decisiones 1–11 resuelven las 11 dudas abiertas del análisis.
+
+1. «Mi cuenta»: `GET /api/usuarios/:id/cuenta`, solo el titular (si no, `NO_ES_TITULAR`). Devuelve bono vigente o `null`, préstamo en curso o `null`, `pagadoHoyCent`, `topeDiarioCent` 600, `recargosHoyCent`, `bloqueadoHasta` o `null`, excesos de los últimos 30 días e historial. El detalle lo fija la spec en la Puerta 2.
+2. «Total pagado hoy» = suma de `importeCent` (tarifas) de los préstamos devueltos hoy, que es lo que cuenta para el tope. La pantalla muestra «Hoy has pagado X € de 6,00 € (tope diario)» y, si hay recargos hoy, aparte «+ Y € de recargos». El precio del bono no cuenta (es informativo, no hay pagos).
+3. `POST /usuarios/:id/bonos` acepta `tipo` `BONO_BASICO` / `BONO_PLUS` (ejemplos) y también `BASICO` / `PLUS`; se guarda y se devuelve como `BASICO` / `PLUS` (diccionario).
+4. Aviso del wireframe: préstamos excedidos en los últimos 30 días hasta ahora. Con 1 exceso y sin bloqueo se muestra el aviso; con bloqueo activo, «Bloqueada hasta <fecha y hora>»; con 0 no se muestra nada.
+5. Bono caducado: «Bono: ninguno» con el botón «Contratar bono».
+6. Historial: solo préstamos finalizados, el más reciente primero, máximo 20. El préstamo en curso va aparte.
+7. a 11. Propuestas del analista aprobadas tal cual: `FECHA_NO_PERMITIDA` 422, `BONO_YA_ACTIVO` 409, `PETICION_INVALIDA` para el cuerpo inválido, horas de test (10:00) como parámetros y el descuento del bono Plus no rebaja el recargo. Orden al contratar: `NO_ES_TITULAR` → `PETICION_INVALIDA` → `FECHA_NO_PERMITIDA` → `BONO_YA_ACTIVO`.
+8. Cambio en US-37: R7 dice «si ya hay otro vigente o solapado»; u2 tiene hoy un bono vigente, así que CA5 (contratar desde el 15-dic) da `BONO_YA_ACTIVO`. Se añade CA7: u3 (bono caducado el 30-nov) contrata `BONO_BASICO` desde el 1-dic → 201, hasta 2026-12-30.
+9. Se quitan los `PENDIENTE:` resueltos.
+10. Agrupación para programar, 2 changes: (A) tarifas, US-31 a US-35; (B) bonos y «Mi cuenta», US-36 a US-39 con su pantalla (el botón «Contratar bono» vive en «Mi cuenta»).
