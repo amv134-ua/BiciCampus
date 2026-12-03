@@ -60,21 +60,61 @@ Las PR se fusionaron el 3-dic en este orden: #67 (US-7), #69 (US-8), #70 (US-9),
 - US-6: `[US-6] CA1` a `CA4` en `zonas.api.test.ts`. Veredicto: `docs/trabajo/revision-US-6-v1.md`.
 - US-7 a US-11: tests nuevos con su id de historia (US-11: `[US-11] CA1` a `CA7`); los veredictos están en `docs/trabajo/revision-US-7-v1.md` a `revision-US-11-v1.md`, todos APROBADO en la vuelta 1. La revisión de US-10 cuenta 517 tests en verde en su rama.
 
+
 ## CR2 · Rebalanceo y tareas del operario
 
 | Dato | Valor |
 |---|---|
 | Publicación | 2-dic-2026, 18:15 (`docs/epicas/CR2.md`, commit `b47c51e`, 18:27) |
-| Quién lo analizó | **Pendiente**: no hay `docs/trabajo/historias-CR2.md` |
-| Puerta 1 | **Pendiente**: no hay sección «Puerta 1 · CR2» en `decisiones.md` |
-| Historias afectadas | **Pendiente** (Modifica / Nueva / Retira). Solo consta que `decisiones.md` reserva US-12 a US-21 para el análisis de CR2 y que no existen issues con esos números |
-| Changes de OpenSpec | **Pendiente**: ninguno abierto |
-| Tests actualizados | **Pendiente** |
-| Coste | No medido |
-| Estado | **Pendiente** |
+| Quién lo analizó | `analista-requisitos`: `docs/trabajo/historias-CR2.md` (borrador con 16 dudas abiertas; tras la Puerta 1, el mismo agente retocó el documento: sin `PENDIENTE:`, «Decisiones aprobadas» y W11 como «Modifica US-49») |
+| Puerta 1 | Aprobada expresamente por el usuario el 3-dic-2026 («aprobado con estas 16 respuestas»); sección «Puerta 1 · CR2» de `.claude/memory/decisiones.md` |
+| Planificación | `planificador`: issues **#78 a #87** creados (US-12 a US-21; todos `historia`, `prioridad:media`, talla y `cr2`) y **#62** (US-49) editado con un comentario de Impacto |
+| Estado | **Parcial**: 4 de las 10 historias nuevas entregadas (US-12, US-13, US-14 y US-15); US-16 a US-21 y el cambio sobre US-49 (W11) quedan pendientes |
 
-Lo que sí consta en el repo sobre CR2:
+### Historias afectadas
 
-- La regla W11 (KPI «Tareas abiertas» y «Tiempo medio de resolución» en el panel de E4) obliga a un futuro change que **modifique** la spec `panel`, ya vigente tras el change `us-49-panel-de-flota` (PR #68). El orden de E4 (panel antes que la cola del operario) se eligió por eso.
-- La Puerta 2 de US-49 manda comprobar `docs/epicas/CR2.md` antes de decidir `Closes` o `Refs` (W11 añade KPI al panel en un change futuro).
-- W8 (`RECOGER` con `estacionId`, CR1 C7) depende de US-9 (recoger fuera de estación), cuya PR #70 ya está fusionada.
+| Historia | Acción | Issue | Estado |
+|---|---|---|---|
+| US-12 Generar tareas de reposición | Nueva | #78 | Entregada: PR #88 |
+| US-13 Generar tareas de retirada | Nueva | #79 | Entregada: PR #90 (change agrupado con US-15) |
+| US-14 Ejecutar el proceso de rebalanceo | Nueva | #80 | Entregada: PR #89 |
+| US-15 Generar tareas de recogida y recarga | Nueva | #81 | Entregada: PR #90 |
+| US-16 Consultar la cola de tareas | Nueva | #82 | **Pendiente** |
+| US-17 Tomar una tarea | Nueva | #83 | **Pendiente** |
+| US-18 Completar una tarea de reposición | Nueva | #84 | **Pendiente** |
+| US-19 Completar una tarea de retirada | Nueva | #85 | **Pendiente** |
+| US-20 Completar tareas de recogida y recarga | Nueva | #86 | **Pendiente** |
+| US-21 Cancelar las tareas pendientes | Nueva | #87 | **Pendiente** |
+| US-49 Panel de flota (W11: KPI «Tareas abiertas» y «Tiempo medio de resolución») | Modifica | #62 | **Pendiente** (CA9 a CA14 redactados en `historias-CR2.md`) |
+| US-1 a US-11 | Sin cambio | | |
+| (ninguna) | Retira | | |
+
+Las PR #88, #89 y #90 se apoyaban una en otra (la #89 partía de la rama de la #88 y la #90 de la de la #89) y se fusionaron en ese orden el 3-dic-2026 (CI en verde en cada una; para fusionar la #89 y la #90 hubo que traer `main` a su rama, sin conflictos de contenido).
+
+### Changes de OpenSpec abiertos y archivados
+
+| Change | Historias | PR | Qué hace a la spec `tareas` |
+|---|---|---|---|
+| `us-12-generar-tareas-reposicion` | US-12 | #88 | Nace la capacidad `tareas` (ADDED): proceso de rebalanceo y `REPONER` |
+| `us-14-ejecutar-rebalanceo` | US-14 | #89 | MODIFIED «Ejecutar el proceso» y ADDED «Idempotencia» (horario y W5) |
+| `us-13-tareas-retirar-recoger-recargar` | US-13 y US-15 | #90 | ADDED `RETIRAR`, `RECOGER` y `RECARGAR`; MODIFIED los dos requisitos anteriores |
+
+Los tres están archivados (`openspec/changes/archive/2026-12-03-…`) y la spec vigente `tareas` ya está en `main`.
+
+### Tests actualizados
+
+- **Ocho tests vigentes de US-12 y US-14 cambiaron de aserción** (change `us-13-tareas-retirar-recoger-recargar`, decisión 7 del design y su enmienda): al añadir `RECARGAR`, el proceso con la semilla crea también las tareas de P-018, P-019 y P-020. `[US-12] CA6` pasa de 1 a 3 tareas creadas; `[US-14] CA9` de 1 a 3 (previsto desde la Puerta 2 de US-14) y `[US-14] CA2` de 0 a 2; `[US-12] CA1`, `CA2` y `[US-14] CA6` filtran por `tipo === 'REPONER'`; `[US-12] CA4` y `[US-14] CA10` cambian el recuento. El revisor comprobó que no se relajó ninguna otra aserción (`docs/trabajo/revision-US-13-v1.md`). Las historias no cambiaron.
+- La API pasa 663 tests tras el último change; los de la web no se pudieron ejecutar en esta máquina por falta de dependencias (nota en cada PR; lo confirmará el CI).
+
+### Incidentes del cambio (para el jurado)
+
+- **Estado de `Tarea` mal definido en US-12:** el esquema usaba `EN_CURSO` en lugar de `ASIGNADA` (diccionario de CR2, W5, W7 y W8). La revisión v1 de US-12 lo dio por bueno y lo detectó el `implementador` de US-14 al devolver `SPEC-DESVIADA` en lugar de inventar. Se corrigió en la PR #88 (commit `56bfa70`, con migración de bases locales), revisó `revisor-independiente` (`revision-US-12-v2.md`) y lo aprobó una persona. Lección anotada.
+- **Design de US-13 incompleto:** omitió 4 tests vigentes cuyas aserciones también se rompían por el recuento de `RECARGAR`. El `implementador` volvió a devolver `SPEC-DESVIADA`; se amplió el design con aprobación expresa (enmienda de la Puerta 2) y se anotó la lección (grep de todas las aserciones sobre `listarTareas` y `tareasCreadas`).
+
+### Coste
+
+Coste medido con `node .claude/hooks/budget.js report` el 3-dic-2026 a las 13:53 en la máquina de Ivan: **43.84 $ de 50 $ (88 %) · 4 sesiones**. El informe da el coste por sesión, no por cambio de requisitos: no se reparte entre CR2 y el resto, y no se estima. Ver `docs/evidencias/coste.md`.
+
+### Pendiente para completar CR2
+
+US-16 a US-21 y el cambio de W11 sobre US-49 no se han construido por falta de presupuesto: con el 88 % gastado se decidió parar y dejar el cierre documentado (decisión del usuario, 3-dic-2026). Siguen en los issues #82 a #87 y #62, con sus escenarios en `docs/trabajo/historias-CR2.md`.
