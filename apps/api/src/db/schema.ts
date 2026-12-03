@@ -42,6 +42,7 @@ export function crearEsquema(db: Database.Database): void {
       usuario_id TEXT NOT NULL REFERENCES usuario(id),
       estacion_origen_id TEXT NOT NULL REFERENCES estacion(id),
       estacion_destino_id TEXT REFERENCES estacion(id),
+      zona_destino_id TEXT REFERENCES zona(id),
       inicio TEXT NOT NULL,
       fin TEXT,
       minutos INTEGER,

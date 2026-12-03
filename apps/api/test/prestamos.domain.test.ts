@@ -58,6 +58,7 @@ describe('nuevoPrestamo', () => {
       usuarioId: 'u1',
       estacionOrigenId: 'ST-01',
       estacionDestinoId: null,
+      zonaDestinoId: null,
       inicio: '2026-12-01T08:10:00.000Z',
       fin: null,
       minutos: null,

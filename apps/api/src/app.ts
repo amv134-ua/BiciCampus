@@ -10,6 +10,8 @@ import { usuarioBloqueado } from './domain/bloqueo.js';
 import {
   caducarReservas,
   desbloquearVehiculo,
+  devolverPrestamo,
+  prestamoPorId,
   crearReserva,
   crearZona,
   instantesDeExceso,
@@ -184,6 +186,32 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
       return;
     }
     res.status(201).json(r.prestamo);
+  });
+
+  const cuerpoDevolucion = z.object({ estacionId: z.string() });
+  const idPrestamo = z.string().regex(/^[A-Za-z0-9-]{1,20}$/);
+
+  app.post('/api/prestamos/:id/devolver', express.json(), (req, res) => {
+    if (!usuarioActual(req)) {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Indica un usuario válido en la cabecera X-Usuario-Id.' });
+      return;
+    }
+    const id = idPrestamo.safeParse(req.params.id);
+    if (!id.success || !prestamoPorId(db, id.data)) {
+      res.status(404).json({ code: 'PRESTAMO_NO_ENCONTRADO', message: 'El préstamo no existe.' });
+      return;
+    }
+    const cuerpo = cuerpoDevolucion.safeParse(req.body);
+    if (!cuerpo.success) {
+      res.status(422).json({ code: 'PETICION_INVALIDA', message: 'Indica la estación de devolución (estacionId).' });
+      return;
+    }
+    const p = devolverPrestamo(db, id.data, cuerpo.data.estacionId, ahora());
+    if (!p) {
+      res.status(404).json({ code: 'PRESTAMO_NO_ENCONTRADO', message: 'El préstamo no existe.' });
+      return;
+    }
+    res.status(200).json(p);
   });
 
   const manejadorErrores: express.ErrorRequestHandler = (err, _req, res, next) => {

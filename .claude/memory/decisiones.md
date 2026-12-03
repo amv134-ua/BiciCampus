@@ -248,3 +248,13 @@ Rama: us-26-caducar-reservas. Veredicto APROBADO (docs/trabajo/revision-US-26-v1
 1. Veredicto `docs/trabajo/revision-US-6-v1.md` (APROBADO, vuelta 1) aceptado expresamente por una persona.
 2. Hallazgo menor M1 (el manejador de errores solo traduce `entity.parse.failed`; otros errores del analizador de cuerpo, p. ej. cuerpo demasiado grande, salen con la respuesta por defecto de Express) aceptado como no bloqueante por estar fuera del alcance de la spec; queda documentado en las evidencias como mejora futura.
 3. Autorizado: archivar el change, actualizar CHANGELOG y trazabilidad y comprobar la spec vigente. Sin push, sin PR y sin fusión hasta nueva autorización.
+
+## Puerta 2 · US-27 · us-27-devolver-en-estacion (2026-12-03)
+Rama: us-27-devolver-en-estacion. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. Capacidad nueva devoluciones: POST /api/prestamos/:id/devolver { estacionId }; el préstamo gana zonaDestinoId (nulo en estación).
+2. PETICION_INVALIDA 422 si falta estacionId (decisión de diseño; US-7 lo ampliará con zonaId).
+3. Sin validaciones de titular/estación/dock hasta US-28: US-27 y US-28 se fusionan juntas.
+
+## Puerta 3 · US-27 · us-27-devolver-en-estacion (2026-12-03)
+Rama: us-27-devolver-en-estacion. Veredicto APROBADO (docs/trabajo/revision-US-27-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Menores M1 (estacionId inexistente sin validar), M2 (sin titular/dock), M3 (sin PRESTAMO_NO_EN_CURSO) los cubre US-28; US-27 y US-28 se fusionan juntas.
