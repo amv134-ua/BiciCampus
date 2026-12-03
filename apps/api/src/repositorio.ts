@@ -8,6 +8,16 @@ import type { Rol, Usuario } from './domain/usuarios.js';
 import { validarRecogida, type CodigoRechazoRecogida } from './domain/recogida.js';
 import { HORAS_EXCESO_EN_CURSO, contarExcesos30Dias, finBloqueo, usuarioBloqueado } from './domain/bloqueo.js';
 import { hastaDeBono, validarContratacion, type RechazoContratacion } from './domain/bonos.js';
+import {
+  evaluarReposicion,
+  evaluarRetirada,
+  hayTareaAbierta,
+  patinetesARecargar,
+  reservablesDe,
+  siguienteIdTarea,
+  vehiculosARecoger,
+} from './domain/rebalanceo.js';
+import { dentroDeHorario } from './domain/horario.js';
 import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
 import { calcularTarifa, diaMadrid, bonoVigente, type Bono, type TipoBono } from './domain/tarifas.js';
 import {
@@ -753,4 +763,94 @@ export function datosDelPanel(db: Database.Database, ahora: Date): DatosPanel {
     };
   });
   return tx();
+}
+
+export interface TareaGuardada {
+  id: string;
+  tipo: 'REPONER' | 'RETIRAR' | 'RECOGER' | 'RECARGAR';
+  estacionId: string | null;
+  vehiculoId: string | null;
+  cantidad: number | null;
+  prioridad: 'ALTA' | 'MEDIA' | 'BAJA';
+  estado: 'PENDIENTE' | 'ASIGNADA' | 'HECHA' | 'CANCELADA';
+  asignadaA: string | null;
+  creadaEn: string;
+  hechaEn: string | null;
+}
+
+export function listarTareas(db: Database.Database): TareaGuardada[] {
+  return db
+    .prepare(
+      `SELECT id, tipo, estacion_id AS estacionId, vehiculo_id AS vehiculoId, cantidad, prioridad, estado,
+              asignada_a AS asignadaA, creada_en AS creadaEn, hecha_en AS hechaEn
+       FROM tarea ORDER BY id`,
+    )
+    .all() as TareaGuardada[];
+}
+
+/** Proceso de rebalanceo (US-12, US-13, US-15): crea tareas REPONER, RETIRAR, RECOGER y RECARGAR. */
+export function ejecutarRebalanceo(db: Database.Database, ahora: Date): { tareasCreadas: number; tareasCanceladas: number } {
+  if (!dentroDeHorario(ahora)) return { tareasCreadas: 0, tareasCanceladas: 0 };
+  return db.transaction(() => {
+    const estaciones = estacionesActivas(db);
+    const idsActivas = new Set(estaciones.map((e) => e.id));
+    const abiertas = listarTareas(db);
+    const todos = db
+      .prepare('SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculo ORDER BY id')
+      .all() as VehiculoConBateria[];
+    const vehiculos = todos.filter((v) => v.estacionId !== null);
+    const ids = (db.prepare('SELECT id FROM tarea').all() as { id: string }[]).map((f) => f.id);
+    const insertar = db.prepare(
+      `INSERT INTO tarea (id, tipo, estacion_id, vehiculo_id, cantidad, prioridad, estado, asignada_a, creada_en, hecha_en)
+       VALUES (?, ?, ?, ?, ?, ?, 'PENDIENTE', NULL, ?, NULL)`,
+    );
+    let creadas = 0;
+    const crear = (
+      tipo: TareaGuardada['tipo'],
+      estacionId: string | null,
+      vehiculoId: string | null,
+      cantidad: number | null,
+      prioridad: TareaGuardada['prioridad'],
+    ) => {
+      const id = siguienteIdTarea(ids);
+      ids.push(id);
+      insertar.run(id, tipo, estacionId, vehiculoId, cantidad, prioridad, ahora.toISOString());
+      abiertas.push({
+        id,
+        tipo,
+        estacionId,
+        vehiculoId,
+        cantidad,
+        prioridad,
+        estado: 'PENDIENTE',
+        asignadaA: null,
+        creadaEn: ahora.toISOString(),
+        hechaEn: null,
+      });
+      creadas++;
+    };
+    for (const e of estaciones) {
+      const reposicion = evaluarReposicion({ capacidad: e.capacidad, reservables: reservablesDe(e.id, vehiculos) });
+      if (reposicion && !hayTareaAbierta(abiertas, { tipo: 'REPONER', estacionId: e.id })) {
+        crear('REPONER', e.id, null, reposicion.cantidad, reposicion.prioridad);
+      }
+      const retirada = evaluarRetirada({
+        capacidad: e.capacidad,
+        docksLibres: e.capacidad - vehiculosPresentes(e.id, vehiculos).length,
+      });
+      if (retirada && !hayTareaAbierta(abiertas, { tipo: 'RETIRAR', estacionId: e.id })) {
+        crear('RETIRAR', e.id, null, retirada.cantidad, retirada.prioridad);
+      }
+    }
+    for (const v of vehiculosARecoger(todos)) {
+      if (hayTareaAbierta(abiertas, { tipo: 'RECOGER', vehiculoId: v.id })) continue;
+      crear('RECOGER', null, v.id, null, 'BAJA');
+    }
+    for (const v of patinetesARecargar(todos)) {
+      if (!v.estacionId || !idsActivas.has(v.estacionId)) continue;
+      if (hayTareaAbierta(abiertas, { tipo: 'RECARGAR', vehiculoId: v.id })) continue;
+      crear('RECARGAR', v.estacionId, v.id, null, 'BAJA');
+    }
+    return { tareasCreadas: creadas, tareasCanceladas: 0 };
+  })();
 }

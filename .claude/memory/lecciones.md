@@ -28,3 +28,7 @@ Lecciones aprendidas durante el hackathon: qué funcionó, qué falló y qué ca
 - Los casos que la épica deja sin escenario (decisión 13) se resolvieron bien en la Puerta 2 con la opción más simple marcada en el `design.md`, en lugar de inventarlos en el código.
 - Un `npm run dev` olvidado deja los puertos 3001 y 5173 ocupados: pararlo antes de entregar o de pedir otra prueba.
 - Un comando de shell largo con comillas y varios ficheros falló entero sin escribir nada: los ficheros largos se escriben con `Write`, uno por llamada.
+- US-12 (2026-12-03, corrección en la PR): el esquema de `tarea` usó `EN_CURSO` en lugar de `ASIGNADA` del diccionario de la épica y la v1 de la revisión no lo detectó. Al revisar un esquema nuevo, contrastar enums y nulabilidad con el diccionario de la épica, no solo con los tests.
+
+## CR2 · US-13 y US-15 (2026-12-03)
+- Al añadir un tipo de tarea que cambia el recuento del proceso con la semilla, buscar con `grep` todas las aserciones sobre `listarTareas` y `tareasCreadas`: `RECARGAR` cambió el recuento de US-12 CA6 y de US-14 CA2, CA9 y CA10 (enmienda de la decisión 7 de la Puerta 2 de US-13).

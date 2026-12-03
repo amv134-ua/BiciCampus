@@ -57,3 +57,7 @@
 - [US-46] Consultar la cola de incidencias (#59) · change us-46-cola-del-operario
 - [US-47] Cambiar el estado de una incidencia (#60) · change us-46-cola-del-operario
 - [US-48] Devolver el vehículo a disponible al resolver la incidencia (#61) · change us-46-cola-del-operario
+- [US-12] Generar tareas de reposición de vehículos (#78) · change us-12-generar-tareas-reposicion
+- [US-14] Ejecutar el proceso de rebalanceo (#80) · change us-14-ejecutar-rebalanceo
+- [US-13] Generar tareas de retirada de vehículos (#79) · change us-13-tareas-retirar-recoger-recargar
+- [US-15] Generar tareas de recogida y de recarga (#81) · change us-13-tareas-retirar-recoger-recargar
