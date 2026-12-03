@@ -48,6 +48,19 @@ Medido el 2026-12-03 a las 12:55 (tras entregar US-9, US-10 y US-11 de CR1; PR #
 
 La sesión 873e9a3d incluye el trabajo de E2 (US-22 a US-30) y de CR1 (US-6 a US-11); no se ha comprobado qué parte exacta de su coste corresponde a cada una. El informe da el coste por sesión, no por épica ni por historia, así que no se reparte por historia.
 
+Medido de nuevo el 2026-12-03 a las 13:53 (tras entregar US-12, US-13, US-14 y US-15 de CR2; PR #88, #89 y #90 abiertas).
+
+**Total: 43.84 $ de 50 $ (88 %) · 4 sesiones.**
+
+| Última actualización | Modelo | Sesión | Coste |
+|---|---|---|---|
+| 2026-12-01 16:30 | Sonnet 5.5 | 5701f634 | 0.00 $ |
+| 2026-12-02 17:06 | Sonnet 5.5 | bf016904 | 1.95 $ |
+| 2026-12-03 12:11 | Sonnet 5.5 | 873e9a3d | 34.03 $ |
+| 2026-12-03 12:53 | Sonnet 5.5 | 48a1b61a | 7.86 $ |
+
+El informe da el coste por sesión, no por épica, por cambio de requisitos ni por historia, así que no se reparte entre CR2 y el resto; no se estima. El subagente `entregador` informó de que su modelo era Haiku 5.5 en las entregas de CR2; el informe de coste solo lista sesiones de Sonnet 5.5.
+
 ## Alfredo
 
 Pendiente de medir. Debe ejecutar `node .claude/hooks/budget.js report` en su máquina y volcar aquí el resultado.
