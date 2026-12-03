@@ -487,3 +487,7 @@ Rama: us-10-impedir-reservar-fuera-de-estacion. Aprobado por el usuario ("aproba
 1. Sin código de producción: R2 ya rechaza FUERA_DE_ESTACION con VEHICULO_NO_DISPONIBLE (409) al reservar y al desbloquear.
 2. MODIFIED reservas y prestamos conservando todos los escenarios y añadiendo US-10 CA1 (reservar) y US-10 CA2 (desbloquear).
 3. Tests de API [US-10] CA1 y CA2 en apps/api/test/fuera-de-estacion.api.test.ts; el vehículo no cambia y no se crea reserva ni préstamo.
+
+## Puerta 3 · US-10 · us-10-impedir-reservar-fuera-de-estacion (2026-12-03)
+Rama: us-10-impedir-reservar-fuera-de-estacion. Aprobado por el usuario ("aprobado, sigue con el entregador") sobre docs/trabajo/revision-US-10-v1.md (APROBADO, vuelta 1).
+1. Menores H1 (prefijo del commit de Puerta 2) y H2 (build completo no ejecutado por el revisor) aceptados sin cambios.
