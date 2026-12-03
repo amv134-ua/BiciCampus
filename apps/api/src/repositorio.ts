@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { finalizarPrestamo, nuevoPrestamo, siguienteIdPrestamo, type Prestamo } from './domain/prestamos.js';
 import { vehiculosPresentes, type Estacion, type VehiculoConBateria, type VehiculoEnEstacion } from './domain/estaciones.js';
-import { validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
+import { bateriaTrasViaje, validarDevolucion, type CodigoRechazoDevolucion } from './domain/devoluciones.js';
 import { ordenarZonas, siguienteIdZona, type AltaZona, type Zona } from './domain/zonas.js';
 import type { Usuario } from './domain/usuarios.js';
 import { HORAS_EXCESO_EN_CURSO, usuarioBloqueado } from './domain/bloqueo.js';
@@ -302,6 +302,13 @@ export function devolverPrestamo(
       'UPDATE prestamo SET estado = ?, fin = ?, minutos = ?, estacion_destino_id = ?, zona_destino_id = ? WHERE id = ?',
     ).run(p.estado, p.fin, p.minutos, p.estacionDestinoId, p.zonaDestinoId, p.id);
     db.prepare("UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?").run(estacionId, p.vehiculoId);
+    const veh = vehiculoPorId(db, p.vehiculoId);
+    if (veh && veh.tipo === 'PATINETE' && veh.bateria !== null) {
+      db.prepare('UPDATE vehiculo SET bateria = ? WHERE id = ?').run(
+        bateriaTrasViaje(veh.tipo, veh.bateria, p.minutos ?? 0),
+        veh.id,
+      );
+    }
     return { ok: true, prestamo: p };
   });
   return tx();

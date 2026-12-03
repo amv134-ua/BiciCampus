@@ -20,3 +20,4 @@
 - [US-26] Caducar las reservas no desbloqueadas (#24) · change us-26-caducar-reservas
 - [US-27] Devolver un vehículo en una estación (#25) · change us-27-devolver-en-estacion
 - [US-28] Rechazar la devolución en estación no válida (#26) · change us-28-rechazos-devolucion
+- [US-29] Descontar la batería de un patinete al devolverlo (#27) · change us-29-bateria-al-devolver
