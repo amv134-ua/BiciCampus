@@ -14,6 +14,7 @@ import { Busqueda } from './Busqueda';
 import { Cabecera } from './Cabecera';
 import { FichaEstacion } from './FichaEstacion';
 import { ListaEstaciones } from './ListaEstaciones';
+import { MiCuenta } from './MiCuenta';
 import { PanelPrestamo } from './PanelPrestamo';
 import { ResumenDevolucion } from './ResumenDevolucion';
 
@@ -47,6 +48,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
   const [errorBusqueda, setErrorBusqueda] = useState<ErrorMostrado | null>(null);
   const [estado, setEstado] = useState<string | null>(null);
   const [devuelto, setDevuelto] = useState<Prestamo | null>(null);
+  const [viendoCuenta, setViendoCuenta] = useState(false);
 
   // Carga inicial y al cambiar de usuario.
   useEffect(() => {
@@ -153,12 +155,19 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
     <>
       <Cabecera
         usuarioId={usuarioId}
+        viendoCuenta={viendoCuenta}
+        onAlternarCuenta={() => setViendoCuenta((v) => !v)}
         onCambiar={(id) => {
           setUsuarioId(id);
           setPrestamo(null);
           setDevuelto(null);
         }}
       />
+      {viendoCuenta ? (
+        <main>
+          <MiCuenta key={usuarioId} api={api} estaciones={estaciones} ahora={ahora} />
+        </main>
+      ) : (
       <main>
         <AvisoError error={error} />
         {estado && (
@@ -181,6 +190,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
           {ficha && ficha.id === fichaId && <FichaEstacion ficha={ficha} acciones={acciones} />}
         </ListaEstaciones>
       </main>
+      )}
     </>
   );
 }
