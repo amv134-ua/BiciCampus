@@ -97,6 +97,16 @@ export interface Filtros {
   soloDisponibles?: boolean;
 }
 
+export interface Panel {
+  disponibilidadPct: number;
+  vehiculosDisponibles: number;
+  vehiculosOperativos: number;
+  viajesHoy: number;
+  ingresosHoyCent: number;
+  incidenciasAbiertas: { total: number; graves: number; leves: number };
+  topEstaciones: { estacionId: string; nombre: string; salidas: number }[];
+}
+
 export class ErrorApi extends Error {
   readonly code: string;
   constructor(code: string, message: string) {
@@ -158,6 +168,13 @@ export function crearApi(fetchFn: FetchFn, usuarioId: string) {
       }),
     prestamoEnCurso: async () => (await pedir<{ prestamo: Prestamo | null }>('/api/prestamos/en-curso')).prestamo,
     cuenta: () => pedir<Cuenta>(`/api/usuarios/${encodeURIComponent(usuarioId)}/cuenta`),
+    panel: () => pedir<Panel>('/api/panel'),
+    incidencias: () => pedir<Incidencia[]>('/api/incidencias'),
+    cambiarEstadoIncidencia: (id: string, estado: 'EN_REPARACION' | 'RESUELTA') =>
+      pedir<Incidencia>(`/api/incidencias/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ estado }),
+      }),
     contratarBono: (tipo: TipoBonoContratable, desde: string) =>
       pedir<BonoContratado>(`/api/usuarios/${encodeURIComponent(usuarioId)}/bonos`, {
         method: 'POST',

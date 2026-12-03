@@ -69,3 +69,15 @@ export function sembrar(db: Database.Database): void {
   });
   tx();
 }
+
+/**
+ * Arranque: crea el esquema y aplica la semilla solo si la base no tiene estaciones.
+ * Si ya hay datos no los toca. Devuelve true si ha sembrado.
+ */
+export function sembrarSiVacia(db: Database.Database): boolean {
+  crearEsquema(db);
+  const { n } = db.prepare('SELECT COUNT(*) AS n FROM estacion').get() as { n: number };
+  if (n > 0) return false;
+  sembrar(db);
+  return true;
+}

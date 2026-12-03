@@ -11,10 +11,12 @@ import {
 } from './api';
 import { AvisoError, type ErrorMostrado } from './AvisoError';
 import { Busqueda } from './Busqueda';
-import { Cabecera } from './Cabecera';
+import { Cabecera, USUARIOS_DEMO, type Vista } from './Cabecera';
+import { ColaOperario } from './ColaOperario';
 import { FichaEstacion } from './FichaEstacion';
 import { ListaEstaciones } from './ListaEstaciones';
 import { MiCuenta } from './MiCuenta';
+import { PanelFlota } from './PanelFlota';
 import { PanelPrestamo } from './PanelPrestamo';
 import { ResumenDevolucion } from './ResumenDevolucion';
 
@@ -48,7 +50,7 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
   const [errorBusqueda, setErrorBusqueda] = useState<ErrorMostrado | null>(null);
   const [estado, setEstado] = useState<string | null>(null);
   const [devuelto, setDevuelto] = useState<Prestamo | null>(null);
-  const [viendoCuenta, setViendoCuenta] = useState(false);
+  const [vista, setVista] = useState<Vista>('estaciones');
 
   // Carga inicial y al cambiar de usuario.
   useEffect(() => {
@@ -168,15 +170,28 @@ export function App({ fetchFn, ahora = Date.now }: AppProps) {
     <>
       <Cabecera
         usuarioId={usuarioId}
-        viendoCuenta={viendoCuenta}
-        onAlternarCuenta={() => setViendoCuenta((v) => !v)}
+        vista={vista}
+        onAlternar={(v) => setVista((actual) => (actual === v ? 'estaciones' : v))}
         onCambiar={(id) => {
           setUsuarioId(id);
+          // «Panel de flota» y «Cola del operario» se cierran si el rol ya no corresponde.
+          const rol = USUARIOS_DEMO.find((u) => u.id === id)?.rol;
+          setVista((actual) =>
+            (actual === 'panel' && rol !== 'GESTOR') || (actual === 'cola' && rol !== 'OPERARIO') ? 'estaciones' : actual,
+          );
           setPrestamo(null);
           setDevuelto(null);
         }}
       />
-      {viendoCuenta ? (
+      {vista === 'panel' ? (
+        <main>
+          <PanelFlota key={usuarioId} api={api} ahora={ahora} />
+        </main>
+      ) : vista === 'cola' ? (
+        <main>
+          <ColaOperario key={usuarioId} api={api} />
+        </main>
+      ) : vista === 'cuenta' ? (
         <main>
           <MiCuenta key={usuarioId} api={api} estaciones={estaciones} ahora={ahora} />
         </main>

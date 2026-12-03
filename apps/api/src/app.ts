@@ -10,6 +10,9 @@ import { usuarioBloqueado } from './domain/bloqueo.js';
 import { esFechaReal, normalizarTipo } from './domain/bonos.js';
 import {
   caducarReservas,
+  cambiarEstadoIncidencia,
+  colaDeIncidencias,
+  incidenciaPorId,
   contratarBono,
   cuentaDelUsuario,
   desbloquearVehiculo,
@@ -19,6 +22,7 @@ import {
   prestamoEnCursoDelUsuario,
   crearReserva,
   crearZona,
+  datosDelPanel,
   instantesDeExceso,
   marcarExcedidos,
   usuarioTieneReservaOPrestamo,
@@ -139,6 +143,15 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     res.status(200).json({ reservasCaducadas: caducarReservas(db, t), prestamosExcedidos: marcarExcedidos(db, t) });
   });
 
+  // El rol se comprueba antes de calcular nada: sin usuario o con otro rol no se devuelve ningún dato.
+  app.get('/api/panel', (req, res) => {
+    if (usuarioActual(req)?.rol !== 'GESTOR') {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el GESTOR puede ver el panel de flota.' });
+      return;
+    }
+    res.status(200).json(datosDelPanel(db, ahora()));
+  });
+
   /**
    * Comprobaciones comunes de reservar y desbloquear: usuario identificado, id con formato
    * válido y vehículo existente. Responde el error y devuelve undefined si alguna falla.
@@ -225,6 +238,59 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
       return;
     }
     res.status(201).json(r.incidencia);
+  });
+
+  // Cola del operario (R8-R11). El rol se comprueba antes que el filtro, el id y el cuerpo.
+  const ESTADOS_INCIDENCIA = ['ABIERTA', 'EN_REPARACION', 'RESUELTA'] as const;
+  const exigirOperario: express.RequestHandler = (req, res, next) => {
+    if (usuarioActual(req)?.rol !== 'OPERARIO') {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el OPERARIO puede atender la cola de incidencias.' });
+      return;
+    }
+    next();
+  };
+  const idIncidencia = z.string().regex(/^[A-Za-z0-9-]{1,20}$/);
+  const cuerpoIncidencia = z.object({ estado: z.enum(ESTADOS_INCIDENCIA) });
+
+  app.get('/api/incidencias', exigirOperario, (req, res) => {
+    const q = req.query.estado;
+    let estado: (typeof ESTADOS_INCIDENCIA)[number] | undefined;
+    if (q !== undefined) {
+      const p = z.enum(ESTADOS_INCIDENCIA).safeParse(q);
+      if (!p.success) {
+        res.status(422).json({ code: 'FILTRO_INVALIDO', message: 'El estado debe ser ABIERTA, EN_REPARACION o RESUELTA.' });
+        return;
+      }
+      estado = p.data;
+    }
+    res.status(200).json(colaDeIncidencias(db, estado));
+  });
+
+  const existeIncidencia: express.RequestHandler = (req, res, next) => {
+    const id = idIncidencia.safeParse(req.params.id);
+    if (!id.success || !incidenciaPorId(db, id.data)) {
+      res.status(404).json({ code: 'INCIDENCIA_NO_ENCONTRADA', message: 'La incidencia no existe.' });
+      return;
+    }
+    next();
+  };
+
+  app.patch('/api/incidencias/:id', exigirOperario, existeIncidencia, express.json(), (req, res) => {
+    const cuerpo = cuerpoIncidencia.safeParse(req.body);
+    if (!cuerpo.success) {
+      res.status(422).json({ code: 'PETICION_INVALIDA', message: 'Indica el nuevo estado (ABIERTA, EN_REPARACION o RESUELTA).' });
+      return;
+    }
+    const r = cambiarEstadoIncidencia(db, req.params.id as string, cuerpo.data.estado, ahora());
+    if (!r) {
+      res.status(404).json({ code: 'INCIDENCIA_NO_ENCONTRADA', message: 'La incidencia no existe.' });
+      return;
+    }
+    if (!r.ok) {
+      res.status(409).json({ code: r.code, message: 'Ese cambio de estado no está permitido: el ciclo es ABIERTA, EN_REPARACION y RESUELTA.' });
+      return;
+    }
+    res.status(200).json(r.incidencia);
   });
 
   const mensajesDevolucion = {

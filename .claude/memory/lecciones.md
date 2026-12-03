@@ -14,3 +14,13 @@ Lecciones aprendidas durante el hackathon: qué funcionó, qué falló y qué ca
 - Fecha equivocada (2026-12-03): se apuntó el pendiente de la prueba con la API real para el «4-dic» cuando el día era el 3-dic, antes del code freeze de las 17:30; el usuario lo corrigió. Comprobar la fecha actual antes de escribir fechas límite en spec, decisiones o PR.
 - `npm run dev` de la raíz ejecuta los workspaces uno tras otro y la API no termina: la web no arranca; hay que lanzar `npm run dev -w apps/web` aparte (mejora futura del script raíz). Además, parar una tarea en segundo plano no mata los procesos `node` hijos: se comprobó y se cerraron los puertos 3001 y 5173 a mano.
 - Ningún agente comprobó los requisitos no funcionales de E0 (arranque local con `npm install && npm run dev`): el script `dev` de la raíz no levantaba la web y lo detectó el humano al hacer la verificación manual (2026-12-03). El checklist del revisor debe incluir los requisitos no funcionales de E0 y probar el arranque real.
+
+## Cierre de E4 (2026-12-03)
+- Una prueba manual con la API real encontró lo que los tests no vieron: con un préstamo en curso el vehículo (`EN_USO`) no sale en ninguna ficha y no había forma de reportar una avería en marcha (US-40, caso 6). Al diseñar una pantalla, comprobar desde dónde llega el usuario al dato en cada estado del vehículo.
+- `Closes #a #b #c` en una PR solo cierra el primer issue: poner un `closes` por issue.
+- El entregador se para si queda una casilla manual sin marcar (US-36, US-40): decidir antes quién hace las pruebas manuales y marcarlas con su resultado antes de lanzarlo.
+- En JSX, un salto de línea entre `{expresión}` y texto se come el espacio («patinetesdisponibles»): poner un test del texto de la pantalla.
+- `CREATE TABLE IF NOT EXISTS` no actualiza el `CHECK` de una base ya creada: cambiar un enum exige una migración en `crearEsquema` con test sobre una base del esquema antiguo.
+- Los casos que la épica deja sin escenario (decisión 13) se resolvieron bien en la Puerta 2 con la opción más simple marcada en el `design.md`, en lugar de inventarlos en el código.
+- Un `npm run dev` olvidado deja los puertos 3001 y 5173 ocupados: pararlo antes de entregar o de pedir otra prueba.
+- Un comando de shell largo con comillas y varios ficheros falló entero sin escribir nada: los ficheros largos se escriben con `Write`, uno por llamada.
