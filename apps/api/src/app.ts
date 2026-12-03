@@ -12,6 +12,7 @@ import {
   desbloquearVehiculo,
   devolverPrestamo,
   prestamoPorId,
+  prestamoEnCursoDelUsuario,
   crearReserva,
   crearZona,
   instantesDeExceso,
@@ -198,6 +199,15 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
   } as const;
   const cuerpoDevolucion = z.object({ estacionId: z.string() });
   const idPrestamo = z.string().regex(/^[A-Za-z0-9-]{1,20}$/);
+
+  app.get('/api/prestamos/en-curso', (req, res) => {
+    const usuario = usuarioActual(req);
+    if (!usuario) {
+      res.status(422).json({ code: 'ROL_NO_AUTORIZADO', message: 'Indica un usuario válido en la cabecera X-Usuario-Id.' });
+      return;
+    }
+    res.status(200).json({ prestamo: prestamoEnCursoDelUsuario(db, usuario.id) ?? null });
+  });
 
   app.post('/api/prestamos/:id/devolver', express.json(), (req, res) => {
     if (!usuarioActual(req)) {
