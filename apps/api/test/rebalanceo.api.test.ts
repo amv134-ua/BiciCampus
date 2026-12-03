@@ -31,7 +31,7 @@ describe('Proceso de rebalanceo (API)', () => {
   it('[US-12] CA1 ST-07 con 2 reservables: tarea REPONER PENDIENTE con cantidad 4 y prioridad MEDIA', async () => {
     const res = await ejecutar('u4');
     expect(res.status).toBe(200);
-    expect(listarTareas(db)).toEqual([
+    expect(listarTareas(db).filter((t) => t.tipo === 'REPONER')).toEqual([
       {
         id: 'TA-0001',
         tipo: 'REPONER',
@@ -50,7 +50,7 @@ describe('Proceso de rebalanceo (API)', () => {
   it('[US-12] CA2 ST-07 sin reservables (P-018 con 19 %): cantidad 6 y prioridad ALTA', async () => {
     enUso('B-051', 'B-052');
     await ejecutar('u4');
-    const tareas = listarTareas(db);
+    const tareas = listarTareas(db).filter((t) => t.tipo === 'REPONER');
     expect(tareas).toHaveLength(1);
     expect(tareas[0]).toMatchObject({ estacionId: 'ST-07', estado: 'PENDIENTE', cantidad: 6, prioridad: 'ALTA' });
   });
@@ -63,12 +63,13 @@ describe('Proceso de rebalanceo (API)', () => {
     expect(st02[0]).toMatchObject({ tipo: 'REPONER', estado: 'PENDIENTE', cantidad: 4, prioridad: 'MEDIA' });
   });
 
-  it('[US-12] CA4 con la semilla sin cambios no se crea ninguna tarea REPONER', async () => {
+  it('[US-12] CA4 con la semilla sin cambios no se crea ninguna tarea REPONER (sí 3 RECARGAR)', async () => {
     sembrar(db);
     const res = await ejecutar('u4');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ tareasCreadas: 0, tareasCanceladas: 0 });
-    expect(listarTareas(db)).toEqual([]);
+    expect(res.body).toEqual({ tareasCreadas: 3, tareasCanceladas: 0 });
+    expect(listarTareas(db).filter((t) => t.tipo === 'REPONER')).toEqual([]);
+    expect(listarTareas(db).filter((t) => t.tipo === 'RECARGAR')).toHaveLength(3);
   });
 
   it('[US-12] CA5 un USUARIO, sin cabecera o desconocido recibe ROL_NO_AUTORIZADO y no se crea ninguna tarea', async () => {
@@ -83,8 +84,8 @@ describe('Proceso de rebalanceo (API)', () => {
   it('[US-12] CA6 la respuesta cuenta las tareas creadas (también para el GESTOR)', async () => {
     const res = await ejecutar('u4');
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ tareasCreadas: 1, tareasCanceladas: 0 });
-    expect(listarTareas(db)[0]).toMatchObject({ estacionId: 'ST-07', tipo: 'REPONER' });
+    expect(res.body).toEqual({ tareasCreadas: 3, tareasCanceladas: 0 });
+    expect(listarTareas(db).filter((t) => t.tipo === 'REPONER')[0]).toMatchObject({ estacionId: 'ST-07', tipo: 'REPONER' });
     const gestor = await ejecutar('u5');
     expect(gestor.status).toBe(200);
   });
