@@ -6,7 +6,7 @@
 
 ## 2. Horario e idempotencia en el proceso (US-14)
 
-- [ ] 2.1 En `repositorio.ts`, `ejecutarRebalanceo`: devolver `{ tareasCreadas: 0, tareasCanceladas: 0 }` si `!dentroDeHorario(ahora)` (importado de `domain/horario.ts`) y, dentro, leer las tareas abiertas y no crear una `REPONER` si `hayTareaAbierta` (añadiendo cada tarea creada a la lista); la ruta `app.ts` no cambia (rol antes que horario); verificar con `apps/api/test/rebalanceo.horario.api.test.ts` (`[US-14] CA1` a `CA7`, `CA8`, `CA9` y `CA10`; fuera de horario no escribe nada) y que `rebalanceo.api.test.ts` (`[US-12]`) sigue en verde.
+- [x] 2.1 En `repositorio.ts`, `ejecutarRebalanceo`: devolver `{ tareasCreadas: 0, tareasCanceladas: 0 }` si `!dentroDeHorario(ahora)` (importado de `domain/horario.ts`) y, dentro, leer las tareas abiertas y no crear una `REPONER` si `hayTareaAbierta` (añadiendo cada tarea creada a la lista); la ruta `app.ts` no cambia (rol antes que horario); verificar con `apps/api/test/rebalanceo.horario.api.test.ts` (`[US-14] CA1` a `CA7`, `CA8`, `CA9` y `CA10`; fuera de horario no escribe nada) y que `rebalanceo.api.test.ts` (`[US-12]`) sigue en verde.
 
 ## 3. Cierre del change
 
