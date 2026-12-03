@@ -64,6 +64,10 @@ describe('nuevoPrestamo', () => {
       minutos: null,
       estado: 'EN_CURSO',
       excedido: false,
+      importeCent: null,
+      recargoCent: null,
+      totalCent: null,
+      bonoAplicado: null,
     });
   });
 });

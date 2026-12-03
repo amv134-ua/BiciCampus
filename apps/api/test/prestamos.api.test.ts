@@ -42,6 +42,10 @@ describe('POST /api/vehiculos/:id/desbloquear', () => {
       minutos: null,
       estado: 'EN_CURSO',
       excedido: false,
+      importeCent: null,
+      recargoCent: null,
+      totalCent: null,
+      bonoAplicado: null,
     });
     expect(estado('B-001')).toBe('EN_USO');
     const v = db.prepare("SELECT estacion_id AS e FROM vehiculo WHERE id = 'B-001'").get() as { e: string | null };

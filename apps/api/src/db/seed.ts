@@ -25,13 +25,16 @@ function bateriaPatinete(n: number): number {
 export function sembrar(db: Database.Database): void {
   crearEsquema(db);
   const tx = db.transaction(() => {
-    db.exec('DELETE FROM prestamo; DELETE FROM reserva; DELETE FROM vehiculo; DELETE FROM zona; DELETE FROM estacion; DELETE FROM usuario;');
+    db.exec('DELETE FROM bono; DELETE FROM prestamo; DELETE FROM reserva; DELETE FROM vehiculo; DELETE FROM zona; DELETE FROM estacion; DELETE FROM usuario;');
     const insU = db.prepare('INSERT INTO usuario (id, nombre, rol) VALUES (?, ?, ?)');
     insU.run('u1', 'Laia Ferrer', 'USUARIO');
     insU.run('u2', 'Marc Soler', 'USUARIO');
     insU.run('u3', 'Nerea Climent', 'USUARIO');
     insU.run('u4', 'Pau Gisbert', 'OPERARIO');
     insU.run('u5', 'Joan Martí', 'GESTOR');
+    const insB = db.prepare('INSERT INTO bono (id, usuario_id, tipo, desde, hasta) VALUES (?, ?, ?, ?, ?)');
+    insB.run('BN-001', 'u2', 'PLUS', '2026-11-15', '2026-12-14');
+    insB.run('BN-002', 'u3', 'BASICO', '2026-11-01', '2026-11-30');
     const insE = db.prepare('INSERT INTO estacion (id, nombre, capacidad, activa) VALUES (?, ?, ?, ?)');
     const insV = db.prepare(
       'INSERT INTO vehiculo (id, tipo, estacion_id, estado, bateria, zona_id) VALUES (?, ?, ?, ?, ?, NULL)',

@@ -7,14 +7,14 @@
 
 ## 2. Esquema, semilla y repositorio
 
-- [ ] 2.1 Añadir la tabla `bono` y las columnas `importe_cent`, `recargo_cent`, `bono_aplicado` a `prestamo` en `db/schema.ts`; ampliar `Prestamo` y la serialización con `totalCent`; verificar que `npm run build` compila.
-- [ ] 2.2 Sembrar el `PLUS` de u2 y el `BASICO` de u3 en `db/seed.ts` (con `DELETE FROM bono` previo) y ampliar `seed.test.ts`; verificar con `npx vitest run apps/api/test/seed.test.ts`.
-- [ ] 2.3 En `devolverPrestamo`, calcular y guardar `importeCent`, `recargoCent` y `bonoAplicado` en la misma transacción (bono vigente al inicio, tope con la suma de `importe_cent` del día de la devolución); verificar con los tests de API.
+- [x] 2.1 Añadir la tabla `bono` y las columnas `importe_cent`, `recargo_cent`, `bono_aplicado` a `prestamo` en `db/schema.ts`; ampliar `Prestamo` y la serialización con `totalCent`; verificar que `npm run build` compila.
+- [x] 2.2 Sembrar el `PLUS` de u2 y el `BASICO` de u3 en `db/seed.ts` (con `DELETE FROM bono` previo) y ampliar `seed.test.ts`; verificar con `npx vitest run apps/api/test/seed.test.ts`.
+- [x] 2.3 En `devolverPrestamo`, calcular y guardar `importeCent`, `recargoCent` y `bonoAplicado` en la misma transacción (bono vigente al inicio, tope con la suma de `importe_cent` del día de la devolución); verificar con los tests de API.
 
 ## 3. API y tests de aceptación
 
-- [ ] 3.1 Escribir `apps/api/test/tarifas.api.test.ts` con un test `[US-n] CAx` por escenario de las specs `tarifas` y `devoluciones` (incluido el rechazo que no guarda importes) y verificar que pasan con `npx vitest run`.
-- [ ] 3.2 Actualizar las expectativas de los tests existentes que comparan el préstamo completo, sin cambiar su comportamiento; verificar que `npm test` queda en verde.
+- [x] 3.1 Escribir `apps/api/test/tarifas.api.test.ts` con un test `[US-n] CAx` por escenario de las specs `tarifas` y `devoluciones` (incluido el rechazo que no guarda importes) y verificar que pasan con `npx vitest run`.
+- [x] 3.2 Actualizar las expectativas de los tests existentes que comparan el préstamo completo, sin cambiar su comportamiento; verificar que `npm test` queda en verde.
 
 ## 4. Interfaz
 

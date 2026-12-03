@@ -1,3 +1,5 @@
+import type { TipoBono } from './tarifas.js';
+
 export interface Prestamo {
   id: string;
   codigo: string;
@@ -11,6 +13,13 @@ export interface Prestamo {
   minutos: number | null;
   estado: 'EN_CURSO' | 'FINALIZADO';
   excedido: boolean;
+  /** Tarifa tras bono y tope, sin recargo (céntimos). Nulo hasta finalizar. */
+  importeCent: number | null;
+  /** Suma de recargos (céntimos). Nulo hasta finalizar. */
+  recargoCent: number | null;
+  /** `importeCent` + `recargoCent`, calculado al serializar. Nulo si está en curso. */
+  totalCent: number | null;
+  bonoAplicado: TipoBono | null;
 }
 
 /** Datos de un préstamo recién desbloqueado, aún sin id (lo asigna el repositorio). */
@@ -35,6 +44,10 @@ export function nuevoPrestamo(
     minutos: null,
     estado: 'EN_CURSO',
     excedido: false,
+    importeCent: null,
+    recargoCent: null,
+    totalCent: null,
+    bonoAplicado: null,
   };
 }
 
