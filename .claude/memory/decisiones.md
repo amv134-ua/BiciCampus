@@ -589,3 +589,18 @@ Rama: us-12-generar-tareas-reposicion. Veredicto APROBADO (docs/trabajo/revision
 1. Hallazgo menor M1 (el commit `55b355a` no lleva el prefijo `[US-12]`) aceptado como no bloqueante. El cambio de `seed.ts` (`DELETE FROM tarea;` para poder resembrar) aceptado: no cambia los datos de la semilla.
 2. **Debe constar en la PR:** la casilla 3.1 se marcó con la API en verde (628 tests y build); `npm test` y `npm run build` de la raíz no se pudieron ejecutar completos porque a `apps/web` le faltan `jsdom`, `@testing-library/react` y `@testing-library/user-event` en este entorno. US-12 no toca `apps/web`; lo confirmará el CI.
 3. La PR usa `Closes #78` solo si el entregador no ve cambios de requisitos pendientes sobre US-12 (comprobar `docs/trabajo/historias-CR*.md`); si no, `Refs`. `tipo_pr: cr` + `CR2`. No se fusiona: la fusiona el equipo. US-14 (idempotencia) debe fusionarse justo después.
+
+## Puerta 2 · US-14 · us-14-ejecutar-rebalanceo (2026-12-03)
+Rama: us-14-ejecutar-rebalanceo (parte de us-12-generar-tareas-reposicion; la PR #88 de US-12 debe fusionarse antes). Aprobado por el usuario («aprobado, sigue con el implementador»).
+1. Change `us-14-ejecutar-rebalanceo` (`openspec/changes/us-14-ejecutar-rebalanceo/`): issue #80. Modifica la spec vigente `tareas` (MODIFIED «Ejecutar el proceso de rebalanceo», conservando `[US-12] CA5` y `CA6`) y añade «Idempotencia del proceso de rebalanceo». Cubre CA1 a CA10 de la historia.
+2. Horario `[07:00, 22:00)` en `Europe/Madrid` con `dentroDeHorario`; fuera de horario, 200 `{ tareasCreadas: 0, tareasCanceladas: 0 }` sin error; el rol se comprueba antes que el horario. Idempotencia (W5) con la función pura `hayTareaAbierta`: solo bloquean `PENDIENTE` y `ASIGNADA`.
+3. **Desviación aceptada de `[US-14] CA9`:** la historia espera 3 tareas creadas (`REPONER` de ST-07 y `RECARGAR` de P-019 y P-020), pero `RECARGAR` no existe hasta US-15; el escenario del change afirma 1 y el change de US-15 lo modificará a 3. La historia no cambia.
+4. `[US-14] CA8` es el mismo caso que `[US-12] CA5`: un solo escenario en la spec y un test propio con el id `[US-14] CA8`.
+5. Sin botón ni pantalla en US-14; si se quiere un botón de ejecutar para la demo, se decide en el change de US-16.
+
+## Puerta 3 · US-12 · corrección del estado de Tarea (2026-12-03)
+Rama: us-12-generar-tareas-reposicion (PR #88). Corrección pedida por el usuario («haz lo que mejor sea», eligiendo corregir en la PR #88) tras el bloqueo del implementador de US-14. Veredicto APROBADO (docs/trabajo/revision-US-12-v2.md, vuelta 2) aceptado por el usuario («aprobado, sigue con el entregador»), con el veredicto delante.
+1. Defecto: el esquema de `tarea` de US-12 usaba el estado `EN_CURSO` en vez de `ASIGNADA` (diccionario de `Tarea`, W5, W7 y W8 de CR2); la v1 de la revisión no lo detectó. Corregido en el commit `56bfa70` (CHECK, tipo `TareaGuardada` y migración que recrea la tabla `tarea` de bases locales antiguas). La spec no cambia.
+2. Hallazgo menor M1 (el `DROP` descarta las tareas de bases locales antiguas, regenerables) y limitación (el test de migración no cubre una tabla antigua con filas) aceptados como no bloqueantes.
+3. **Debe constar en la PR #88:** la web sigue sin comprobarse en local (a `apps/web` le faltan dependencias en este entorno); la corrección solo toca `apps/api`; lo confirmará el CI.
+4. Lección: al revisar un esquema nuevo, contrastar enums y nulabilidad con el diccionario de la épica. Se retoma US-14 sobre la rama corregida de US-12.
