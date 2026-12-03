@@ -315,3 +315,11 @@ Rama: us-1-ui-e1-e2. Aprobado por el usuario ("Aprobado, con un añadido").
 5. Decisión 3 (aceptada): la cabecera y el selector de usuario se anotan como `[US-1]` (wireframe de E1).
 6. Limitación aceptada: no hay `GET /api/usuarios`; el selector usa una constante con los cinco usuarios semilla de E0. No se inventa el endpoint.
 7. Limitación aceptada: no hay `GET` de la reserva vigente; tras recargar, la interfaz no recuerda «Reservado hasta HH:MM» (el vehículo sí aparece `RESERVADO` y su titular puede desbloquearlo). No se inventa el endpoint.
+
+## Puerta 2 · US-1 · ui-e1-e2 · enmienda tras la revisión v2 (2026-12-03)
+Rama: us-1-ui-e1-e2. Pedida expresamente por el usuario tras la verificación manual en navegador ("No apruebo todavía: una corrección").
+1. Verificación manual 8.2 hecha por el usuario: OK selector de usuario, lista de 8 estaciones, buscador, ficha, `FILTRO_INVALIDO` con 150, marca «batería baja» con Reservar deshabilitado (P-018, P-019, P-020) y vista a 360 px sin desbordamiento.
+2. Fallo: el aviso de error se pinta arriba de la página y, al pulsar Desbloquear en un vehículo de abajo, queda fuera de pantalla. Corrección (cambio de spec + código + test): al aparecer un aviso de error la interfaz hace scroll hasta él y le da el foco.
+3. Corrección menor aprobada si es barata: singular correcto en los recuentos («1 patinete», «1 bici»).
+4. Pendiente documentado (no se cierra en este change): reservar, desbloquear y devolver con la API real no se pudieron probar por estar fuera del horario 07:00–22:00 (la API responde `FUERA_DE_SERVICIO`, correcto según E2). El usuario lo prueba el 4-dic-2026 después de las 07:00. Debe constar en la Puerta 3 y en la PR.
+5. Es la vuelta 2 de corrección implementador↔revisor de este change; no habrá una tercera.
