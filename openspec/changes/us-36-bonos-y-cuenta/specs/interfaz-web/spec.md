@@ -2,8 +2,8 @@
 
 ## ADDED Requirements
 
-### Requirement: Pantalla Mi cuenta
-La interfaz SHALL tener una pantalla «Mi cuenta» accesible desde la cabecera que pida `GET /api/usuarios/:id/cuenta` del usuario elegido y muestre: «Hoy has pagado X € de 6,00 € (tope diario)» y, si hay recargos hoy, aparte «+ Y € de recargos»; «Bono: ninguno» con el botón «Contratar bono» si no hay bono, o el bono vigente con sus fechas; el viaje en curso o «No tienes ningún viaje en curso»; y el historial con código, vehículo, trayecto, duración y total en euros con coma decimal. Con bloqueo activo SHALL mostrar «Bloqueada hasta <día> <mes> a las <hh:mm>»; con un solo exceso en 30 días, el aviso «Llevas 1 exceso de uso en los últimos 30 días»; sin excesos, ninguno de los dos.
+### Requirement: Mi cuenta muestra los cargos del día y el bloqueo
+La interfaz SHALL tener una pantalla «Mi cuenta», accesible desde la cabecera, que pida `GET /api/usuarios/:id/cuenta` y muestre «Hoy has pagado X € de 6,00 € (tope diario)» y, si hay recargos hoy, aparte «+ Y € de recargos». Con bloqueo activo SHALL mostrar «Bloqueada hasta <día> <mes> a las <hh:mm>»; con un solo exceso en 30 días, el aviso «Llevas 1 exceso de uso en los últimos 30 días»; sin excesos, ninguno de los dos.
 
 #### Scenario: [US-38] UI Total pagado hoy
 - **GIVEN** que la cuenta de u1 indica `pagadoHoyCent` 500 y `recargosHoyCent` 0
@@ -29,6 +29,9 @@ La interfaz SHALL tener una pantalla «Mi cuenta» accesible desde la cabecera q
 - **GIVEN** que la cuenta indica `excesos30Dias` 0 y ningún bloqueo
 - **WHEN** se abre «Mi cuenta»
 - **THEN** no se muestra ningún aviso de excesos ni de bloqueo
+
+### Requirement: Mi cuenta muestra el bono, el viaje en curso y el historial
+La pantalla «Mi cuenta» SHALL mostrar «Bono: ninguno» con el botón «Contratar bono» si no hay bono, o el bono vigente con sus fechas; el viaje en curso o «No tienes ningún viaje en curso»; y el historial con código, vehículo, trayecto, duración y total en euros con coma decimal.
 
 #### Scenario: [US-39] UI Sin bono
 - **GIVEN** que la cuenta indica `bono` nulo
