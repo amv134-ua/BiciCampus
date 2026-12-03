@@ -8,7 +8,8 @@ import type { Rol, Usuario } from './domain/usuarios.js';
 import { validarRecogida, type CodigoRechazoRecogida } from './domain/recogida.js';
 import { HORAS_EXCESO_EN_CURSO, contarExcesos30Dias, finBloqueo, usuarioBloqueado } from './domain/bloqueo.js';
 import { hastaDeBono, validarContratacion, type RechazoContratacion } from './domain/bonos.js';
-import { evaluarReposicion, reservablesDe, siguienteIdTarea } from './domain/rebalanceo.js';
+import { evaluarReposicion, hayTareaAbierta, reservablesDe, siguienteIdTarea } from './domain/rebalanceo.js';
+import { dentroDeHorario } from './domain/horario.js';
 import { prestamosAExceder, reservasACaducar } from './domain/mantenimiento.js';
 import { calcularTarifa, diaMadrid, bonoVigente, type Bono, type TipoBono } from './domain/tarifas.js';
 import {
@@ -781,8 +782,10 @@ export function listarTareas(db: Database.Database): TareaGuardada[] {
 
 /** Proceso de rebalanceo (US-12): crea tareas REPONER para las estaciones activas con pocos reservables. */
 export function ejecutarRebalanceo(db: Database.Database, ahora: Date): { tareasCreadas: number; tareasCanceladas: number } {
+  if (!dentroDeHorario(ahora)) return { tareasCreadas: 0, tareasCanceladas: 0 };
   return db.transaction(() => {
     const estaciones = estacionesActivas(db);
+    const abiertas = listarTareas(db);
     const vehiculos = db
       .prepare('SELECT id, tipo, estacion_id AS estacionId, estado, bateria FROM vehiculo WHERE estacion_id IS NOT NULL')
       .all() as VehiculoConBateria[];
@@ -795,9 +798,22 @@ export function ejecutarRebalanceo(db: Database.Database, ahora: Date): { tareas
     for (const e of estaciones) {
       const evaluacion = evaluarReposicion({ capacidad: e.capacidad, reservables: reservablesDe(e.id, vehiculos) });
       if (!evaluacion) continue;
+      if (hayTareaAbierta(abiertas, { tipo: 'REPONER', estacionId: e.id })) continue;
       const id = siguienteIdTarea(ids);
       ids.push(id);
       insertar.run(id, e.id, evaluacion.cantidad, evaluacion.prioridad, ahora.toISOString());
+      abiertas.push({
+        id,
+        tipo: 'REPONER',
+        estacionId: e.id,
+        vehiculoId: null,
+        cantidad: evaluacion.cantidad,
+        prioridad: evaluacion.prioridad,
+        estado: 'PENDIENTE',
+        asignadaA: null,
+        creadaEn: ahora.toISOString(),
+        hechaEn: null,
+      });
       creadas++;
     }
     return { tareasCreadas: creadas, tareasCanceladas: 0 };
