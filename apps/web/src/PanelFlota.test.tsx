@@ -18,6 +18,8 @@ const PANEL_BASE = {
   ingresosHoyCent: 0,
   incidenciasAbiertas: { total: 1, graves: 1, leves: 0 },
   topEstaciones: [],
+  tareasAbiertas: 0,
+  tiempoMedioResolucionMin: 0,
 };
 
 async function abrirPanel(panel: object | Response = {}, usuario = 'u5') {
@@ -79,6 +81,22 @@ describe('Panel de flota · indicadores', () => {
     expect(screen.getByText('Viajes hoy 1')).toBeInTheDocument();
     expect(screen.getByText('Ingresos 0,00 €')).toBeInTheDocument();
     expect(screen.getByText('Incidencias 1 (1 grave)')).toBeInTheDocument();
+  });
+
+  it('[US-49] UI Pantalla del panel con los indicadores de tareas', async () => {
+    await abrirPanel({ tareasAbiertas: 3, tiempoMedioResolucionMin: 45 });
+    expect(await screen.findByText('Tareas abiertas 3')).toBeInTheDocument();
+    expect(screen.getByText('Tiempo medio de resolución 45 min')).toBeInTheDocument();
+    expect(screen.getByText('Disponibilidad 100,0 %')).toBeInTheDocument();
+    expect(screen.getByText('Viajes hoy 0')).toBeInTheDocument();
+    expect(screen.getByText('Ingresos 0,00 €')).toBeInTheDocument();
+    expect(screen.getByText('Incidencias 1 (1 grave)')).toBeInTheDocument();
+  });
+
+  it('[US-49] UI Sin tareas', async () => {
+    await abrirPanel({ tareasAbiertas: 0, tiempoMedioResolucionMin: 0 });
+    expect(await screen.findByText('Tareas abiertas 0')).toBeInTheDocument();
+    expect(screen.getByText('Tiempo medio de resolución 0 min')).toBeInTheDocument();
   });
 
   it('[US-49] UI Disponibilidad con denominador cero', async () => {

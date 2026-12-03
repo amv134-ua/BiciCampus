@@ -123,6 +123,8 @@ export interface Panel {
   ingresosHoyCent: number;
   incidenciasAbiertas: { total: number; graves: number; leves: number };
   topEstaciones: { estacionId: string; nombre: string; salidas: number }[];
+  tareasAbiertas: number;
+  tiempoMedioResolucionMin: number;
 }
 
 export class ErrorApi extends Error {

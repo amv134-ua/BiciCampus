@@ -69,7 +69,7 @@ Las PR se fusionaron el 3-dic en este orden: #67 (US-7), #69 (US-8), #70 (US-9),
 | Quién lo analizó | `analista-requisitos`: `docs/trabajo/historias-CR2.md` (borrador con 16 dudas abiertas; tras la Puerta 1, el mismo agente retocó el documento: sin `PENDIENTE:`, «Decisiones aprobadas» y W11 como «Modifica US-49») |
 | Puerta 1 | Aprobada expresamente por el usuario el 3-dic-2026 («aprobado con estas 16 respuestas»); sección «Puerta 1 · CR2» de `.claude/memory/decisiones.md` |
 | Planificación | `planificador`: issues **#78 a #87** creados (US-12 a US-21; todos `historia`, `prioridad:media`, talla y `cr2`) y **#62** (US-49) editado con un comentario de Impacto |
-| Estado | **Parcial**: las 10 historias nuevas están entregadas (US-12 a US-21; US-18 a US-20 en la PR de `us-18-completar-tareas`, pendiente de fusión); solo queda pendiente el cambio sobre US-49 (W11) |
+| Estado | **Completo**: las 10 historias nuevas (US-12 a US-21) y el cambio sobre US-49 (W11) están entregados; las PR de `us-18-completar-tareas` y `us-49-cr2-kpi-tareas` están pendientes de fusión |
 
 ### Historias afectadas
 
@@ -85,7 +85,7 @@ Las PR se fusionaron el 3-dic en este orden: #67 (US-7), #69 (US-8), #70 (US-9),
 | US-19 Completar una tarea de retirada | Nueva | #85 | Entregada: PR de `us-18-completar-tareas` (change agrupado con US-19 y US-20) |
 | US-20 Completar tareas de recogida y recarga | Nueva | #86 | Entregada: PR de `us-18-completar-tareas` (change agrupado con US-19 y US-20) |
 | US-21 Cancelar las tareas pendientes | Nueva | #87 | Entregada: PR de `us-16-cola-tomar-cancelar-tareas` (change agrupado con US-17 y US-21) |
-| US-49 Panel de flota (W11: KPI «Tareas abiertas» y «Tiempo medio de resolución») | Modifica | #62 | **Pendiente** (CA9 a CA14 redactados en `historias-CR2.md`) |
+| US-49 Panel de flota (W11: KPI «Tareas abiertas» y «Tiempo medio de resolución») | Modifica | #62 | Entregada: PR de `us-49-cr2-kpi-tareas` (change `2026-12-03-us-49-cr2-kpi-tareas`; `Refs #62`, el issue ya estaba cerrado) |
 | US-1 a US-11 | Sin cambio | | |
 | (ninguna) | Retira | | |
 
@@ -110,6 +110,9 @@ Los cuatro primeros están archivados y en `main`; `us-18-completar-tareas` est�
 - **US-18 a US-20 (`us-18-completar-tareas`):** tests nuevos `[US-18] CA1` a `CA15`, `[US-19] CA1` a `CA7`, `[US-20] CA1` a `CA7` y `[US-n] UI …`. Dos cambios en lo existente, ambos sin debilitar aserciones (`docs/trabajo/revision-US-18-v1.md`): el helper `abrir` de `apps/web/src/SeccionTareas.test.tsx` (ahora responde `GET /api/estaciones` con 4 estaciones y recibe el parámetro `usuario`, por defecto `u4`) y el texto de `NO_ES_TITULAR` en `apps/web/src/errores.ts` (ahora genérico: «el préstamo o la tarea»). Veredicto: 748 tests de la API y 101 de la web en verde. Hallazgos menores MENOR-1 (rama `!e.destino` casi inalcanzable en `validarMovimiento`) y MENOR-2 (mensaje genérico de `NO_ES_TITULAR`), aceptados como no bloqueantes.
 - **Prueba manual 4.3 de US-18:** la hizo Andrés el 3-dic-2026 con `npm run dev` y pasa (completar una `REPONER` con bicis de otra estación, error a la vista, `RECARGAR` con batería al 100 %, 360 px sin desbordamiento).
 
+- **W11 sobre US-49 (`us-49-cr2-kpi-tareas`):** tests nuevos `[US-49] CA9` a `CA13`, `CA15` y `[US-49] UI` x2 (`panel-tareas.api.test.ts`, `panel-tareas.domain.test.ts`, `PanelFlota.test.tsx`). Único cambio en tests existentes: `CAMPOS` y `toEqual` de `[US-49] CA1` en `apps/api/test/panel.api.test.ts` y `PANEL_BASE` en `apps/web/src/PanelFlota.test.tsx`, solo con los dos campos nuevos (el revisor confirmó que no se borró ni relajó ninguna aserción). Veredicto `docs/trabajo/revision-US-49-v2.md`: APROBADO, 761 tests de la API y 103 de la web en verde. Hallazgos menores M1 (colisión del id `[US-49] CA9` entre el test original de E4 y el de CR2) y M2 (aviso de `openspec validate` por requisito largo en la spec delta), aceptados sin rechazar.
+- **Prueba manual 3.2 de W11:** hecha con `npm run dev` a las 16:34 del 3-dic-2026, comunicada por el usuario, todo OK (semilla con Tareas abiertas 0 y Tiempo medio 0 min; rebalanceo con u4 crea 3 `RECARGAR` y el panel pasa a 3; u4 toma y completa TA-0001 en 13 s y quedan 2 abiertas con Tiempo medio 0 min; u1 y u4 no ven el botón del panel; 360 px sin desbordamiento).
+
 ### Incidentes del cambio (para el jurado)
 
 - **Estado de `Tarea` mal definido en US-12:** el esquema usaba `EN_CURSO` en lugar de `ASIGNADA` (diccionario de CR2, W5, W7 y W8). La revisión v1 de US-12 lo dio por bueno y lo detectó el `implementador` de US-14 al devolver `SPEC-DESVIADA` en lugar de inventar. Se corrigió en la PR #88 (commit `56bfa70`, con migración de bases locales), revisó `revisor-independiente` (`revision-US-12-v2.md`) y lo aprobó una persona. Lección anotada.
@@ -118,7 +121,3 @@ Los cuatro primeros están archivados y en `main`; `us-18-completar-tareas` est�
 ### Coste
 
 Coste medido con `node .claude/hooks/budget.js report` el 3-dic-2026 a las 13:53 en la máquina de Ivan: **43.84 $ de 50 $ (88 %) · 4 sesiones**. El informe da el coste por sesión, no por cambio de requisitos: no se reparte entre CR2 y el resto, y no se estima. Ver `docs/evidencias/coste.md`.
-
-### Pendiente para completar CR2
-
-Solo queda W11 sobre US-49 (#62): los KPI «Tareas abiertas» y «Tiempo medio de resolución» del panel de flota, con sus escenarios CA9 a CA14 redactados en `docs/trabajo/historias-CR2.md`. Estado real: sin change abierto ni código; el issue #62 sigue abierto. No se ha construido por falta de presupuesto (decisión del usuario, 3-dic-2026).

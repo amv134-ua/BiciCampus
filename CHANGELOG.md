@@ -67,3 +67,4 @@
 - [US-18] Completar una tarea de reposición (#84) · change us-18-completar-tareas
 - [US-19] Completar una tarea de retirada (#85) · change us-18-completar-tareas
 - [US-20] Completar tareas de recogida y de recarga (#86) · change us-18-completar-tareas
+- [US-49] Añadir KPI de tareas abiertas y tiempo medio de resolución al panel (CR2, W11) (#62) · change us-49-cr2-kpi-tareas

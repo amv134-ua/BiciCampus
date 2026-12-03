@@ -54,6 +54,8 @@ export function PanelFlota({ api, ahora }: { api: Api; ahora: () => number }) {
             <li>
               Incidencias {panel.incidenciasAbiertas.total} ({graves} {graves === 1 ? 'grave' : 'graves'})
             </li>
+            <li>Tareas abiertas {panel.tareasAbiertas}</li>
+            <li>Tiempo medio de resolución {panel.tiempoMedioResolucionMin} min</li>
           </ul>
           <p className="top">
             Top salidas (7 d): {top.length === 0 ? 'sin salidas' : top.map((e) => `${e.estacionId} ${e.nombre}`).join(' · ')}

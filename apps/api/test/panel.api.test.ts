@@ -62,6 +62,8 @@ const CAMPOS = [
   'disponibilidadPct',
   'incidenciasAbiertas',
   'ingresosHoyCent',
+  'tareasAbiertas',
+  'tiempoMedioResolucionMin',
   'topEstaciones',
   'vehiculosDisponibles',
   'vehiculosOperativos',
@@ -81,6 +83,8 @@ describe('GET /api/panel · acceso y forma', () => {
       ingresosHoyCent: 0,
       incidenciasAbiertas: { total: 1, graves: 1, leves: 0 },
       topEstaciones: [],
+      tareasAbiertas: 0,
+      tiempoMedioResolucionMin: 0,
     });
   });
 
