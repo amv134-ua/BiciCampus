@@ -25,7 +25,7 @@ function bateriaPatinete(n: number): number {
 export function sembrar(db: Database.Database): void {
   crearEsquema(db);
   const tx = db.transaction(() => {
-    db.exec('DELETE FROM bono; DELETE FROM prestamo; DELETE FROM reserva; DELETE FROM vehiculo; DELETE FROM zona; DELETE FROM estacion; DELETE FROM usuario;');
+    db.exec('DELETE FROM bono; DELETE FROM incidencia; DELETE FROM prestamo; DELETE FROM reserva; DELETE FROM vehiculo; DELETE FROM zona; DELETE FROM estacion; DELETE FROM usuario;');
     const insU = db.prepare('INSERT INTO usuario (id, nombre, rol) VALUES (?, ?, ?)');
     insU.run('u1', 'Laia Ferrer', 'USUARIO');
     insU.run('u2', 'Marc Soler', 'USUARIO');
@@ -57,6 +57,10 @@ export function sembrar(db: Database.Database): void {
     );
     insP.run('PR-S001', 'BC-SE01', '2026-11-01T20:00:00.000Z', '2026-11-02T09:00:00.000Z');
     insP.run('PR-S002', 'BC-SE02', '2026-11-19T20:00:00.000Z', '2026-11-20T09:00:00.000Z');
+    db.prepare(
+      `INSERT INTO incidencia (id, vehiculo_id, usuario_id, tipo, gravedad, estado, descripcion, creada_en, resuelta_en)
+       VALUES ('INC-0001', 'B-060', 'u2', 'FRENOS', 'GRAVE', 'ABIERTA', 'Freno trasero sin respuesta', '2026-11-29T09:00:00.000Z', NULL)`,
+    ).run();
     insE.run('ST-09', 'Cubos (en obras)', 8, 0);
     const insZ = db.prepare('INSERT INTO zona (id, nombre, tipo) VALUES (?, ?, ?)');
     insZ.run('Z-01', 'Explanada del Ágora', 'LIBRE');

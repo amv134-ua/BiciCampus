@@ -15,6 +15,7 @@ import {
   desbloquearVehiculo,
   devolverPrestamo,
   prestamoPorId,
+  reportarIncidencia,
   prestamoEnCursoDelUsuario,
   crearReserva,
   crearZona,
@@ -192,6 +193,38 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
       return;
     }
     res.status(201).json(r.prestamo);
+  });
+
+  const mensajesIncidencia = {
+    PETICION_INVALIDA: 'Indica un tipo de incidencia válido (FRENOS, PINCHAZO, BATERIA, LUCES, CADENA u OTRO).',
+    DESCRIPCION_INVALIDA: 'La descripción debe tener entre 5 y 200 caracteres.',
+    TIPO_NO_APLICABLE: 'La incidencia de batería solo se puede reportar en un patinete.',
+    INCIDENCIA_DUPLICADA: 'Ya tienes una incidencia sin resolver de este tipo sobre este vehículo.',
+    LIMITE_INCIDENCIAS: 'Has alcanzado el máximo de 5 incidencias por día.',
+  } as const;
+
+  // Usuario y vehículo se comprueban antes de leer el cuerpo: un JSON mal formado no los enmascara.
+  const previoIncidencia: express.RequestHandler = (req, res, next) => {
+    const previo = usuarioYVehiculo(req, res);
+    if (!previo) return;
+    res.locals.previo = previo;
+    next();
+  };
+
+  app.post('/api/vehiculos/:id/incidencias', previoIncidencia, express.json(), (req, res) => {
+    const previo = res.locals.previo as NonNullable<ReturnType<typeof usuarioYVehiculo>>;
+    const r = reportarIncidencia(db, previo.vehiculo.id, previo.usuario.id, req.body, ahora());
+    if (!r) {
+      res.status(404).json({ code: 'VEHICULO_NO_ENCONTRADO', message: 'El vehículo no existe.' });
+      return;
+    }
+    if (!r.ok) {
+      res
+        .status(r.code === 'INCIDENCIA_DUPLICADA' || r.code === 'LIMITE_INCIDENCIAS' ? 409 : 422)
+        .json({ code: r.code, message: mensajesIncidencia[r.code] });
+      return;
+    }
+    res.status(201).json(r.incidencia);
   });
 
   const mensajesDevolucion = {
