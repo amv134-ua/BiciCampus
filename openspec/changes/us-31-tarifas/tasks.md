@@ -2,8 +2,8 @@
 
 ## 1. Reglas puras de tarifa (US-31, US-32, US-34, US-35)
 
-- [ ] 1.1 Crear `apps/api/src/domain/tarifas.ts` con `importeBase`, `aplicarTope` y `recargoPorExceso`, y su test de dominio `apps/api/test/tarifas.domain.test.ts` con un `it('[US-n] CAx …')` por criterio calculable sin BD (US-31 CA1 a CA6, US-32 CA1, CA2, CA4 a CA6, US-34 CA1 a CA3 y CA5, US-35 CA1 a CA4); verificar con `npx vitest run apps/api/test/tarifas.domain.test.ts`.
-- [ ] 1.2 Añadir en el dominio la función que elige el bono vigente al inicio (`desde <= día(inicio) <= hasta`, día en `Europe/Madrid`) y verificar con tests `[US-33] CA1` a `CA5` (bordes `desde` y `hasta` incluidos).
+- [x] 1.1 Crear `apps/api/src/domain/tarifas.ts` con `importeBase`, `aplicarTope` y `recargoPorExceso`, y su test de dominio `apps/api/test/tarifas.domain.test.ts` con un `it('[US-n] CAx …')` por criterio calculable sin BD (US-31 CA1 a CA6, US-32 CA1, CA2, CA4 a CA6, US-34 CA1 a CA3 y CA5, US-35 CA1 a CA4); verificar con `npx vitest run apps/api/test/tarifas.domain.test.ts`.
+- [x] 1.2 Añadir en el dominio la función que elige el bono vigente al inicio (`desde <= día(inicio) <= hasta`, día en `Europe/Madrid`) y verificar con tests `[US-33] CA1` a `CA5` (bordes `desde` y `hasta` incluidos).
 
 ## 2. Esquema, semilla y repositorio
 
