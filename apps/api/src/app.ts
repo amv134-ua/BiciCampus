@@ -299,6 +299,17 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
     DEVOLUCION_LIBRE_NO_PERMITIDA: 'Solo los patinetes pueden devolverse en una zona libre.',
     ESTACION_NO_OPERATIVA: 'La estación no existe o no está operativa.',
     ESTACION_LLENA: 'La estación no tiene docks libres.',
+    ZONA_NO_ENCONTRADA: 'La zona indicada no existe.',
+    ZONA_PROHIBIDA: 'No se puede devolver el vehículo en una zona prohibida.',
+  } as const;
+  const estadoDevolucion = {
+    NO_ES_TITULAR: 422,
+    PRESTAMO_NO_EN_CURSO: 409,
+    DEVOLUCION_LIBRE_NO_PERMITIDA: 422,
+    ESTACION_NO_OPERATIVA: 409,
+    ESTACION_LLENA: 409,
+    ZONA_NO_ENCONTRADA: 404,
+    ZONA_PROHIBIDA: 422,
   } as const;
   const cuerpoDevolucion = z.union([
     z.object({ estacionId: z.string() }).strict(),
@@ -343,7 +354,7 @@ export function createApp(db: Database.Database, opciones: OpcionesApp = {}) {
       return;
     }
     if (!r.ok) {
-      res.status(r.code === 'NO_ES_TITULAR' || r.code === 'DEVOLUCION_LIBRE_NO_PERMITIDA' ? 422 : 409).json({ code: r.code, message: mensajesDevolucion[r.code] });
+      res.status(estadoDevolucion[r.code]).json({ code: r.code, message: mensajesDevolucion[r.code] });
       return;
     }
     res.status(200).json(r.prestamo);

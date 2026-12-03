@@ -504,17 +504,24 @@ export function devolverPrestamo(
     const enZona = destino.tipo === 'ZONA';
     const estacionId = destino.id;
     const vehPrevio = vehiculoPorId(db, actual.vehiculoId);
-    const fila = db.prepare('SELECT id, nombre, capacidad, activa FROM estacion WHERE id = ?').get(estacionId) as
-      | { id: string; nombre: string; capacidad: number; activa: number }
-      | undefined;
-    const estacion: Estacion | undefined = fila ? { ...fila, activa: fila.activa === 1 } : undefined;
+    let estacion: Estacion | undefined;
+    let zona: Zona | undefined;
+    if (enZona) {
+      zona = db.prepare('SELECT id, nombre, tipo FROM zona WHERE id = ?').get(estacionId) as Zona | undefined;
+    } else {
+      const fila = db.prepare('SELECT id, nombre, capacidad, activa FROM estacion WHERE id = ?').get(estacionId) as
+        | { id: string; nombre: string; capacidad: number; activa: number }
+        | undefined;
+      estacion = fila ? { ...fila, activa: fila.activa === 1 } : undefined;
+    }
     const presentes = estacion ? vehiculosPresentes(estacion.id, vehiculosDeEstacion(db, estacion.id)).length : 0;
     const v = validarDevolucion({
       prestamo: actual,
       usuarioId,
       destino: destino.tipo,
-      tipoVehiculo: vehPrevio?.tipo,
+      tipoVehiculo: vehPrevio?.tipo ?? 'BICI',
       estacion,
+      zona,
       presentes,
     });
     if (!v.ok) return { ok: false, code: v.code };

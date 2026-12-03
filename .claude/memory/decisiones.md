@@ -477,6 +477,17 @@ Rama: us-49-panel-de-flota. Aprobado por el usuario («Aprobado. Acepto la forma
 6. Los estados `EN_REPARACION` y `RESUELTA` de las incidencias se preparan en el «Dado» (el `PATCH` es del change B).
 7. La tarea 3.3 (prueba manual con u5) la hace el usuario en la Puerta 3: el implementador no la marca y debe constar en la PR.
 
+## Puerta 2 · US-8 · us-8-rechazos-devolucion-libre (2026-12-03)
+Rama: us-8-rechazos-devolucion-libre. Aprobado por el usuario ("aprobado, sigue con el implementador").
+1. ZONA_NO_ENCONTRADA 404 y ZONA_PROHIBIDA 422; orden: petición → NO_ES_TITULAR → PRESTAMO_NO_EN_CURSO → DEVOLUCION_LIBRE_NO_PERMITIDA → ZONA_NO_ENCONTRADA → ZONA_PROHIBIDA (US-11 añade DEVOLUCION_LIBRE_BLOQUEADA).
+2. Se atienden los menores M1 y M2 de US-7 (destino y tipoVehiculo obligatorios; sin consultar estacion con zona); los tests existentes solo ganan campos, sin relajar aserciones.
+3. CA8 y CA9 los cubren los escenarios de petición de US-7; US-8 añade sus tests con su id.
+
+## Puerta 3 · US-8 · us-8-rechazos-devolucion-libre (2026-12-03)
+Rama: us-8-rechazos-devolucion-libre. Veredicto APROBADO (docs/trabajo/revision-US-8-v1.md) aceptado por el usuario ("aprobado, sigue con el entregador").
+1. Menor m1 (tipoVehiculo asumido BICI si el vehículo no existe; inalcanzable por la FK y falla cerrado) sin acción.
+2. M1 y M2 de US-7 atendidos; US-7 y US-8 se fusionan juntas; US-11 añade DEVOLUCION_LIBRE_BLOQUEADA.
+
 ## Puerta 3 · US-49 · us-49-panel-de-flota (2026-12-03)
 Rama: us-49-panel-de-flota. Veredicto APROBADO (docs/trabajo/revision-US-49-v1.md, vuelta 1) aceptado por el usuario («Aprobado»).
 1. Hallazgo menor H1 (con un error de red el aviso sale con el mensaje vacío, igual que las demás vistas) aceptado como no bloqueante; mejora futura.
