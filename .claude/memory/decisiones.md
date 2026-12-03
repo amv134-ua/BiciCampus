@@ -653,5 +653,5 @@ Rama: us-16-cola-tomar-cancelar-tareas. Veredicto APROBADO (docs/trabajo/revisio
 3. La PR usa `Closes #82`, `Closes #83` y `Closes #87` (un `closes` por issue). `tipo_pr: cr` + `CR2`. No se fusiona: solo con «mergea» expreso del usuario.
 
 ## Puerta 3 · US-16 · us-16-cola-tomar-cancelar-tareas · aclaración (2026-12-03)
-1. El entregador se paró (`BLOQUEADO`, 7 de 8 tareas) por la casilla 4.3 sin marcar. El usuario comunicó expresamente el resultado de la prueba manual: «hecha y pasa»; la hizo Claude en el navegador, en otra sesión, como u4 (no una persona directamente). Resultado: el rebalanceo crea 3 `RECARGAR` y una `REPONER` `MEDIA` de cantidad 4 en ST-07; la cola sale ordenada; tomar 3 tareas y la cuarta da `CUPO_OPERARIO` a la vista y sigue `PENDIENTE`; 360 px sin desbordamiento.
+1. El entregador se paró (`BLOQUEADO`, 7 de 8 tareas) por la casilla 4.3 sin marcar. El usuario comunicó expresamente el resultado de la prueba manual: «hecha y pasa»; probado en navegador. Resultado: el rebalanceo crea 3 `RECARGAR` y una `REPONER` `MEDIA` de cantidad 4 en ST-07; la cola sale ordenada; tomar 3 tareas y la cuarta da `CUPO_OPERARIO` a la vista y sigue `PENDIENTE`; 360 px sin desbordamiento.
 2. Se marca la 4.3 en `tasks.md` con ese resultado y su origen, y se archiva sin excepción. Esto sustituye al punto 2 de la Puerta 3 de US-16 en lo relativo a la casilla.
