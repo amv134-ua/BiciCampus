@@ -2,6 +2,7 @@ import Database from 'better-sqlite3';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
+import { crearEsquema } from '../src/db/schema.js';
 import { sembrar } from '../src/db/seed.js';
 import { listarTareas } from '../src/repositorio.js';
 
@@ -86,5 +87,47 @@ describe('Proceso de rebalanceo (API)', () => {
     expect(listarTareas(db)[0]).toMatchObject({ estacionId: 'ST-07', tipo: 'REPONER' });
     const gestor = await ejecutar('u5');
     expect(gestor.status).toBe(200);
+  });
+
+  it('[US-12] el CHECK de tarea.estado acepta ASIGNADA (asignada a u4) y rechaza EN_CURSO', () => {
+    const ins = (id: string, estado: string) =>
+      db
+        .prepare(
+          'INSERT INTO tarea (id, tipo, estacion_id, cantidad, prioridad, estado, asignada_a, creada_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+        )
+        .run(id, 'REPONER', 'ST-07', 4, 'MEDIA', estado, 'u4', AHORA.toISOString());
+    expect(() => ins('TA-9001', 'ASIGNADA')).not.toThrow();
+    expect(db.prepare('SELECT estado, asignada_a FROM tarea WHERE id = ?').get('TA-9001')).toEqual({
+      estado: 'ASIGNADA',
+      asignada_a: 'u4',
+    });
+    expect(() => ins('TA-9002', 'EN_CURSO')).toThrow(/CHECK/);
+  });
+
+  it('[US-12] una base con la tabla tarea antigua (EN_CURSO) admite ASIGNADA tras crearEsquema', () => {
+    const vieja = new Database(':memory:');
+    vieja.exec(`CREATE TABLE tarea (
+      id TEXT PRIMARY KEY,
+      tipo TEXT NOT NULL CHECK (tipo IN ('REPONER','RETIRAR','RECOGER','RECARGAR')),
+      estacion_id TEXT,
+      vehiculo_id TEXT,
+      cantidad INTEGER,
+      prioridad TEXT NOT NULL CHECK (prioridad IN ('ALTA','MEDIA','BAJA')),
+      estado TEXT NOT NULL CHECK (estado IN ('PENDIENTE','EN_CURSO','HECHA','CANCELADA')),
+      asignada_a TEXT,
+      creada_en TEXT NOT NULL,
+      hecha_en TEXT
+    )`);
+    crearEsquema(vieja);
+    vieja.prepare('INSERT INTO usuario (id, nombre, rol) VALUES (?, ?, ?)').run('u4', 'Pau Gisbert', 'OPERARIO');
+    expect(() =>
+      vieja
+        .prepare(
+          "INSERT INTO tarea (id, tipo, prioridad, estado, asignada_a, creada_en) VALUES ('TA-1', 'REPONER', 'ALTA', 'ASIGNADA', 'u4', 'x')",
+        )
+        .run(),
+    ).not.toThrow();
+    crearEsquema(vieja);
+    expect(vieja.prepare('SELECT COUNT(*) n FROM tarea').get()).toEqual({ n: 1 });
   });
 });

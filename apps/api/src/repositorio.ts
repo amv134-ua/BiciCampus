@@ -763,7 +763,7 @@ export interface TareaGuardada {
   vehiculoId: string | null;
   cantidad: number | null;
   prioridad: 'ALTA' | 'MEDIA' | 'BAJA';
-  estado: 'PENDIENTE' | 'EN_CURSO' | 'HECHA' | 'CANCELADA';
+  estado: 'PENDIENTE' | 'ASIGNADA' | 'HECHA' | 'CANCELADA';
   asignadaA: string | null;
   creadaEn: string;
   hechaEn: string | null;
